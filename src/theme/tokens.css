@@ -1,0 +1,169 @@
+/* Academia Design System tokens — ported 1:1 from the Flutter app's
+   lib/theme/app_theme.dart / app_colors.dart. Token *names* stay the
+   same across light/dark; only values swap. Institution branding
+   (src/theme/institutionTheme.ts) overrides only --color-primary,
+   --color-secondary, --color-accent and the font vars on top of
+   whichever mode is active — never these base tokens directly. */
+
+/* Tailwind v4 is CSS-first: values declared inside @theme both generate
+   utility classes (bg-primary, rounded-md, shadow-md, font-display, ...)
+   AND get emitted as real :root custom properties — so the dark-mode /
+   institution override blocks below, which redefine the same variable
+   names under a more specific selector or inline style, cascade over
+   them correctly without any duplicated token source. */
+@theme {
+  /* Ladybird Group of Schools Brand */
+  --color-primary: #1e6feb;
+  --color-primary-bg: #eff6ff;
+  --color-navy: #0b1f4d;
+  --color-navy-2: #1e6feb;
+  --color-navy-3: #2563eb;
+  --color-gold: #f4b400;
+  --color-gold-bg: #fef9c3;
+
+  /* Surfaces */
+  --color-bg: #f5f7fa;
+  --color-surf: #ffffff;
+  --color-surf-2: #f8f9fb;
+  --color-surf-3: #f1f3f8;
+
+  /* Text */
+  --color-txt: #0f172a;
+  --color-txt-2: #475569;
+  --color-muted: #94a3b8;
+
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-2: #f1f5f9;
+
+  /* Semantic */
+  --color-green: #16a34a;
+  --color-green-bg: #dcfce7;
+  --color-red: #dc2626;
+  --color-red-bg: #fee2e2;
+  --color-orange: #ea580c;
+  --color-orange-bg: #ffedd5;
+  --color-blue: #0284c7;
+  --color-blue-bg: #e0f2fe;
+  --color-purple: #7c3aed;
+  --color-purple-bg: #f5f3ff;
+
+  /* Institution-overridable (default = brand primary/gold, Inter/Sora) */
+  --color-secondary: #0b1f4d;
+  --color-accent: #f4b400;
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Radius scale */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* Elevation — two-layer contact + ambient shadow per tier, never a
+     single flat shadow (a flat blur reads like a CSS default). */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.11);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-med: 280ms;
+  --motion-slow: 450ms;
+  --motion-ease: cubic-bezier(0.215, 0.61, 0.355, 1); /* ease-out-cubic */
+}
+
+:root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-primary: #4f8cff;
+    --color-primary-bg: rgba(79, 140, 255, 0.1);
+    --color-navy: #060b14;
+    --color-navy-2: #0d1117;
+
+    --color-gold: #fbbf24;
+    --color-gold-bg: rgba(251, 191, 36, 0.1);
+    --color-secondary: #fbbf24;
+    --color-accent: #fbbf24;
+
+    --color-bg: #0d1117;
+    --color-surf: #161b22;
+    --color-surf-2: #1e2633;
+    --color-surf-3: #242c3d;
+
+    --color-txt: #f5f5f5;
+    --color-txt-2: #b8bcc8;
+    --color-muted: #6b7280;
+
+    --color-border: #1e2633;
+    --color-border-2: #1a2230;
+
+    --color-green: #22c55e;
+    --color-green-bg: rgba(34, 197, 94, 0.1);
+    --color-red: #ef4444;
+    --color-red-bg: rgba(239, 68, 68, 0.1);
+    --color-orange: #fb923c;
+    --color-orange-bg: rgba(251, 146, 60, 0.1);
+    --color-blue: #4f8cff;
+    --color-blue-bg: rgba(79, 140, 255, 0.1);
+    --color-purple: #8b5cf6;
+    --color-purple-bg: rgba(139, 92, 246, 0.1);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-primary: #4f8cff;
+  --color-primary-bg: rgba(79, 140, 255, 0.1);
+  --color-navy: #060b14;
+  --color-navy-2: #0d1117;
+
+  --color-gold: #fbbf24;
+  --color-gold-bg: rgba(251, 191, 36, 0.1);
+  --color-secondary: #fbbf24;
+  --color-accent: #fbbf24;
+
+  --color-bg: #0d1117;
+  --color-surf: #161b22;
+  --color-surf-2: #1e2633;
+  --color-surf-3: #242c3d;
+
+  --color-txt: #f5f5f5;
+  --color-txt-2: #b8bcc8;
+  --color-muted: #6b7280;
+
+  --color-border: #1e2633;
+  --color-border-2: #1a2230;
+
+  --color-green: #22c55e;
+  --color-green-bg: rgba(34, 197, 94, 0.1);
+  --color-red: #ef4444;
+  --color-red-bg: rgba(239, 68, 68, 0.1);
+  --color-orange: #fb923c;
+  --color-orange-bg: rgba(251, 146, 60, 0.1);
+  --color-blue: #4f8cff;
+  --color-blue-bg: rgba(79, 140, 255, 0.1);
+  --color-purple: #8b5cf6;
+  --color-purple-bg: rgba(139, 92, 246, 0.1);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-txt);
+}
