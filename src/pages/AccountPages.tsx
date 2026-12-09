@@ -151,8 +151,8 @@ export function HelpSupportPage() {
               body: "Browse GCE and vocational technical examination archives in the protected online reader.",
             },
             {
-              title: "Live Classroom",
-              body: "Access lecturer presentations and synchronized slideshows from the Classroom tab.",
+              title: "Study Planner & Quizzes",
+              body: "Plan weekly study blocks, practice timed quizzes, and track XP progress from the Study Planner and Tests tabs.",
             },
             {
               title: "School Administration",

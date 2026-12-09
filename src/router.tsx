@@ -18,7 +18,6 @@ import { SchoolConnectPage } from "./pages/SchoolConnectPage";
 import {
   AnnouncementsPage,
   AttendancePage,
-  ClassroomPage,
   FeesPage,
   HomeworkPage,
   MarksPage,
@@ -66,7 +65,6 @@ export function AppRoutes() {
         {/* Section 2: School & Campus */}
         <Route path="school-connect/*" element={<SchoolConnectPage />} />
         <Route path="school/*" element={<SchoolConnectPage />} />
-        <Route path="classroom/*" element={<ClassroomPage />} />
         <Route path="marks/*" element={<MarksPage />} />
         <Route path="homework/*" element={<HomeworkPage />} />
         <Route path="timetable/*" element={<TimetablePage />} />

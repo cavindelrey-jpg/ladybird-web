@@ -13,7 +13,6 @@ export type AppNavDestination =
   | 'bookmarks'
   | 'studyPlan'
   | 'schoolConnect'
-  | 'classroom'
   | 'marks'
   | 'homework'
   | 'timetable'
@@ -165,16 +164,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
     subtitle: 'School services, student requests, calendar, and announcements',
     path: '/school-connect',
     icon: 'schoolConnect',
-    section: 'school',
-    rightPanel: 'school',
-  },
-  {
-    id: 'classroom',
-    label: 'Classroom',
-    pageTitle: 'Classroom',
-    subtitle: 'Live classroom sessions, class group discussion, and subject schedule',
-    path: '/classroom',
-    icon: 'classroom',
     section: 'school',
     rightPanel: 'school',
   },

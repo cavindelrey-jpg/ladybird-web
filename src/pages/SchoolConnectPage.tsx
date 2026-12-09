@@ -70,12 +70,6 @@ const SCHOOL_TOOLS: Array<{
     icon: "fees",
     path: "/fees",
   },
-  {
-    title: "Classroom",
-    subtitle: "Live slides & sync",
-    icon: "classroom",
-    path: "/classroom",
-  },
 ];
 
 export function SchoolConnectPage() {
@@ -339,8 +333,8 @@ export function SchoolConnectPage() {
         ))}
       </section>
 
-      {/* Academic Tools 4-Card Row */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Academic Tools 3-Card Row */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {SCHOOL_TOOLS.map((tool) => (
           <Link
             key={tool.title}

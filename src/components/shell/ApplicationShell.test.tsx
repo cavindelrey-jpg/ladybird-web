@@ -25,6 +25,7 @@ describe("Ladybird Web ApplicationShell (CFPMI 3-level architecture + Ladybird B
     expect(screen.getByText("Academic Library")).toBeInTheDocument();
     expect(screen.getByText("Campus Communication")).toBeInTheDocument();
     expect(screen.getByText("Your progress")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Classroom$/i })).not.toBeInTheDocument();
   });
 
   it("renders the School Connect hub with official Ladybird modules", () => {
