@@ -1,4 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import './theme/tokens.css';
 @import './theme/typography.css';
+
+/* Subtle slim scrollbars matching ApplicationShell */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 125, 158, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 125, 158, 0.55);
+}

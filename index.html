@@ -2,14 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta
+      name="description"
+      content="Ladybird Group of Schools — High Moral Standards, Academic Excellence"
+    />
+    <meta name="theme-color" content="#1E293B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Ladybird" />
     <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+    <link rel="apple-touch-icon" href="/logo.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ladybird Group of Schools — Portal</title>
+    <title>Ladybird Group of Schools — Academic Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
+      rel="stylesheet"
+    />
     <script>
-      // Applied before React mounts so switching themes doesn't flash the
-      // wrong palette for a frame — mirrors the persistence useTheme.ts does.
       try {
-        var stored = localStorage.getItem('academia-theme');
+        var stored =
+          localStorage.getItem('ladybird-theme') ||
+          localStorage.getItem('academia-theme');
         if (stored === 'light' || stored === 'dark') {
           document.documentElement.setAttribute('data-theme', stored);
         }

@@ -1,169 +1,149 @@
-/* Academia Design System tokens — ported 1:1 from the Flutter app's
-   lib/theme/app_theme.dart / app_colors.dart. Token *names* stay the
-   same across light/dark; only values swap. Institution branding
-   (src/theme/institutionTheme.ts) overrides only --color-primary,
-   --color-secondary, --color-accent and the font vars on top of
-   whichever mode is active — never these base tokens directly. */
+/* Ladybird Group of Schools Design System Tokens
+ * Distinctive Blue & Grey Identity: Slate-grey chrome (#1E293B), Royal Blue (#1E6FEB)
+ * primary & active rule, cool slate-grey paper surfaces (#F1F5F9), warm gold star accent.
+ */
 
-/* Tailwind v4 is CSS-first: values declared inside @theme both generate
-   utility classes (bg-primary, rounded-md, shadow-md, font-display, ...)
-   AND get emitted as real :root custom properties — so the dark-mode /
-   institution override blocks below, which redefine the same variable
-   names under a more specific selector or inline style, cascade over
-   them correctly without any duplicated token source. */
 @theme {
-  /* Ladybird Group of Schools Brand */
+  /* Shell Chrome (Cool Slate-Grey + Royal Blue accent) */
+  --color-shell: #1e293b;
+  --color-shell-raised: #293548;
+  --color-shell-active: #334155;
+  --color-shell-border: rgba(241, 245, 249, 0.1);
+  --color-shell-input: #0f172a;
+  --color-shell-input-border: rgba(241, 245, 249, 0.14);
+  --color-shell-text: #f8fafc;
+  --color-shell-active-text: #ffffff;
+  --color-shell-icon: #cbd5e1;
+  --color-shell-muted: #94a3b8;
+  --color-shell-section: #94a3b8;
+  --color-shell-accent: #1e6feb;
+  --color-shell-accent-ink: #ffffff;
+  --color-shell-gold: #1e6feb;
+
+  /* Ladybird Brand Palette (Blue & Grey) */
   --color-primary: #1e6feb;
-  --color-primary-bg: #eff6ff;
+  --color-primary-bg: #eaf2fe;
   --color-navy: #0b1f4d;
-  --color-navy-2: #1e6feb;
-  --color-navy-3: #2563eb;
-  --color-gold: #f4b400;
-  --color-gold-bg: #fef9c3;
+  --color-navy-2: #15479c;
+  --color-forest: #1e293b;
+  --color-secondary: #334155;
+  --color-accent: #1e6feb;
+  --color-gold: #d99b00;
+  --color-gold-ink: #8a5a00;
+  --color-gold-bg: #fef9e7;
 
-  /* Surfaces */
-  --color-bg: #f5f7fa;
+  /* Surfaces (Cool Grey + Crisp White) */
+  --color-bg: #f1f5f9;
   --color-surf: #ffffff;
-  --color-surf-2: #f8f9fb;
-  --color-surf-3: #f1f3f8;
+  --color-surf-2: #e8eef5;
+  --color-surf-3: #dce4ef;
 
-  /* Text */
+  /* Text (3 disciplined slate roles) */
   --color-txt: #0f172a;
   --color-txt-2: #475569;
-  --color-muted: #94a3b8;
+  --color-muted: #64748b;
 
-  /* Borders */
-  --color-border: #e2e8f0;
-  --color-border-2: #f1f5f9;
+  /* Borders (Quiet slate hairlines) */
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-border-2: rgba(15, 23, 42, 0.06);
 
-  /* Semantic */
-  --color-green: #16a34a;
-  --color-green-bg: #dcfce7;
-  --color-red: #dc2626;
-  --color-red-bg: #fee2e2;
-  --color-orange: #ea580c;
-  --color-orange-bg: #ffedd5;
-  --color-blue: #0284c7;
-  --color-blue-bg: #e0f2fe;
-  --color-purple: #7c3aed;
-  --color-purple-bg: #f5f3ff;
+  /* Semantic Status Colors */
+  --color-green: #15803d;
+  --color-green-bg: #e8f7ed;
+  --color-red: #c92a2a;
+  --color-red-bg: #fdf0f0;
+  --color-orange: #b45309;
+  --color-orange-bg: #fcf4e8;
+  --color-blue: #1e6feb;
+  --color-blue-bg: #eaf2fe;
+  --color-purple: #5b4b8a;
+  --color-purple-bg: #f2f0f8;
 
-  /* Institution-overridable (default = brand primary/gold, Inter/Sora) */
-  --color-secondary: #0b1f4d;
-  --color-accent: #f4b400;
-  --font-display: 'Sora', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  /* Typography */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Radius scale */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  /* Elevation — two-layer contact + ambient shadow per tier, never a
-     single flat shadow (a flat blur reads like a CSS default). */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
-  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.11);
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.09);
 
   /* Motion */
   --motion-fast: 150ms;
-  --motion-med: 280ms;
-  --motion-slow: 450ms;
-  --motion-ease: cubic-bezier(0.215, 0.61, 0.355, 1); /* ease-out-cubic */
+  --motion-med: 200ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-primary: #4f8cff;
-    --color-primary-bg: rgba(79, 140, 255, 0.1);
-    --color-navy: #060b14;
-    --color-navy-2: #0d1117;
+:root[data-theme="dark"] {
+  --color-shell: #0f172a;
+  --color-shell-raised: #1e293b;
+  --color-shell-active: #273449;
+  --color-shell-border: rgba(226, 232, 240, 0.08);
+  --color-shell-input: #172033;
+  --color-shell-input-border: rgba(226, 232, 240, 0.12);
+  --color-shell-text: #f1f5f9;
+  --color-shell-active-text: #ffffff;
+  --color-shell-icon: #cbd5e1;
+  --color-shell-muted: #94a3b8;
+  --color-shell-section: #64748b;
+  --color-shell-accent: #4f8cff;
+  --color-shell-accent-ink: #0b1220;
 
-    --color-gold: #fbbf24;
-    --color-gold-bg: rgba(251, 191, 36, 0.1);
-    --color-secondary: #fbbf24;
-    --color-accent: #fbbf24;
-
-    --color-bg: #0d1117;
-    --color-surf: #161b22;
-    --color-surf-2: #1e2633;
-    --color-surf-3: #242c3d;
-
-    --color-txt: #f5f5f5;
-    --color-txt-2: #b8bcc8;
-    --color-muted: #6b7280;
-
-    --color-border: #1e2633;
-    --color-border-2: #1a2230;
-
-    --color-green: #22c55e;
-    --color-green-bg: rgba(34, 197, 94, 0.1);
-    --color-red: #ef4444;
-    --color-red-bg: rgba(239, 68, 68, 0.1);
-    --color-orange: #fb923c;
-    --color-orange-bg: rgba(251, 146, 60, 0.1);
-    --color-blue: #4f8cff;
-    --color-blue-bg: rgba(79, 140, 255, 0.1);
-    --color-purple: #8b5cf6;
-    --color-purple-bg: rgba(139, 92, 246, 0.1);
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
-
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
   --color-primary: #4f8cff;
-  --color-primary-bg: rgba(79, 140, 255, 0.1);
-  --color-navy: #060b14;
-  --color-navy-2: #0d1117;
-
+  --color-primary-bg: rgba(79, 140, 255, 0.12);
+  --color-navy: #0b1a38;
+  --color-navy-2: #13294f;
   --color-gold: #fbbf24;
-  --color-gold-bg: rgba(251, 191, 36, 0.1);
-  --color-secondary: #fbbf24;
-  --color-accent: #fbbf24;
+  --color-gold-ink: #fbbf24;
+  --color-gold-bg: rgba(251, 191, 36, 0.12);
 
-  --color-bg: #0d1117;
-  --color-surf: #161b22;
-  --color-surf-2: #1e2633;
-  --color-surf-3: #242c3d;
+  --color-bg: #0c111b;
+  --color-surf: #131a27;
+  --color-surf-2: #1b2435;
+  --color-surf-3: #243046;
 
-  --color-txt: #f5f5f5;
-  --color-txt-2: #b8bcc8;
-  --color-muted: #6b7280;
+  --color-txt: #f1f5f9;
+  --color-txt-2: #a8b3c7;
+  --color-muted: #7b889f;
 
-  --color-border: #1e2633;
-  --color-border-2: #1a2230;
+  --color-border: rgba(241, 245, 249, 0.09);
+  --color-border-2: rgba(241, 245, 249, 0.05);
 
-  --color-green: #22c55e;
-  --color-green-bg: rgba(34, 197, 94, 0.1);
-  --color-red: #ef4444;
-  --color-red-bg: rgba(239, 68, 68, 0.1);
-  --color-orange: #fb923c;
-  --color-orange-bg: rgba(251, 146, 60, 0.1);
+  --color-green: #4cc38a;
+  --color-green-bg: rgba(76, 195, 138, 0.12);
+  --color-red: #e5484d;
+  --color-red-bg: rgba(229, 72, 77, 0.12);
+  --color-orange: #fbbf24;
+  --color-orange-bg: rgba(251, 191, 36, 0.12);
   --color-blue: #4f8cff;
-  --color-blue-bg: rgba(79, 140, 255, 0.1);
-  --color-purple: #8b5cf6;
-  --color-purple-bg: rgba(139, 92, 246, 0.1);
+  --color-blue-bg: rgba(79, 140, 255, 0.12);
+  --color-purple: #a799d4;
+  --color-purple-bg: rgba(167, 153, 212, 0.12);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 1px 4px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   color-scheme: dark;
 }
 
 body {
+  margin: 0;
   background: var(--color-bg);
   color: var(--color-txt);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

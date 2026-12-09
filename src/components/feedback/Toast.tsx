@@ -1,31 +1,43 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface ToastMessage {
   id: number;
   text: string;
-  variant: 'success' | 'error' | 'info';
+  variant: "success" | "error" | "info";
 }
 
 interface ToastContextValue {
-  show: (text: string, variant?: ToastMessage['variant']) => void;
+  show: (text: string, variant?: ToastMessage["variant"]) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-const variantClass: Record<ToastMessage['variant'], string> = {
-  success: 'bg-green text-white',
-  error: 'bg-red text-white',
-  info: 'bg-navy text-white',
+const variantClass: Record<ToastMessage["variant"], string> = {
+  success: "bg-green text-white",
+  error: "bg-red text-white",
+  info: "bg-navy text-white",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const show = useCallback((text: string, variant: ToastMessage['variant'] = 'info') => {
-    const id = Date.now();
-    setToasts((current) => [...current, { id, text, variant }]);
-    setTimeout(() => setToasts((current) => current.filter((t) => t.id !== id)), 4000);
-  }, []);
+  const show = useCallback(
+    (text: string, variant: ToastMessage["variant"] = "info") => {
+      const id = Date.now();
+      setToasts((current) => [...current, { id, text, variant }]);
+      setTimeout(
+        () => setToasts((current) => current.filter((t) => t.id !== id)),
+        4000,
+      );
+    },
+    [],
+  );
 
   return (
     <ToastContext.Provider value={{ show }}>
@@ -47,6 +59,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export function useToast(): ToastContextValue {
   const context = useContext(ToastContext);
-  if (!context) throw new Error('useToast must be used within a ToastProvider');
+  if (!context) throw new Error("useToast must be used within a ToastProvider");
   return context;
 }
