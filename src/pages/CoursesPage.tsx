@@ -166,7 +166,10 @@ export function CoursesPage() {
             type="button"
             onClick={() => setCreateOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
-            style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
           >
             <AppIcon name="plus" size={15} />
             <span>Create Course</span>
@@ -191,7 +194,7 @@ export function CoursesPage() {
             >
               <span
                 className="flex h-11 w-full max-w-[84px] items-center justify-center rounded-[12px] text-[16px] font-semibold text-white"
-                style={{ backgroundColor: "var(--color-primary)" }}
+                style={{ backgroundColor: "var(--color-brand-bar)" }}
               >
                 ALL
               </span>
@@ -212,7 +215,9 @@ export function CoursesPage() {
                   onClick={() => setSelectedLevel(active ? "All" : lvl)}
                   className="flex flex-col items-start rounded-[12px] border bg-[var(--color-surf)] p-4 text-left shadow-[var(--shadow-sm)] transition-colors hover:bg-[var(--color-surf-2)]/50"
                   style={{
-                    borderColor: active ? "#E5A93C" : "var(--color-border)",
+                    borderColor: active
+                      ? "var(--color-shell-accent)"
+                      : "var(--color-border)",
                   }}
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surf-2)] font-mono-num text-[13px] font-medium text-[var(--color-txt)]">
@@ -279,7 +284,7 @@ export function CoursesPage() {
                       ? {
                           background: `linear-gradient(to top, rgba(8,22,48,0.82), rgba(8,22,48,0.18)), url(${course.cover_image_url}) center/cover`,
                         }
-                      : { backgroundColor: "var(--color-primary)" }
+                      : { backgroundColor: "var(--color-brand-bar)" }
                   }
                 >
                   <span className="rounded-[6px] bg-black/35 px-2 py-0.5 text-[11px] font-medium">
@@ -359,9 +364,9 @@ export function CoursesPage() {
             className="flex h-[88vh] w-full max-w-[1000px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 bg-[var(--color-primary)] px-5 py-3.5 text-white">
+            <div className="flex items-center justify-between gap-3 bg-[var(--color-brand-bar)] px-5 py-3.5 text-white">
               <div className="min-w-0">
-                <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold text-[var(--color-shell-accent)]">
+                <span className="rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-bar-accent)]">
                   {activeCourse.level} • {activeCourse.category}
                 </span>
                 <h3 className="mt-1 truncate text-[16px] font-semibold">
@@ -401,7 +406,10 @@ export function CoursesPage() {
                         className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[12px] font-semibold"
                         style={
                           idx === activeLessonIdx
-                            ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                            ? {
+                                backgroundColor: "var(--color-btn-primary)",
+                                color: "var(--color-btn-primary-ink)",
+                              }
                             : {
                                 backgroundColor: "var(--color-surf)",
                                 color: "var(--color-txt)",
@@ -536,7 +544,10 @@ export function CoursesPage() {
                 type="submit"
                 disabled={createBusy}
                 className="rounded-[9px] px-4 py-2 text-[12px] font-bold"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
               >
                 {createBusy ? "Publishing…" : "Publish Course"}
               </button>

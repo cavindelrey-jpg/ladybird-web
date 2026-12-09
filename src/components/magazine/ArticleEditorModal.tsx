@@ -157,7 +157,7 @@ export function ArticleEditorModal({
         className="flex max-h-[92vh] w-full max-w-[740px] flex-col overflow-hidden rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-primary)] px-5 py-3.5 text-white">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-3.5 text-white">
           <div className="flex items-center gap-2.5">
             <AppIcon name="magazine" size={18} />
             <div>
@@ -409,7 +409,10 @@ export function ArticleEditorModal({
             type="submit"
             disabled={saving || uploadingCover || uploadingInline}
             className="rounded-[9px] px-5 py-2 text-[12.5px] font-bold disabled:opacity-60"
-            style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
           >
             {saving
               ? mode === "create"

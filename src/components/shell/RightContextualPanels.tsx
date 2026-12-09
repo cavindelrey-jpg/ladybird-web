@@ -98,7 +98,10 @@ function InteractiveCalendarCard() {
                 }`}
                 style={
                   isToday
-                    ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                    ? {
+                        backgroundColor: "var(--color-btn-primary)",
+                        color: "var(--color-btn-primary-ink)",
+                      }
                     : undefined
                 }
               >

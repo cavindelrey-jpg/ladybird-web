@@ -477,19 +477,23 @@ export async function fetchHomeSummary(params: {
             .order('start_time', { ascending: true })
             .limit(4)
         : Promise.resolve({ data: [] }),
-      supabase
-        .from('school_timetable_slots')
-        .select('id, start_time, end_time, subject, room, class_level')
-        .eq('school_id', params.schoolId)
-        .eq('day_of_week', isoDay)
-        .order('start_time', { ascending: true })
-        .limit(4),
-      supabase
-        .from('homework')
-        .select('id, title, subject, due_at')
-        .eq('school_id', params.schoolId)
-        .order('due_at', { ascending: true })
-        .limit(4),
+      params.schoolId
+        ? supabase
+            .from('school_timetable_slots')
+            .select('id, start_time, end_time, subject, room, class_level')
+            .eq('school_id', params.schoolId)
+            .eq('day_of_week', isoDay)
+            .order('start_time', { ascending: true })
+            .limit(4)
+        : Promise.resolve({ data: [] }),
+      params.schoolId
+        ? supabase
+            .from('homework')
+            .select('id, title, subject, due_at')
+            .eq('school_id', params.schoolId)
+            .order('due_at', { ascending: true })
+            .limit(4)
+        : Promise.resolve({ data: [] }),
       supabase
         .from('announcements')
         .select('id, title, body, author_name, created_at')

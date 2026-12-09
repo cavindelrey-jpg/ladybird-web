@@ -18,7 +18,8 @@ export function GlobalTopBar({
   onToggleTheme,
   onToggleMobileMenu,
 }: GlobalTopBarProps) {
-  const { isSignedIn, profile, canAccessAdmin, openSignInModal, signOut } = useAuth();
+  const { isSignedIn, profile, canAccessAdmin, openSignInModal, signOut } =
+    useAuth();
 
   const displayName = isSignedIn ? profile?.name || "User" : "Guest";
   const roleLabel = isSignedIn ? formatRoleLabel(profile?.role) : "";
@@ -32,6 +33,7 @@ export function GlobalTopBar({
         color: "var(--color-shell-text)",
       }}
     >
+      {/* Left: Mobile drawer button + Brand crest + Current Page Title */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -70,6 +72,7 @@ export function GlobalTopBar({
         </h1>
       </div>
 
+      {/* Right: Quiet Search + Theme + Single Auth Control */}
       <div className="flex min-w-0 items-center gap-2">
         <Link
           to="/search"
@@ -110,7 +113,11 @@ export function GlobalTopBar({
               borderColor: "var(--color-shell-input-border)",
             }}
           >
-            <AppIcon name="shield" size={16} className="text-[var(--color-shell-accent)]" />
+            <AppIcon
+              name="shield"
+              size={16}
+              className="text-[var(--color-shell-accent)]"
+            />
             <span>Admin</span>
           </Link>
         )}
@@ -143,7 +150,11 @@ export function GlobalTopBar({
               to="/profile"
               className="flex h-9 items-center gap-2 rounded-[8px] px-2 no-underline transition-colors hover:bg-[var(--color-shell-raised)]"
             >
-              <UserAvatar name={displayName} photoUrl={profile?.photo_url} size={28} />
+              <UserAvatar
+                name={displayName}
+                photoUrl={profile?.photo_url}
+                size={28}
+              />
               <span className="hidden max-w-[140px] flex-col text-left leading-tight sm:flex">
                 <span className="truncate text-[13px] font-medium text-[var(--color-shell-text)]">
                   {displayName}

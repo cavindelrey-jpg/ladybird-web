@@ -242,8 +242,8 @@ export function TestsPage() {
             </p>
           ) : submitted ? (
             <div className="mt-4 space-y-4">
-              <div className="rounded-[14px] bg-[var(--color-primary)] p-5 text-center text-white">
-                <div className="text-[32px] font-semibold text-[var(--color-shell-accent)]">
+              <div className="rounded-[14px] bg-[var(--color-brand-bar)] p-5 text-center text-white">
+                <div className="text-[32px] font-semibold text-[var(--color-brand-bar-accent)]">
                   {pct}%
                 </div>
                 <div className="text-[13px] font-bold">
@@ -325,7 +325,10 @@ export function TestsPage() {
                   type="button"
                   onClick={() => setActiveQuiz(null)}
                   className="rounded-[10px] px-4 py-2 text-[12px] font-bold"
-                  style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                  style={{
+                    backgroundColor: "var(--color-shell-accent)",
+                    color: "var(--color-shell-accent-ink)",
+                  }}
                 >
                   Done
                 </button>
@@ -386,7 +389,10 @@ export function TestsPage() {
                         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
                         style={
                           selected
-                            ? { backgroundColor: "var(--color-primary)", color: "#E5A93C" }
+                            ? {
+                                backgroundColor: "var(--color-brand-bar)",
+                                color: "var(--color-brand-bar-accent)",
+                              }
                             : {
                                 backgroundColor: "var(--color-surf)",
                                 color: "var(--color-txt-2)",
@@ -416,8 +422,11 @@ export function TestsPage() {
                     onClick={() =>
                       setQIdx((i) => Math.min(questions.length - 1, i + 1))
                     }
-                    className="rounded-[10px] px-4 py-2 text-[12px] font-bold text-white"
-                    style={{ backgroundColor: "var(--color-primary)" }}
+                    className="rounded-[10px] px-4 py-2 text-[12px] font-bold"
+                    style={{
+                      backgroundColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
+                    }}
                   >
                     Next Question
                   </button>
@@ -427,7 +436,10 @@ export function TestsPage() {
                     disabled={submitting}
                     onClick={() => void handleSubmitQuiz()}
                     className="rounded-[10px] px-5 py-2 text-[12px] font-bold"
-                    style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                    style={{
+                    backgroundColor: "var(--color-shell-accent)",
+                    color: "var(--color-shell-accent-ink)",
+                  }}
                   >
                     {submitting ? "Submitting…" : "Submit Quiz"}
                   </button>
@@ -463,7 +475,10 @@ export function TestsPage() {
             type="button"
             onClick={() => setCreateOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
-            style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
           >
             <AppIcon name="plus" size={15} />
             <span>Create Quiz</span>
@@ -556,9 +571,9 @@ export function TestsPage() {
                   style={
                     selectedSubject === sub
                       ? {
-                          backgroundColor: "var(--color-primary)",
-                          borderColor: "var(--color-primary)",
-                          color: "#FFFFFF",
+                          backgroundColor: "var(--color-btn-primary)",
+                          borderColor: "var(--color-btn-primary)",
+                          color: "var(--color-btn-primary-ink)",
                         }
                       : {
                           backgroundColor: "var(--color-surf)",
@@ -613,7 +628,10 @@ export function TestsPage() {
                       type="button"
                       onClick={() => startQuiz(t)}
                       className="inline-flex items-center gap-1 rounded-[9px] px-3.5 py-1.5 text-[12px] font-bold"
-                      style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                      style={{
+                    backgroundColor: "var(--color-shell-accent)",
+                    color: "var(--color-shell-accent-ink)",
+                  }}
                     >
                       <span>Start Quiz</span>
                       <AppIcon name="chevronRight" size={14} />
@@ -807,7 +825,10 @@ export function TestsPage() {
                 type="submit"
                 disabled={createBusy}
                 className="rounded-[9px] px-4 py-2 text-[12px] font-bold"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
               >
                 {createBusy ? "Publishing…" : "Publish Quiz"}
               </button>

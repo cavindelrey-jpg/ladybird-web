@@ -20,6 +20,12 @@
   --color-shell-accent-ink: #ffffff;
   --color-shell-gold: #1e6feb;
 
+  /* Brand Bar & Guaranteed-Contrast Button Tokens (Safe in BOTH Light & Dark Mode) */
+  --color-brand-bar: #1e293b;
+  --color-brand-bar-accent: #93c5fd;
+  --color-btn-primary: #1e6feb;
+  --color-btn-primary-ink: #ffffff;
+
   /* Ladybird Brand Palette (Blue & Grey) */
   --color-primary: #1e6feb;
   --color-primary-bg: #eaf2fe;
@@ -87,6 +93,11 @@
 }
 
 :root[data-theme="dark"] {
+  --color-brand-bar: #1e293b;
+  --color-brand-bar-accent: #93c5fd;
+  --color-btn-primary: #2563eb;
+  --color-btn-primary-ink: #ffffff;
+
   --color-shell: #0f172a;
   --color-shell-raised: #1e293b;
   --color-shell-active: #273449;

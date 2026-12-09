@@ -60,9 +60,13 @@ export function BulkCategorizeModal({
         className="w-full max-w-[460px] overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-primary)] px-5 py-3.5 text-white">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-3.5 text-white">
           <div className="flex items-center gap-2">
-            <AppIcon name="layers" size={16} className="text-[var(--color-shell-accent)]" />
+            <AppIcon
+              name="layers"
+              size={16}
+              className="text-[var(--color-brand-bar-accent)]"
+            />
             <h3 className="text-[14px] font-semibold">
               Bulk Categorize {count} Item{count === 1 ? "" : "s"}
             </h3>
@@ -175,7 +179,10 @@ export function BulkCategorizeModal({
               type="submit"
               disabled={busy}
               className="rounded-[9px] px-4 py-2 text-[12px] font-semibold disabled:opacity-50"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               {busy ? "Applying…" : "Apply to Selected"}
             </button>

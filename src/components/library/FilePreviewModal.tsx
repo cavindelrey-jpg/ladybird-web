@@ -248,21 +248,21 @@ export function FilePreviewModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Protected Reader: ${activeTitle}`}
-      className="ladybird-protected-viewer fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-[2px] select-none sm:p-4"
+      className="cfpmi-protected-viewer fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-[2px] select-none sm:p-4"
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
       onClick={onClose}
     >
-      <style>{`@media print { .ladybird-protected-viewer { display: none !important; } }`}</style>
+      <style>{`@media print { .cfpmi-protected-viewer { display: none !important; } }`}</style>
       <div
         className="flex h-[90vh] w-full max-w-[1120px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — NO Download, NO Open-in-New-Tab */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-primary)] px-5 py-3 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-3 text-white">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="rounded bg-white/15 px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-shell-accent)]">
+              <span className="rounded bg-white/15 px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-brand-bar-accent)]">
                 {CONTENT_TYPE_LABELS[item.content_type]}
               </span>
               <span className="inline-flex items-center gap-1 rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
@@ -295,7 +295,10 @@ export function FilePreviewModal({
                   className="rounded-[7px] px-2.5 py-1 transition-colors"
                   style={
                     mode === "primary"
-                      ? { backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }
+                      ? {
+                          backgroundColor: "var(--color-shell-accent)",
+                          color: "var(--color-shell-accent-ink)",
+                        }
                       : { color: "#FFFFFF" }
                   }
                 >
@@ -307,7 +310,10 @@ export function FilePreviewModal({
                   className="rounded-[7px] px-2.5 py-1 transition-colors"
                   style={
                     mode === "solution"
-                      ? { backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }
+                      ? {
+                          backgroundColor: "var(--color-shell-accent)",
+                          color: "var(--color-shell-accent-ink)",
+                        }
                       : { color: "#FFFFFF" }
                   }
                 >
@@ -441,7 +447,8 @@ export function FilePreviewModal({
                 Rendering protected document…
               </div>
               <p className="mt-1 text-[11.5px] text-[var(--color-txt-2)]">
-                Direct download is disabled. Viewing securely inside {BRAND.appName}.
+                Direct download is disabled. Viewing securely inside{" "}
+                {BRAND.appName}.
               </p>
             </div>
           ) : pdfError ? (
@@ -468,7 +475,7 @@ export function FilePreviewModal({
                 {[0, 1, 2].map((idx) => (
                   <span
                     key={idx}
-                    className="-rotate-25 whitespace-nowrap text-[20px] font-semibold tracking-[0.18em] text-[var(--color-shell-accent-ink)]"
+                    className="-rotate-25 whitespace-nowrap text-[20px] font-semibold tracking-[0.18em] text-[#081630]"
                   >
                     {watermarkText}
                   </span>

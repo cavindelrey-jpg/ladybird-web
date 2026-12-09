@@ -42,7 +42,7 @@ export function UploadQueueTray({
       className="fixed right-5 bottom-5 z-40 w-[370px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 bg-[var(--color-primary)] px-3.5 py-2.5 text-white">
+      <div className="flex items-center justify-between gap-2 bg-[var(--color-brand-bar)] px-3.5 py-2.5 text-white">
         <div className="flex min-w-0 items-center gap-2">
           <AppIcon
             name={
@@ -57,7 +57,7 @@ export function UploadQueueTray({
               errCount > 0
                 ? "text-[#F87171]"
                 : activeCount > 0
-                  ? "text-[var(--color-shell-accent)]"
+                  ? "text-[var(--color-brand-bar-accent)]"
                   : "text-[#34D399]"
             }
           />
@@ -76,7 +76,10 @@ export function UploadQueueTray({
               type="button"
               onClick={onRetryFailed}
               className="rounded px-2 py-0.5 text-[10.5px] font-bold"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               Retry ({errCount})
             </button>
@@ -108,7 +111,8 @@ export function UploadQueueTray({
           className="h-full transition-[width] duration-200"
           style={{
             width: `${pct}%`,
-            backgroundColor: errCount > 0 ? "var(--color-red)" : "#E5A93C",
+            backgroundColor:
+              errCount > 0 ? "var(--color-red)" : "var(--color-shell-accent)",
           }}
         />
       </div>

@@ -211,7 +211,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={openSignInModal}
-                className="mt-3 h-8 rounded-[8px] bg-[var(--color-primary)] px-3.5 text-[12px] font-medium text-white"
+                className="mt-3 h-8 rounded-[8px] bg-[var(--color-btn-primary)] px-3.5 text-[12px] font-medium text-[var(--color-btn-primary-ink)] transition-opacity hover:opacity-90"
               >
                 Sign In
               </button>

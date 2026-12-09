@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AppIcon } from "../components/icons/NavIcons";
+import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import {
@@ -125,6 +127,34 @@ function ToastBanner({
       <button type="button" onClick={onClear} className="ml-2 font-bold">
         ×
       </button>
+    </div>
+  );
+}
+
+function SchoolRequiredNotice({
+  effectiveSchoolId,
+  isAuthenticated,
+}: {
+  effectiveSchoolId: string;
+  isAuthenticated: boolean;
+}) {
+  if (!isAuthenticated || effectiveSchoolId) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-gold-bg)] px-4 py-3 text-[12.5px] text-[var(--color-txt)]">
+      <span>
+        Select your active school workspace before creating or editing school
+        records.
+      </span>
+      <Link
+        to="/school-connect"
+        className="rounded-[8px] px-3 py-1.5 text-[12px] font-medium no-underline"
+        style={{
+          backgroundColor: "var(--color-btn-primary)",
+          color: "var(--color-btn-primary-ink)",
+        }}
+      >
+        Choose School →
+      </Link>
     </div>
   );
 }
@@ -365,12 +395,12 @@ export function ClassroomPage() {
         </div>
 
         <section
-          className="overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-primary)] text-white shadow-lg select-none"
+          className="overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] text-white shadow-lg select-none"
           onContextMenu={(e) => e.preventDefault()}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
             <div>
-              <div className="text-[11px] font-bold text-[var(--color-shell-accent)]">
+              <div className="text-[11px] font-bold text-[var(--color-brand-bar-accent)]">
                 {activeSession.class_level} • {activeSession.subject} •{" "}
                 {activeSession.teacher_name}
               </div>
@@ -518,21 +548,25 @@ export function ClassroomPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
-      <div className="relative overflow-hidden rounded-[16px] border border-white/10 bg-[var(--color-primary)] p-6 text-white">
+      <div className="relative overflow-hidden rounded-[16px] border border-white/10 bg-[var(--color-brand-bar)] p-6 text-white">
         <span
           aria-hidden="true"
-          className="absolute top-6 bottom-6 left-0 w-[2px] bg-[var(--color-shell-accent)]"
+          className="absolute top-6 bottom-6 left-0 w-[2px] bg-[var(--color-brand-bar-accent)]"
         />
         <div className="pl-2">
-          <span className="inline-flex items-center gap-2 font-mono-num text-[12px] text-[#B8C7E0]">
-            <AppIcon name="classroom" size={15} className="text-[var(--color-shell-accent)]" />
+          <span className="inline-flex items-center gap-2 font-mono-num text-[12px] text-white/75">
+            <AppIcon name="classroom" size={15} className="text-[var(--color-brand-bar-accent)]" />
             Live classroom · {liveSessions.length} active
           </span>
           <h2 className="mt-2 text-[20px] font-medium text-white">
             Interactive presentations &amp; live slide sync
           </h2>
-          <p className="mt-1.5 max-w-[580px] text-[13.5px] leading-relaxed text-[#B8C7E0]">
+          <p className="mt-1.5 max-w-[580px] text-[13.5px] leading-relaxed text-white/75">
             Join active lecturer sessions in real time or launch a new
             presentation with slide decks and controlled resource release.
           </p>
@@ -573,7 +607,7 @@ export function ClassroomPage() {
           </h3>
           <p className="mt-1 text-[12px] text-[var(--color-txt-2)]">
             {canTeach
-              ? 'Click "+ Create Classroom Session" above to upload slides and go live.'
+              ? 'Click "New Classroom Session" above to upload slides and go live.'
               : "When your lecturer starts a live classroom session, it will appear here automatically."}
           </p>
         </div>
@@ -618,7 +652,7 @@ export function ClassroomPage() {
                 <button
                   type="button"
                   onClick={() => setActiveSession(s)}
-                  className="rounded-[9px] bg-[var(--color-primary)] px-3.5 py-1.5 text-[12px] font-bold text-white"
+                  className="rounded-[9px] bg-[var(--color-btn-primary)] px-3.5 py-1.5 text-[12px] font-bold text-[var(--color-btn-primary-ink)]"
                 >
                   {s.status === "live" ? "Join Live" : "Open Session"}
                 </button>
@@ -626,7 +660,17 @@ export function ClassroomPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      void deleteClassroomSession(s.id).then(() => load())
+                      void deleteClassroomSession(s.id).then((res) => {
+                        if (res.error) {
+                          setToast({ tone: "err", text: res.error });
+                        } else {
+                          setToast({
+                            tone: "ok",
+                            text: `Deleted classroom session "${s.topic}".`,
+                          });
+                          void load();
+                        }
+                      })
                     }
                     className="text-[11.5px] font-bold text-[var(--color-red)]"
                   >
@@ -914,7 +958,7 @@ export function MarksPage() {
             ["Marie Claire", cls, sub, selectedSeq, academicYear, "18", "20"],
           ];
     downloadExcelWorkbook(
-      `LB_Marks_Format_${cls.replace(/\s+/g, "_")}_${sub.replace(/\s+/g, "_")}.xlsx`,
+      `${BRAND.voucherPrefix}_Marks_Format_${cls.replace(/\s+/g, "_")}_${sub.replace(/\s+/g, "_")}.xlsx`,
       "Marks",
       MARKS_HEADERS,
       rows,
@@ -937,7 +981,7 @@ export function MarksPage() {
       m.max_score,
     ]);
     downloadExcelWorkbook(
-      `LB_Marks_Export_${selectedSeq}_${academicYear}.xlsx`,
+      `${BRAND.voucherPrefix}_Marks_Export_${selectedSeq}_${academicYear}.xlsx`,
       "Marks",
       MARKS_HEADERS,
       rows,
@@ -1072,6 +1116,10 @@ export function MarksPage() {
   return (
     <div className="mx-auto flex w-full max-w-[980px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
       {/* Filters & Excel Toolbar */}
       <div className="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
@@ -1155,7 +1203,7 @@ export function MarksPage() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="rounded-[9px] px-3.5 py-1.5 text-[12px] font-bold text-white"
-              style={{ backgroundColor: "var(--color-primary)" }}
+              style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
             >
               Upload Excel / CSV
             </button>
@@ -1629,7 +1677,7 @@ export function HomeworkPage() {
       .toISOString()
       .slice(0, 10);
     downloadExcelWorkbook(
-      "LB_Homework_Format.xlsx",
+      `${BRAND.voucherPrefix}_Homework_Format.xlsx`,
       "Homework",
       HOMEWORK_HEADERS,
       [
@@ -1648,7 +1696,7 @@ export function HomeworkPage() {
 
   const handleExport = () => {
     downloadExcelWorkbook(
-      "LB_Homework_Export.xlsx",
+      `${BRAND.voucherPrefix}_Homework_Export.xlsx`,
       "Homework",
       HOMEWORK_HEADERS,
       items.map((h) => [
@@ -1731,6 +1779,10 @@ export function HomeworkPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -1746,7 +1798,7 @@ export function HomeworkPage() {
                 className="rounded-[8px] px-4 py-1.5 text-[12px] font-bold"
                 style={
                   tab === t.key
-                    ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                    ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                     : { color: "var(--color-txt-2)" }
                 }
               >
@@ -2114,7 +2166,7 @@ export function TimetablePage() {
   const handleDownloadFormat = () => {
     const sampleClass = classes[0]?.name || "Form 5";
     downloadExcelWorkbook(
-      "LB_Timetable_Format.xlsx",
+      `${BRAND.voucherPrefix}_Timetable_Format.xlsx`,
       "Timetable",
       TIMETABLE_HEADERS,
       [
@@ -2155,7 +2207,7 @@ export function TimetablePage() {
 
   const handleExport = () => {
     downloadExcelWorkbook(
-      "LB_Timetable_Export.xlsx",
+      `${BRAND.voucherPrefix}_Timetable_Export.xlsx`,
       "Timetable",
       TIMETABLE_HEADERS,
       slots.map((s) => [
@@ -2246,6 +2298,10 @@ export function TimetablePage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
@@ -2258,9 +2314,9 @@ export function TimetablePage() {
               style={
                 selectedDay === d.num
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf)",
@@ -2311,7 +2367,7 @@ export function TimetablePage() {
             type="button"
             onClick={() => excelRef.current?.click()}
             className="rounded-[9px] px-3 py-1.5 text-[11.5px] font-bold text-white"
-            style={{ backgroundColor: "var(--color-primary)" }}
+            style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
           >
             Upload Excel / CSV
           </button>
@@ -2370,7 +2426,7 @@ export function TimetablePage() {
                   <div className="text-[11.5px] text-[var(--color-txt-2)]">
                     {[slot.teacher_name, slot.room]
                       .filter(Boolean)
-                      .join(" · ") || "Ladybird"}
+                      .join(" • ") || BRAND.appName}
                   </div>
                 </div>
               </div>
@@ -2672,7 +2728,7 @@ export function AttendancePage() {
           ])
         : [["Brice Ngono", cls, sessionDate, "", "present", ""]];
     downloadExcelWorkbook(
-      `LB_Attendance_Format_${cls.replace(/\s+/g, "_")}_${sessionDate}.xlsx`,
+      `${BRAND.voucherPrefix}_Attendance_Format_${cls.replace(/\s+/g, "_")}_${sessionDate}.xlsx`,
       "Attendance",
       ATTENDANCE_HEADERS,
       rows,
@@ -2685,7 +2741,7 @@ export function AttendancePage() {
 
   const handleExport = () => {
     downloadExcelWorkbook(
-      `LB_Attendance_Export_${sessionDate}.xlsx`,
+      `${BRAND.voucherPrefix}_Attendance_Export_${sessionDate}.xlsx`,
       "Attendance",
       ATTENDANCE_HEADERS,
       records.map((r) => [
@@ -2771,6 +2827,10 @@ export function AttendancePage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -2881,7 +2941,7 @@ export function AttendancePage() {
               type="button"
               onClick={() => excelRef.current?.click()}
               className="rounded-[9px] px-3 py-1.5 text-[11.5px] font-bold text-white"
-              style={{ backgroundColor: "var(--color-primary)" }}
+              style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
             >
               Upload Excel / CSV
             </button>
@@ -2943,7 +3003,7 @@ export function AttendancePage() {
                           className="rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize"
                           style={
                             st === opt
-                              ? { backgroundColor: "var(--color-primary)", color: "#E5A93C" }
+                              ? { backgroundColor: "var(--color-brand-bar)", color: "var(--color-brand-bar-accent)" }
                               : {
                                   backgroundColor: "var(--color-surf)",
                                   color: "var(--color-txt-2)",
@@ -3186,7 +3246,7 @@ export function FeesPage() {
     const today = new Date().toISOString().slice(0, 10);
     const cls = classes[0]?.name || "Form 5";
     downloadExcelWorkbook(
-      "LB_Fees_Ledger_Format.xlsx",
+      `${BRAND.voucherPrefix}_Fees_Ledger_Format.xlsx`,
       "FeesLedger",
       FEES_HEADERS,
       [
@@ -3222,7 +3282,7 @@ export function FeesPage() {
 
   const handleExport = () => {
     downloadExcelWorkbook(
-      "LB_Fees_Ledger_Export.xlsx",
+      `${BRAND.voucherPrefix}_Fees_Ledger_Export.xlsx`,
       "FeesLedger",
       FEES_HEADERS,
       entries.map((e) => [
@@ -3321,6 +3381,10 @@ export function FeesPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <SchoolRequiredNotice
+        effectiveSchoolId={effectiveSchoolId}
+        isAuthenticated={isAuthenticated}
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
@@ -3402,7 +3466,7 @@ export function FeesPage() {
                 type="button"
                 onClick={() => excelRef.current?.click()}
                 className="rounded-[9px] px-3 py-1.5 text-[11.5px] font-bold text-white"
-                style={{ backgroundColor: "var(--color-primary)" }}
+                style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
               >
                 Upload Excel / CSV
               </button>
@@ -3799,7 +3863,7 @@ export function AnnouncementsPage() {
                     NOTICE
                   </span>
                   <span className="text-[11px] font-semibold text-[var(--color-txt-2)]">
-                    {item.author_name || "Ladybird Office"}
+                    {item.author_name || `${BRAND.appName} Office`}
                   </span>
                   <span className="text-[11px] text-[var(--color-muted)]">
                     • {new Date(item.created_at).toLocaleDateString()}

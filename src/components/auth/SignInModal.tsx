@@ -42,13 +42,13 @@ export function SignInModal() {
         className="w-full max-w-[420px] overflow-hidden rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 bg-[var(--color-primary)] px-6 py-5 text-white">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[var(--color-brand-bar)] px-6 py-5 text-white">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[8px] bg-white">
               <img
                 src={BRAND.logoPath}
                 alt={BRAND.appName}
-                className="h-9 w-9 scale-125 object-contain"
+                className="h-9 w-9 object-contain"
               />
             </span>
             <div>
@@ -79,13 +79,13 @@ export function SignInModal() {
 
           <div>
             <label
-              htmlFor="ladybird-email"
+              htmlFor="cfpmi-email"
               className="mb-1.5 block text-[12px] font-bold text-[var(--color-txt)]"
             >
               Email Address
             </label>
             <input
-              id="ladybird-email"
+              id="cfpmi-email"
               type="email"
               autoComplete="email"
               value={email}
@@ -98,13 +98,13 @@ export function SignInModal() {
 
           <div>
             <label
-              htmlFor="ladybird-password"
+              htmlFor="cfpmi-password"
               className="mb-1.5 block text-[12px] font-bold text-[var(--color-txt)]"
             >
               Password
             </label>
             <input
-              id="ladybird-password"
+              id="cfpmi-password"
               type="password"
               autoComplete="current-password"
               value={password}
@@ -119,7 +119,10 @@ export function SignInModal() {
             type="submit"
             disabled={submitting}
             className="flex h-10 w-full items-center justify-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
           >
             <span>{submitting ? "Signing In…" : "Sign In"}</span>
           </button>

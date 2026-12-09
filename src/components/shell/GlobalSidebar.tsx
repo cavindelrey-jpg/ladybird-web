@@ -2,7 +2,11 @@ import { Link } from "react-router-dom";
 import { AppIcon } from "../icons/NavIcons";
 import { BRAND } from "../../config/brand";
 import { useAuth } from "../../context/AuthContext";
-import { NAV_ITEMS, type AppNavDestination, type NavItemConfig } from "./navConfig";
+import {
+  NAV_ITEMS,
+  type AppNavDestination,
+  type NavItemConfig,
+} from "./navConfig";
 
 interface GlobalSidebarProps {
   currentDestination: AppNavDestination;
@@ -40,6 +44,7 @@ export function GlobalSidebar({
             : "text-[var(--color-shell-icon)] hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)]"
         }`}
       >
+        {/* Signature detail: 2px brand accent left hairline on active navigation item */}
         {active && (
           <span
             aria-hidden="true"
@@ -80,7 +85,7 @@ export function GlobalSidebar({
         borderColor: "var(--color-shell-border)",
       }}
     >
-      <div className="px-3 pt-3 pb-2">
+      <div className={collapsed ? "px-3 pt-3 pb-2" : "px-3 pt-3 pb-2"}>
         <button
           type="button"
           onClick={onToggleCollapse}
@@ -89,7 +94,10 @@ export function GlobalSidebar({
             collapsed ? "justify-center" : "justify-between"
           }`}
         >
-          <AppIcon name={collapsed ? "chevronRight" : "chevronLeft"} size={16} />
+          <AppIcon
+            name={collapsed ? "chevronRight" : "chevronLeft"}
+            size={16}
+          />
           {!collapsed && (
             <span className="text-[12px] font-normal text-[var(--color-shell-section)]">
               Collapse
@@ -98,13 +106,17 @@ export function GlobalSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 pb-4">
+      <nav
+        className={`flex-1 overflow-y-auto pb-4 ${collapsed ? "px-3" : "px-3"}`}
+      >
         {!collapsed && (
           <div className="px-3 pt-2 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
             {BRAND.appName}
           </div>
         )}
-        <div className="flex flex-col gap-0.5">{primaryItems.map(renderItem)}</div>
+        <div className="flex flex-col gap-0.5">
+          {primaryItems.map(renderItem)}
+        </div>
 
         {!collapsed ? (
           <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
@@ -116,7 +128,9 @@ export function GlobalSidebar({
             style={{ backgroundColor: "var(--color-shell-border)" }}
           />
         )}
-        <div className="flex flex-col gap-0.5">{schoolItems.map(renderItem)}</div>
+        <div className="flex flex-col gap-0.5">
+          {schoolItems.map(renderItem)}
+        </div>
 
         {!collapsed ? (
           <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
@@ -128,14 +142,18 @@ export function GlobalSidebar({
             style={{ backgroundColor: "var(--color-shell-border)" }}
           />
         )}
-        <div className="flex flex-col gap-0.5">{adminItems.map(renderItem)}</div>
+        <div className="flex flex-col gap-0.5">
+          {adminItems.map(renderItem)}
+        </div>
       </nav>
 
       <div
         className="border-t px-3 py-3"
         style={{ borderColor: "var(--color-shell-border)" }}
       >
-        <div className="flex flex-col gap-0.5">{footerItems.map(renderItem)}</div>
+        <div className="flex flex-col gap-0.5">
+          {footerItems.map(renderItem)}
+        </div>
 
         {isSignedIn && (
           <div className="mt-2">

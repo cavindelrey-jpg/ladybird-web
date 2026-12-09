@@ -439,7 +439,7 @@ export function ArticleReaderPage() {
         </p>
         <Link
           to="/magazine"
-          className="mt-6 inline-flex items-center gap-2 rounded-[10px] bg-[var(--color-primary)] px-5 py-2.5 text-[13px] font-bold text-white no-underline hover:opacity-90"
+          className="mt-6 inline-flex items-center gap-2 rounded-[10px] bg-[var(--color-btn-primary)] px-5 py-2.5 text-[13px] font-bold text-[var(--color-btn-primary-ink)] no-underline hover:opacity-90"
         >
           <AppIcon name="chevronLeft" size={16} />
           <span>Back to Academia Magazine</span>
@@ -657,9 +657,9 @@ export function ArticleReaderPage() {
               style={
                 liked
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf-2)",
@@ -746,7 +746,10 @@ export function ArticleReaderPage() {
                 type="submit"
                 disabled={commentBusy || !commentDraft.trim()}
                 className="rounded-[9px] px-4 py-2 text-[12.5px] font-bold disabled:opacity-50"
-                style={{ backgroundColor: "var(--color-primary)", color: "#FFFFFF" }}
+                style={{
+                  backgroundColor: "var(--color-btn-primary)",
+                  color: "var(--color-btn-primary-ink)",
+                }}
               >
                 {commentBusy ? "Posting…" : "Post Comment"}
               </button>
@@ -823,7 +826,7 @@ export function ArticleReaderPage() {
                         ? {
                             background: `linear-gradient(to top, rgba(8,22,48,0.82), rgba(8,22,48,0.16)), url(${item.thumbnail_url}) center/cover`,
                           }
-                        : { backgroundColor: "var(--color-primary)" }
+                        : { backgroundColor: "var(--color-brand-bar)" }
                     }
                   >
                     <span className="rounded-[6px] bg-white/15 px-2 py-0.5 text-[11px] font-medium">

@@ -409,7 +409,10 @@ export function StudentManagerPanel({
             type="button"
             onClick={openAddModal}
             className="inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[12px] font-bold shadow-xs"
-            style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
           >
             <AppIcon name="plus" size={15} />
             <span>Register Student</span>
@@ -435,8 +438,11 @@ export function StudentManagerPanel({
           <button
             type="button"
             onClick={() => rosterFileRef.current?.click()}
-            className="rounded-[10px] px-3 py-2 text-[11.5px] font-bold text-white"
-            style={{ backgroundColor: "var(--color-primary)" }}
+            className="rounded-[10px] px-3 py-2 text-[11.5px] font-bold"
+            style={{
+              backgroundColor: "var(--color-btn-primary)",
+              color: "var(--color-btn-primary-ink)",
+            }}
           >
             Upload Excel / CSV
           </button>
@@ -793,7 +799,10 @@ export function StudentManagerPanel({
                 type="submit"
                 disabled={formBusy}
                 className="rounded-[10px] px-4 py-2 text-[12px] font-bold disabled:opacity-50"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
               >
                 {formBusy
                   ? "Saving…"
@@ -876,7 +885,10 @@ export function StudentManagerPanel({
                 disabled={importing || importPreview.validRows.length === 0}
                 onClick={() => void handleConfirmExcelImport()}
                 className="rounded-[9px] px-4 py-2 text-[12px] font-bold disabled:opacity-45"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+            }}
               >
                 {importing
                   ? "Saving to Database…"

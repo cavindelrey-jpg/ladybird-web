@@ -190,8 +190,8 @@ export function ContentEditorModal({
     >
       <div className="flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-hidden rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl">
         <div
-          className="flex items-center justify-between border-b px-6 py-4 text-white"
-          style={{ backgroundColor: "#081630", borderColor: "#162544" }}
+          className="flex items-center justify-between border-b border-white/10 px-6 py-4 text-white"
+          style={{ backgroundColor: "var(--color-brand-bar)" }}
         >
           <h2 className="text-[15.5px] font-semibold">
             {editingItem ? "Edit Library Resource" : "Upload Library Resource"}
@@ -200,7 +200,7 @@ export function ContentEditorModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#C0D2F0] hover:bg-[#102142]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"
           >
             <AppIcon name="x" size={18} />
           </button>
@@ -402,7 +402,10 @@ export function ContentEditorModal({
               type="submit"
               disabled={saving}
               className="rounded-[10px] px-5 py-2 text-[12.5px] font-bold disabled:opacity-50"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               {saving
                 ? "Saving…"

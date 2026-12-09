@@ -38,6 +38,7 @@ export interface SchoolInfo {
 
 export async function fetchSchoolInfo(schoolId: string): Promise<SchoolInfo | null> {
   const id = resolveSchoolId(schoolId);
+  if (!id) return null;
   const { data } = await supabase
     .from('institutions')
     .select(
@@ -114,6 +115,7 @@ function formatClassLabel(name: string, programme?: string): string {
 
 export async function fetchSchoolClasses(schoolId: string): Promise<SchoolClassRecord[]> {
   const id = resolveSchoolId(schoolId);
+  if (!id) return [];
 
   if (schoolClassesTableAvailable !== false) {
     const { data, error } = await supabase
@@ -368,6 +370,7 @@ export async function fetchSchoolStudents(
   classLevel?: string,
 ): Promise<{ data: StudentRosterRecord[]; error: string | null }> {
   const id = resolveSchoolId(schoolId);
+  if (!id) return { data: [], error: null };
   const map = new Map<string, StudentRosterRecord>();
   let fatalError: string | null = null;
 
@@ -763,6 +766,7 @@ export interface SchoolCalendarEvent {
 
 export async function fetchCalendarEvents(schoolId: string): Promise<SchoolCalendarEvent[]> {
   const sid = resolveSchoolId(schoolId);
+  if (!sid) return [];
   const { data } = await supabase
     .from('school_calendar_events')
     .select('*')
@@ -855,6 +859,7 @@ export async function fetchClassroomSessions(schoolId: string): Promise<{
   error: string | null;
 }> {
   const sid = resolveSchoolId(schoolId);
+  if (!sid) return { data: [], error: null };
   const { data, error } = await supabase
     .from('classroom_sessions')
     .select('*')
@@ -1080,6 +1085,7 @@ export async function fetchSchoolMarks(params: {
   academicYear?: string;
 }): Promise<{ data: SchoolMarkRecord[]; error: string | null }> {
   const sid = resolveSchoolId(params.schoolId);
+  if (!sid) return { data: [], error: null };
   let q = supabase.from('school_marks').select('*').eq('school_id', sid);
   if (params.studentId) q = q.eq('student_id', params.studentId);
   if (params.classLevel && params.classLevel !== 'All') q = q.eq('class_level', params.classLevel);
@@ -1190,6 +1196,7 @@ export async function fetchHomeworkList(
   classLevel?: string,
 ): Promise<{ data: HomeworkRecord[]; error: string | null }> {
   const sid = resolveSchoolId(schoolId);
+  if (!sid) return { data: [], error: null };
   let q = supabase.from('homework').select('*').eq('school_id', sid);
   if (classLevel && classLevel !== 'All') q = q.eq('class_level', classLevel);
   const { data, error } = await q.order('due_at', { ascending: false }).limit(200);
@@ -1296,6 +1303,7 @@ export async function fetchSchoolTimetable(
   classLevel?: string,
 ): Promise<{ data: SchoolTimetableSlot[]; error: string | null }> {
   const sid = resolveSchoolId(schoolId);
+  if (!sid) return { data: [], error: null };
   let q = supabase.from('school_timetable_slots').select('*').eq('school_id', sid);
   if (classLevel && classLevel !== 'All') q = q.eq('class_level', classLevel);
   const { data, error } = await q
@@ -1407,6 +1415,7 @@ export async function fetchAttendanceRecords(params: {
   studentId?: string;
 }): Promise<{ data: AttendanceRecord[]; error: string | null }> {
   const sid = resolveSchoolId(params.schoolId);
+  if (!sid) return { data: [], error: null };
   let q = supabase
     .from('attendance_records')
     .select('*')
@@ -1497,6 +1506,7 @@ export async function fetchFeeLedger(params: {
   studentId?: string;
 }): Promise<{ data: FeeLedgerEntry[]; error: string | null }> {
   const sid = resolveSchoolId(params.schoolId);
+  if (!sid) return { data: [], error: null };
   let q = supabase
     .from('fee_ledger')
     .select('*')

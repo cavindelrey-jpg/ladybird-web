@@ -520,19 +520,23 @@ export async function sendDirectMessage(input: {
   senderName: string;
   body: string;
 }): Promise<{ error: string | null }> {
+  const cleanBody = input.body.trim();
   const { error: rpcErr } = await supabase.rpc('send_chat_message_v2', {
-    conversation_id: input.conversationId,
-    sender_id: input.senderId,
-    sender_name: input.senderName,
-    body: input.body.trim(),
-    image_url: null,
-    file_url: null,
-    file_name: null,
-    shared_type: null,
-    shared_id: null,
-    shared_title: null,
-    shared_subtitle: null,
-    shared_thumbnail_url: null,
+    p_conversation_id: input.conversationId,
+    p_sender_id: input.senderId,
+    p_sender_name: input.senderName,
+    p_body: cleanBody,
+    p_image_url: null,
+    p_video_url: null,
+    p_file_url: null,
+    p_file_name: null,
+    p_shared_type: null,
+    p_shared_id: null,
+    p_shared_title: null,
+    p_shared_subtitle: null,
+    p_shared_thumbnail_url: null,
+    p_preview: cleanBody.slice(0, 120),
+    p_recipient_id: null,
   });
   if (!rpcErr) return { error: null };
 
@@ -541,7 +545,7 @@ export async function sendDirectMessage(input: {
     conversation_id: input.conversationId,
     sender_id: input.senderId,
     sender_name: input.senderName,
-    body: input.body.trim(),
+    body: cleanBody,
   });
   return { error: insErr ? insErr.message : null };
 }
@@ -549,7 +553,10 @@ export async function sendDirectMessage(input: {
 export async function searchPeople(query: string): Promise<PublicUserHit[]> {
   const q = query.trim();
   if (!q) return [];
-  const { data, error } = await supabase.rpc('search_users_public', { query: q });
+  const { data, error } = await supabase.rpc('search_users_public', {
+    p_query: q,
+    p_limit: 20,
+  });
   if (!error && Array.isArray(data)) {
     return data.map((u: Record<string, unknown>) => ({
       id: String(u.id),

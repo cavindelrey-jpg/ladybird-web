@@ -8,78 +8,117 @@ import { supabase } from "../lib/supabase";
 import { formatRoleLabel } from "../types/models";
 
 export function SettingsPage() {
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof document === "undefined") return false;
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      setIsDark(document.documentElement.getAttribute("data-theme") === "dark");
+    };
+    window.addEventListener("portal-theme-change", sync);
+    return () => window.removeEventListener("portal-theme-change", sync);
+  }, []);
+
+  const handleToggleTheme = () => {
+    const next = !isDark;
+    const val = next ? "dark" : "light";
+    setIsDark(next);
+    document.documentElement.setAttribute("data-theme", val);
+    try {
+      localStorage.setItem(BRAND.themeStorageKey, val);
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new Event("portal-theme-change"));
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-4 py-5 sm:px-7">
-      <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
           Account &amp; Portal Preferences
         </h2>
         <div className="mt-3 divide-y divide-[var(--color-border)]">
-          {[
-            {
-              label: "Appearance",
-              detail:
-                "Use the sun/moon icon in the top bar to switch Light or Dark mode",
-              to: null,
-            },
-            {
-              label: "Profile & Photo",
-              detail:
-                "Update your display name, class level, bio, and profile picture",
-              to: "/profile",
-            },
-            {
-              label: "Institution Code",
-              detail: `${BRAND.appName} (${BRAND.voucherPrefix} voucher prefix)`,
-              to: "/school-connect",
-            },
-          ].map((row) => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between py-3"
-            >
-              <div>
-                <div className="text-[13px] font-bold text-[var(--color-txt)]">
-                  {row.label}
-                </div>
-                <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                  {row.detail}
-                </div>
+          <div className="flex items-center justify-between gap-3 py-3">
+            <div>
+              <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                Appearance
               </div>
-              {row.to ? (
-                <Link
-                  to={row.to}
-                  className="text-[var(--color-primary)] no-underline hover:opacity-80"
-                >
-                  <AppIcon name="chevronRight" size={17} />
-                </Link>
-              ) : (
-                <AppIcon
-                  name="chevronRight"
-                  size={17}
-                  className="text-[var(--color-muted)]"
-                />
-              )}
+              <div className="text-[12px] text-[var(--color-txt-2)]">
+                Currently using {isDark ? "Dark" : "Light"} mode
+              </div>
             </div>
-          ))}
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 text-[12px] font-medium text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf-3)]"
+            >
+              <AppIcon name={isDark ? "sun" : "moon"} size={14} />
+              <span>{isDark ? "Switch to Light" : "Switch to Dark"}</span>
+            </button>
+          </div>
+
+          <Link
+            to="/profile"
+            className="flex items-center justify-between gap-3 py-3 no-underline transition-colors hover:opacity-85"
+          >
+            <div>
+              <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                Profile &amp; Photo
+              </div>
+              <div className="text-[12px] text-[var(--color-txt-2)]">
+                Update your display name, class level, bio, and profile picture
+              </div>
+            </div>
+            <AppIcon
+              name="chevronRight"
+              size={16}
+              className="text-[var(--color-muted)]"
+            />
+          </Link>
+
+          <Link
+            to="/school-connect"
+            className="flex items-center justify-between gap-3 py-3 no-underline transition-colors hover:opacity-85"
+          >
+            <div>
+              <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                Institution Code
+              </div>
+              <div className="font-mono-num text-[12px] text-[var(--color-txt-2)]">
+                {BRAND.appName} ({BRAND.voucherPrefix} voucher prefix)
+              </div>
+            </div>
+            <AppIcon
+              name="chevronRight"
+              size={16}
+              className="text-[var(--color-muted)]"
+            />
+          </Link>
         </div>
       </section>
 
-      <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
           Legal &amp; Compliance
         </h2>
         <div className="mt-3 flex flex-wrap gap-3">
           <a
             href="/privacy.html"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 py-2 text-[12px] font-bold text-[var(--color-txt)] no-underline"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[12.5px] font-medium text-[var(--color-txt)] no-underline transition-colors hover:bg-[var(--color-surf-3)]"
           >
-            <AppIcon name="shield" size={15} />
+            <AppIcon name="shield" size={15} className="text-[var(--color-muted)]" />
             <span>Privacy Policy</span>
           </a>
           <a
             href="/delete-account.html"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 py-2 text-[12px] font-bold text-[var(--color-red)] no-underline"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[12.5px] font-medium text-[var(--color-red)] no-underline transition-colors hover:bg-[var(--color-red-bg)]"
           >
             <AppIcon name="user" size={15} />
             <span>Account Deletion Policy</span>
@@ -105,7 +144,7 @@ export function HelpSupportPage() {
           {[
             {
               title: "Student Sign-In & Vouchers",
-              body: "Use your assigned Ladybird voucher code (prefix LB) or school account credentials.",
+              body: `Use your assigned ${BRAND.appName} voucher code (prefix ${BRAND.voucherPrefix}) or school account credentials.`,
             },
             {
               title: "Library & Past Papers",
@@ -267,7 +306,8 @@ export function ProfilePage() {
                   disabled={photoBusy}
                   onClick={() => fileInputRef.current?.click()}
                   title="Upload profile picture"
-                  className="absolute -right-1 -bottom-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--color-surf)] bg-[var(--color-primary)] text-[var(--color-shell-accent)] shadow-sm hover:opacity-90 disabled:opacity-50"
+                  aria-label="Upload profile picture"
+                  className="absolute -right-1 -bottom-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--color-surf)] bg-[var(--color-brand-bar)] text-[var(--color-brand-bar-accent)] shadow-sm hover:opacity-90 disabled:opacity-50"
                 >
                   <AppIcon name="upload" size={13} />
                 </button>
@@ -335,7 +375,10 @@ export function ProfilePage() {
               type="button"
               onClick={openSignInModal}
               className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               <AppIcon name="login" size={16} />
               <span>Sign In to Account</span>
@@ -402,7 +445,10 @@ export function ProfilePage() {
               type="submit"
               disabled={saving}
               className="rounded-[10px] px-4 py-2 text-[12px] font-bold"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>
@@ -603,9 +649,9 @@ export function SearchPage() {
               style={
                 filter === tab
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf)",
@@ -622,8 +668,8 @@ export function SearchPage() {
 
       {query.trim().length < 2 ? (
         <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
-          Type at least 2 characters to search live records across Ladybird. For
-          definitions, open the{" "}
+          Type at least 2 characters to search live records across{" "}
+          {BRAND.appName}. For definitions, open the{" "}
           <Link
             to="/dictionary"
             className="font-bold text-[var(--color-primary)]"

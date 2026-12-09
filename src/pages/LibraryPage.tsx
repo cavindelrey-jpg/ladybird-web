@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { AppIcon } from "../components/icons/NavIcons";
+import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import {
   categorizeAcademicContentBatch,
@@ -74,8 +75,8 @@ interface ContextMenuState {
   folder?: LibraryFolder;
 }
 
-const PINNED_STORAGE_KEY = "ladybird_library_pinned_folders";
-const INTERNAL_DRAG_MIME = "application/x-ladybird-library-ids";
+const PINNED_STORAGE_KEY = `${BRAND.id}_library_pinned_folders`;
+const INTERNAL_DRAG_MIME = "application/x-cfpmi-library-ids";
 
 function isEditableElement(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -1474,7 +1475,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
               isDragOver
                 ? "bg-[var(--color-shell-accent)]/25 ring-2 ring-[var(--color-shell-accent)]"
                 : isActive
-                  ? "bg-[var(--color-primary)] font-bold text-white"
+                  ? "bg-[var(--color-brand-bar)] font-bold text-white"
                   : "text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
             }`}
           >
@@ -1508,7 +1509,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                 size={15}
                 className={
                   isActive
-                    ? "shrink-0 text-[var(--color-shell-accent)]"
+                    ? "shrink-0 text-[var(--color-brand-bar-accent)]"
                     : "shrink-0 text-[var(--color-muted)]"
                 }
               />
@@ -1517,7 +1518,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
 
             <span
               className={`shrink-0 font-mono-num text-[11px] font-medium ${
-                isActive ? "text-[var(--color-shell-accent)]" : "text-[var(--color-muted)]"
+                isActive ? "text-[var(--color-brand-bar-accent)]" : "text-[var(--color-muted)]"
               }`}
             >
               {count}
@@ -1548,7 +1549,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
   };
 
   return (
-    <div className="flex h-[calc(100vh-56px)] min-h-[600px] w-full flex-col overflow-hidden bg-[var(--color-bg)]">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--color-bg)]">
       {/* Hidden native inputs for instant Upload & 1-click Solution Pairing */}
       <input
         ref={quickUploadInputRef}
@@ -1586,7 +1587,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
             type="button"
             onClick={openSignInModal}
             className="rounded-[8px] px-3 py-1 text-[11.5px] font-bold"
-            style={{ backgroundColor: "#081630", color: "#FFFFFF" }}
+            style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
           >
             Sign In to Live Library
           </button>
@@ -1627,7 +1628,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   setFeedback(null);
                   void handleRestoreFromTrash(toRestore);
                 }}
-                className="rounded bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-shell-accent-ink)] shadow-xs"
+                className="rounded border border-[var(--color-border)] bg-[var(--color-surf)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-txt)] shadow-xs"
               >
                 Undo
               </button>
@@ -1742,7 +1743,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                       isDropUnfiled
                         ? "bg-[var(--color-shell-accent)]/25 ring-2 ring-[var(--color-shell-accent)]"
                         : active
-                          ? "bg-[var(--color-primary)] font-medium text-white"
+                          ? "bg-[var(--color-brand-bar)] font-medium text-white"
                           : "text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
                     }`}
                   >
@@ -1752,7 +1753,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                         size={15}
                         className={
                           active
-                            ? "shrink-0 text-[var(--color-shell-accent)]"
+                            ? "shrink-0 text-[var(--color-brand-bar-accent)]"
                             : "shrink-0 text-[var(--color-muted)]"
                         }
                       />
@@ -1760,7 +1761,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                     </span>
                     <span
                       className={`font-mono-num text-[11px] font-medium ${
-                        active ? "text-[var(--color-shell-accent)]" : "text-[var(--color-muted)]"
+                        active ? "text-[var(--color-brand-bar-accent)]" : "text-[var(--color-muted)]"
                       }`}
                     >
                       {nav.count}
@@ -1792,7 +1793,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                         onDrop={(e) => handleDropOnFolder(e, folder.id)}
                         className={`flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-[12px] ${
                           active
-                            ? "bg-[var(--color-primary)] font-bold text-white"
+                            ? "bg-[var(--color-brand-bar)] font-bold text-white"
                             : "text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
                         }`}
                       >
@@ -1841,7 +1842,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   <button
                     type="button"
                     onClick={() => void handleCreateFolder()}
-                    className="rounded bg-[var(--color-primary)] px-2.5 py-0.5 text-[11px] font-bold text-white"
+                    className="rounded bg-[var(--color-btn-primary)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-btn-primary-ink)]"
                   >
                     Create
                   </button>
@@ -1929,8 +1930,8 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
         >
           {/* OS File Drag-and-Drop Overlay */}
           {canvasDragActive && (
-            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[var(--color-shell-accent)] bg-[var(--color-primary)]/90 text-white backdrop-blur-[2px]">
-              <AppIcon name="upload" size={38} className="text-[var(--color-shell-accent)]" />
+            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[var(--color-brand-bar-accent)] bg-[var(--color-brand-bar)]/92 text-white backdrop-blur-[2px]">
+              <AppIcon name="upload" size={38} className="text-[var(--color-brand-bar-accent)]" />
               <div className="mt-2 text-[16px] font-semibold">
                 Drop files to upload immediately (4x parallel)
               </div>
@@ -2181,7 +2182,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   aria-label="List view"
                   className={`rounded-[6px] p-1 ${
                     viewMode === "table"
-                      ? "bg-[var(--color-primary)] text-white"
+                      ? "bg-[var(--color-btn-primary)] text-[var(--color-btn-primary-ink)]"
                       : "text-[var(--color-txt-2)]"
                   }`}
                 >
@@ -2193,7 +2194,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   aria-label="Grid view"
                   className={`rounded-[6px] p-1 ${
                     viewMode === "grid"
-                      ? "bg-[var(--color-primary)] text-white"
+                      ? "bg-[var(--color-btn-primary)] text-[var(--color-btn-primary-ink)]"
                       : "text-[var(--color-txt-2)]"
                   }`}
                 >
@@ -2205,46 +2206,46 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
 
           {/* Keyboard Shortcuts Popover Bar */}
           {showShortcutsHelp && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-primary)] px-4 py-2 text-[11.5px] text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-brand-bar)] px-4 py-2 text-[11.5px] text-white">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Ctrl+A
                   </kbd>{" "}
                   Select All
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Ctrl+Click / Shift+Click
                   </kbd>{" "}
                   Multi/Range Select
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Ctrl+C / X / V
                   </kbd>{" "}
                   Copy / Cut / Paste (+ OS files)
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     F2
                   </kbd>{" "}
                   Rename
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Enter
                   </kbd>{" "}
                   Preview
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Del
                   </kbd>{" "}
                   Trash (Shift+Del: Permanent)
                 </span>
                 <span>
-                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-shell-accent)]">
+                  <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[var(--color-brand-bar-accent)]">
                     Esc
                   </kbd>{" "}
                   Clear
@@ -2253,7 +2254,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
               <button
                 type="button"
                 onClick={() => setShowShortcutsHelp(false)}
-                className="font-bold text-[var(--color-shell-accent)]"
+                className="font-bold text-[var(--color-brand-bar-accent)]"
               >
                 Close
               </button>
@@ -2284,7 +2285,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                     onClick={() =>
                       void handlePasteLibraryClipboard(currentConcreteFolderId)
                     }
-                    className="rounded bg-[var(--color-primary)] px-2.5 py-0.5 text-[11px] font-bold text-white"
+                    className="rounded bg-[var(--color-btn-primary)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-btn-primary-ink)]"
                   >
                     Paste Here
                   </button>
@@ -2302,7 +2303,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
 
           {/* Bulk Multi-Selection Toolbar */}
           {selectedIds.size > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-shell-accent)]/40 bg-[var(--color-primary)] px-4 py-2 text-[12px] text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-brand-bar-accent)]/40 bg-[var(--color-brand-bar)] px-4 py-2 text-[12px] text-white">
               <div className="flex items-center gap-2.5">
                 <span
                   className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
@@ -2319,7 +2320,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   )}
                 </span>
                 {draggingCount > 0 && (
-                  <span className="text-[11px] text-[var(--color-shell-accent)]">
+                  <span className="text-[11px] text-[var(--color-brand-bar-accent)]">
                     Dragging {draggingCount} item(s)…
                   </span>
                 )}
@@ -2774,7 +2775,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                     <button
                       type="button"
                       onClick={() => setPageSize((s) => s + 100)}
-                      className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-[11px] font-bold text-white"
+                      className="rounded bg-[var(--color-btn-primary)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-btn-primary-ink)]"
                     >
                       Load +100 More
                     </button>
@@ -2851,7 +2852,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                           onClick={() => {
                             if (guardWrite()) setCategorizeOpen(true);
                           }}
-                          className="w-full rounded-[9px] bg-[var(--color-primary)] px-3 py-2 text-[12px] font-bold text-white"
+                          className="w-full rounded-[9px] bg-[var(--color-btn-primary)] px-3 py-2 text-[12px] font-bold text-[var(--color-btn-primary-ink)]"
                         >
                           Bulk Categorize…
                         </button>
@@ -2929,7 +2930,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                           mode: "primary",
                         })
                       }
-                      className="inline-flex items-center justify-center gap-1.5 rounded-[9px] bg-[var(--color-primary)] px-3 py-2 text-[11.5px] font-bold text-white"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-[9px] bg-[var(--color-btn-primary)] px-3 py-2 text-[11.5px] font-bold text-[var(--color-btn-primary-ink)]"
                     >
                       <AppIcon name="shield" size={13} />
                       Read Securely

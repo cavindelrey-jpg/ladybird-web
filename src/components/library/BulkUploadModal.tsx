@@ -278,13 +278,16 @@ export function BulkUploadModal({
       <div className="flex max-h-[90vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl">
         {/* Header */}
         <div
-          className="flex items-center justify-between border-b px-6 py-4 text-white"
-          style={{ backgroundColor: "#081630", borderColor: "#162544" }}
+          className="flex items-center justify-between border-b border-white/10 px-6 py-4 text-white"
+          style={{ backgroundColor: "var(--color-brand-bar)" }}
         >
           <div className="flex items-center gap-3">
             <span
               className="flex h-9 w-9 items-center justify-center rounded-[10px]"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               <AppIcon name="upload" size={19} />
             </span>
@@ -292,7 +295,7 @@ export function BulkUploadModal({
               <h2 id="bulk-upload-title" className="text-[16px] font-semibold">
                 Bulk Upload &amp; Past-Paper Pairing Queue
               </h2>
-              <p className="text-[11.5px] text-[#8CA3CF]">
+              <p className="text-[11.5px] text-white/75">
                 Drop PDFs, books, or marking guides — filenames are auto-parsed
                 and Question + Solution PDFs pair automatically.
               </p>
@@ -303,7 +306,7 @@ export function BulkUploadModal({
             onClick={onClose}
             disabled={uploading}
             aria-label="Close bulk upload modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#C0D2F0] hover:bg-[#102142]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"
           >
             <AppIcon name="x" size={18} />
           </button>
@@ -380,7 +383,7 @@ export function BulkUploadModal({
           {/* Unmatched Solutions Banner */}
           {unmatchedSolutions.length > 0 && (
             <div className="rounded-[12px] border border-[var(--color-shell-accent)]/40 bg-[var(--color-gold-bg)] p-3.5">
-              <div className="flex items-center gap-2 text-[12.5px] font-bold text-[#92400E]">
+              <div className="flex items-center gap-2 text-[12.5px] font-bold text-[var(--color-gold-ink)]">
                 <AppIcon name="link" size={15} />
                 <span>
                   {unmatchedSolutions.length} Unpaired Solution / Marking Guide
@@ -614,7 +617,10 @@ export function BulkUploadModal({
               disabled={uploading || pendingCount === 0}
               onClick={() => void runBulkUpload(false)}
               className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-[12.5px] font-bold transition-opacity hover:opacity-95 disabled:opacity-50"
-              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
             >
               <AppIcon name="upload" size={15} />
               <span>

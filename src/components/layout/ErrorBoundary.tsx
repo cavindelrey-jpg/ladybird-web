@@ -32,13 +32,17 @@ export class ErrorBoundary extends Component<Props, State> {
             Something went wrong
           </h1>
           <p className="max-w-sm text-[14px] text-txt-2">
-            {BRAND.appName} Web hit an unexpected error. Reloading the page usually fixes
-            this.
+            {BRAND.appName} Web hit an unexpected error. Reloading the page
+            usually fixes this.
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="h-10 rounded-[8px] bg-primary px-5 text-[14px] font-medium text-white transition-opacity hover:opacity-90"
+            className="h-10 rounded-[8px] px-5 text-[14px] font-medium transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "var(--color-btn-primary)",
+              color: "var(--color-btn-primary-ink)",
+            }}
           >
             Reload
           </button>

@@ -128,9 +128,9 @@ export function MagazinePage() {
               style={
                 categoryFilter === cat
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf)",
@@ -199,7 +199,7 @@ export function MagazinePage() {
                     ? {
                         background: `linear-gradient(to top, rgba(8,22,48,0.82), rgba(8,22,48,0.16)), url(${art.thumbnail_url}) center/cover`,
                       }
-                    : { backgroundColor: "var(--color-primary)" }
+                    : { backgroundColor: "var(--color-brand-bar)" }
                 }
               >
                 <span className="rounded-[6px] bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">
@@ -417,9 +417,9 @@ export function ClubsPage() {
               style={
                 categoryFilter === chip
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf)",
@@ -453,7 +453,7 @@ export function ClubsPage() {
             No clubs or study groups yet
           </h2>
           <p className="mt-1 text-[12.5px] text-[var(--color-txt-2)]">
-            Click &ldquo;Create Group&rdquo; to start a real Ladybird club or class
+            Click &ldquo;Create Group&rdquo; to start a real {BRAND.appName} club or class
             study circle.
           </p>
         </div>
@@ -472,7 +472,7 @@ export function ClubsPage() {
                     onClick={() => void openClub(club)}
                     className="flex min-w-0 items-center gap-3 text-left"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-primary)] text-[18px] text-white">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-brand-bar)] text-[18px] text-white">
                       {club.emoji || club.name.slice(0, 2).toUpperCase()}
                     </span>
                     <div className="min-w-0">
@@ -536,7 +536,7 @@ export function ClubsPage() {
             onClick={(e) => e.stopPropagation()}
             className="flex max-h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
           >
-            <div className="flex items-center justify-between bg-[var(--color-primary)] px-5 py-3.5 text-white">
+            <div className="flex items-center justify-between bg-[var(--color-brand-bar)] px-5 py-3.5 text-white">
               <div>
                 <h3 className="text-[15px] font-semibold">
                   {activeClub.emoji} {activeClub.name}
@@ -753,7 +753,7 @@ export function MessagesPage() {
       "";
     return {
       id: peerId,
-      name: c.participant_names?.[peerId] || "Ladybird Member",
+      name: c.participant_names?.[peerId] || `${BRAND.appName} Member`,
       photo: c.participant_photos?.[peerId] ?? null,
     };
   };
@@ -953,7 +953,7 @@ export function MessagesPage() {
                           className="max-w-[78%] rounded-[14px] px-3.5 py-2 text-[12.5px]"
                           style={
                             mine
-                              ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                              ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                               : {
                                   backgroundColor: "var(--color-surf-2)",
                                   color: "var(--color-txt)",
@@ -1154,9 +1154,9 @@ export function DictionaryPage() {
               style={
                 difficulty === d
                   ? {
-                      backgroundColor: "var(--color-primary)",
-                      borderColor: "var(--color-primary)",
-                      color: "#FFFFFF",
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
                     }
                   : {
                       backgroundColor: "var(--color-surf)",
@@ -1220,7 +1220,7 @@ export function DictionaryPage() {
             className="rounded px-2 py-1 text-[11px] font-bold"
             style={
               letter === ch
-                ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                 : {
                     backgroundColor: "var(--color-surf)",
                     color: "var(--color-txt-2)",
@@ -1377,7 +1377,7 @@ export function BookmarksPage() {
             className="rounded-[8px] px-4 py-1.5 text-[12px] font-bold"
             style={
               tab === t.key
-                ? { backgroundColor: "var(--color-primary)", color: "#FFFFFF" }
+                ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                 : { color: "var(--color-txt-2)" }
             }
           >
@@ -1440,7 +1440,7 @@ export function BookmarksPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="rounded-[9px] bg-[var(--color-primary)] px-3 py-1.5 text-[11.5px] font-bold text-white"
+                    className="rounded-[9px] bg-[var(--color-btn-primary)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--color-btn-primary-ink)]"
                   >
                     Read
                   </button>
@@ -1703,7 +1703,7 @@ export function StudyPlanPage() {
           type="button"
           onClick={openAdd}
           className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-[12px] font-bold text-white"
-          style={{ backgroundColor: "var(--color-primary)" }}
+          style={{ backgroundColor: "var(--color-brand-bar)" }}
         >
           <AppIcon name="plus" size={15} />
           <span>Add Study Block</span>
@@ -1722,7 +1722,7 @@ export function StudyPlanPage() {
             Sign in to create your Personal Study Timetable
           </h2>
           <p className="mt-1 text-[12.5px] text-[var(--color-txt-2)]">
-            Your personal study blocks sync directly with your Ladybird account
+            Your personal study blocks sync directly with your {BRAND.appName} account
             across web and mobile.
           </p>
           <button

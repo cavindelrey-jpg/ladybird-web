@@ -4,7 +4,8 @@ import { AppIcon, type IconName } from "../components/icons/NavIcons";
 import { StudentManagerPanel } from "../components/school/StudentManagerPanel";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
-import { fetchAnnouncements } from "../api/adminApi";
+import { fetchAnnouncements, fetchInstitutions } from "../api/adminApi";
+import type { AnnouncementRecord, InstitutionRecord } from "../types/models";
 import {
   createCalendarEvent,
   deleteCalendarEvent,
@@ -18,38 +19,29 @@ import {
   type SchoolInfo,
   type StudentRosterRecord,
 } from "../api/schoolApi";
-import type { AnnouncementRecord } from "../types/models";
 
 const CORE_CARDS: Array<{
   title: string;
   subtitle: string;
   icon: IconName;
-  fg: string;
-  bg: string;
   path: string;
 }> = [
   {
     title: "Marks",
-    subtitle: "Grades, Reports & Excel",
+    subtitle: "Grades, reports & Excel",
     icon: "marks",
-    fg: "var(--color-primary)",
-    bg: "var(--color-primary-bg)",
     path: "/marks",
   },
   {
     title: "Homework",
-    subtitle: "Tasks, Uploads & Excel",
+    subtitle: "Tasks, uploads & Excel",
     icon: "homework",
-    fg: "var(--color-orange)",
-    bg: "var(--color-orange-bg)",
     path: "/homework",
   },
   {
     title: "Timetable",
-    subtitle: "Schedule & Excel Import",
+    subtitle: "Schedule & Excel import",
     icon: "timetable",
-    fg: "var(--color-green)",
-    bg: "var(--color-green-bg)",
     path: "/timetable",
   },
 ];
@@ -58,40 +50,30 @@ const SCHOOL_TOOLS: Array<{
   title: string;
   subtitle: string;
   icon: IconName;
-  fg: string;
-  bg: string;
   path: string;
 }> = [
   {
     title: "Daily Notices",
-    subtitle: "Campus Announcements",
+    subtitle: "Campus announcements",
     icon: "announcements",
-    fg: "var(--color-orange)",
-    bg: "var(--color-orange-bg)",
     path: "/announcements",
   },
   {
     title: "Attendance",
-    subtitle: "Daily Register & Excel",
+    subtitle: "Daily register & Excel",
     icon: "attendance",
-    fg: "var(--color-green)",
-    bg: "var(--color-green-bg)",
     path: "/attendance",
   },
   {
     title: "Fees & Ledger",
-    subtitle: "Charges, Payments & Excel",
+    subtitle: "Charges, payments & Excel",
     icon: "fees",
-    fg: "var(--color-primary)",
-    bg: "var(--color-primary-bg)",
     path: "/fees",
   },
   {
     title: "Classroom",
-    subtitle: "Live Slides & Sync",
+    subtitle: "Live slides & sync",
     icon: "classroom",
-    fg: "var(--color-purple)",
-    bg: "var(--color-purple-bg)",
     path: "/classroom",
   },
 ];
@@ -102,11 +84,14 @@ export function SchoolConnectPage() {
     loading: authLoading,
     user,
     effectiveSchoolId,
+    setSelectedSchoolId,
     canTeach,
     canAccessAdmin,
+    isSuperAdmin,
     openSignInModal,
   } = useAuth();
 
+  const [institutions, setInstitutions] = useState<InstitutionRecord[]>([]);
   const [schoolInfo, setSchoolInfo] = useState<SchoolInfo | null>(null);
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
   const [students, setStudents] = useState<StudentRosterRecord[]>([]);
@@ -166,6 +151,17 @@ export function SchoolConnectPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || (!isSuperAdmin && effectiveSchoolId)) return;
+    let active = true;
+    void fetchInstitutions().then((res) => {
+      if (active) setInstitutions(res.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, isSuperAdmin, effectiveSchoolId]);
 
   const openEditInfo = () => {
     setInfoName(schoolInfo?.school_name || BRAND.appName);
@@ -288,16 +284,37 @@ export function SchoolConnectPage() {
             </div>
           </div>
 
-          {canAccessAdmin && (
-            <button
-              type="button"
-              onClick={openEditInfo}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 py-2 text-[12px] font-bold text-[var(--color-txt)]"
-            >
-              <AppIcon name="edit" size={14} />
-              <span>Edit School Info</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {(isSuperAdmin || (!effectiveSchoolId && institutions.length > 0)) &&
+              institutions.length > 0 && (
+                <select
+                  aria-label="Active school institution"
+                  value={effectiveSchoolId}
+                  onChange={(e) => setSelectedSchoolId(e.target.value || null)}
+                  className="h-9 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 text-[12.5px] font-medium text-[var(--color-txt)] outline-none"
+                >
+                  {!effectiveSchoolId && (
+                    <option value="">Select school…</option>
+                  )}
+                  {institutions.map((inst) => (
+                    <option key={inst.id} value={inst.id}>
+                      {inst.school_name}
+                      {inst.school_code ? ` (${inst.school_code})` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
+            {canAccessAdmin && effectiveSchoolId && (
+              <button
+                type="button"
+                onClick={openEditInfo}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[12.5px] font-medium text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf-3)]"
+              >
+                <AppIcon name="edit" size={14} className="text-[var(--color-muted)]" />
+                <span>Edit School Info</span>
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -307,18 +324,15 @@ export function SchoolConnectPage() {
           <Link
             key={card.title}
             to={card.path}
-            className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-3.5 no-underline shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40"
+            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 no-underline shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surf-2)]/40"
           >
-            <span
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg"
-              style={{ backgroundColor: card.bg, color: card.fg }}
-            >
-              <AppIcon name={card.icon} size={19} />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] text-[var(--color-primary)]">
+              <AppIcon name={card.icon} size={17} />
             </span>
-            <div className="mt-2.5 text-[13.5px] font-bold text-[var(--color-txt)]">
+            <div className="mt-3 text-[14px] font-medium text-[var(--color-txt)]">
               {card.title}
             </div>
-            <div className="text-[11px] text-[var(--color-muted)]">
+            <div className="mt-0.5 text-[12px] text-[var(--color-txt-2)]">
               {card.subtitle}
             </div>
           </Link>
@@ -331,18 +345,15 @@ export function SchoolConnectPage() {
           <Link
             key={tool.title}
             to={tool.path}
-            className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-3.5 no-underline shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40"
+            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 no-underline shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surf-2)]/40"
           >
-            <span
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
-              style={{ backgroundColor: tool.bg, color: tool.fg }}
-            >
-              <AppIcon name={tool.icon} size={17} />
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] text-[var(--color-primary)]">
+              <AppIcon name={tool.icon} size={16} />
             </span>
-            <div className="mt-2 text-[13px] font-bold text-[var(--color-txt)]">
+            <div className="mt-2.5 text-[13.5px] font-medium text-[var(--color-txt)]">
               {tool.title}
             </div>
-            <div className="text-[10.5px] text-[var(--color-muted)]">
+            <div className="mt-0.5 text-[11.5px] text-[var(--color-txt-2)]">
               {tool.subtitle}
             </div>
           </Link>
@@ -350,7 +361,7 @@ export function SchoolConnectPage() {
       </section>
 
       {/* Always-visible Student Records & Classes CRUD Workspace for Staff/Admins */}
-      {canTeach && (
+      {canTeach && effectiveSchoolId && (
         <StudentManagerPanel
           schoolId={effectiveSchoolId}
           actorUserId={user?.id ?? null}
@@ -437,7 +448,7 @@ export function SchoolConnectPage() {
                   className="flex items-start justify-between gap-2 rounded-xl bg-[var(--color-surf-2)] p-3"
                 >
                   <div className="flex items-start gap-2.5">
-                    <span className="rounded-lg bg-[var(--color-gold-bg)] px-2 py-1 text-[10px] font-semibold text-[#92400E]">
+                    <span className="rounded-lg bg-[var(--color-gold-bg)] px-2 py-1 text-[10px] font-semibold text-[var(--color-gold-ink)]">
                       {ev.start_date}
                     </span>
                     <div>
@@ -453,7 +464,17 @@ export function SchoolConnectPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        void deleteCalendarEvent(ev.id).then(() => loadAll())
+                        void deleteCalendarEvent(ev.id).then((res) => {
+                          if (res.error) {
+                            setToast({ tone: "err", text: res.error });
+                          } else {
+                            setToast({
+                              tone: "ok",
+                              text: `Removed "${ev.title}" from school calendar.`,
+                            });
+                            void loadAll();
+                          }
+                        })
                       }
                       className="text-[11px] font-bold text-[var(--color-red)]"
                     >
@@ -528,7 +549,10 @@ export function SchoolConnectPage() {
               <button
                 type="submit"
                 className="rounded-[9px] px-4 py-2 text-[12px] font-bold"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+                  backgroundColor: "var(--color-shell-accent)",
+                  color: "var(--color-shell-accent-ink)",
+                }}
               >
                 Save School Info
               </button>
@@ -608,7 +632,10 @@ export function SchoolConnectPage() {
               <button
                 type="submit"
                 className="rounded-[9px] px-4 py-2 text-[12px] font-bold"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                style={{
+                  backgroundColor: "var(--color-shell-accent)",
+                  color: "var(--color-shell-accent-ink)",
+                }}
               >
                 Save Event
               </button>

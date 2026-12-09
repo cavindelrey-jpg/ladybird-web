@@ -25,6 +25,8 @@ interface AuthContextValue {
   profile: AppUserProfile | null;
   role: UserRole;
   effectiveSchoolId: string;
+  selectedSchoolId: string | null;
+  setSelectedSchoolId: (schoolId: string | null) => void;
   loading: boolean;
   isSignedIn: boolean;
   isAuthenticated: boolean;
@@ -98,6 +100,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<AppUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [selectedSchoolId, setSelectedSchoolIdState] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem("portal-selected-school") || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setSelectedSchoolId = useCallback((id: string | null) => {
+    const clean = id?.trim() || null;
+    setSelectedSchoolIdState(clean);
+    try {
+      if (clean) sessionStorage.setItem("portal-selected-school", clean);
+      else sessionStorage.removeItem("portal-selected-school");
+    } catch {
+      // ignore storage restrictions
+    }
+  }, []);
 
   const loadUserProfile = useCallback(async (authUser: User) => {
     const userId = authUser.id;
@@ -127,7 +147,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const primaryMembership =
         (DEFAULT_INSTITUTION_ID
-          ? memberships.find((m) => resolveSchoolId(m.school_id) === DEFAULT_INSTITUTION_ID)
+          ? memberships.find(
+              (m) => resolveSchoolId(m.school_id) === DEFAULT_INSTITUTION_ID,
+            )
           : null) ?? memberships[0];
 
       if (userRes.error || !data) {
@@ -424,7 +446,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => {
     const role = profile?.role ?? "guest";
     const signedIn = Boolean(session?.user);
-    const effectiveSchoolId = resolveSchoolId(profile?.institution_id);
+    const effectiveSchoolId = resolveSchoolId(
+      selectedSchoolId ?? profile?.institution_id,
+    );
     const canTeach = hasMinRole(role, "lecturer");
     return {
       session,
@@ -432,6 +456,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       role,
       effectiveSchoolId,
+      selectedSchoolId,
+      setSelectedSchoolId,
       loading,
       isSignedIn: signedIn,
       isAuthenticated: signedIn,
@@ -451,6 +477,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [
     session,
     profile,
+    selectedSchoolId,
+    setSelectedSchoolId,
     loading,
     signInModalOpen,
     signInWithPassword,
@@ -472,6 +500,8 @@ export function useAuth(): AuthContextValue {
       profile: null,
       role: "guest",
       effectiveSchoolId: DEFAULT_INSTITUTION_ID,
+      selectedSchoolId: null,
+      setSelectedSchoolId: () => {},
       loading: false,
       isSignedIn: false,
       isAuthenticated: false,

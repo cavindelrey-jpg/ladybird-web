@@ -14,8 +14,8 @@ export function UserAvatar({
   photoUrl,
   size = 32,
   className = "",
-  bg = "#E5A93C",
-  fg = "#081630",
+  bg = "var(--color-shell-accent)",
+  fg = "var(--color-shell-accent-ink)",
 }: UserAvatarProps) {
   const [imgFailed, setImgFailed] = useState(false);
 

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { GlobalTopBar } from "./GlobalTopBar";
 import { GlobalSidebar } from "./GlobalSidebar";
 import { RightContextualPanel } from "./RightContextualPanels";
@@ -31,14 +31,18 @@ export function ApplicationShell({
   headerActions,
 }: ApplicationShellProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const resolved = resolveNavFromPath(location.pathname);
   const isArticleReadingView = /^\/magazine\/[^/]+/.test(location.pathname);
+  const isFullHeightWorkspace =
+    resolved.id === "academicLibrary" || resolved.id === "pastQuestions";
 
   const activeDest = destination ?? resolved.id;
   const activeTitle = pageTitle ?? resolved.pageTitle;
-  const activeSubtitle = isArticleReadingView
-    ? undefined
-    : (subtitle ?? resolved.subtitle);
+  const activeSubtitle =
+    isArticleReadingView || isFullHeightWorkspace
+      ? undefined
+      : (subtitle ?? resolved.subtitle);
   const activeRightPanel = isArticleReadingView
     ? "none"
     : (rightPanel ?? resolved.rightPanel);
@@ -50,6 +54,37 @@ export function ApplicationShell({
     return document.documentElement.getAttribute("data-theme") === "dark";
   });
 
+  // Sync theme state when changed from SettingsPage
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDark(document.documentElement.getAttribute("data-theme") === "dark");
+    };
+    window.addEventListener("portal-theme-change", syncTheme);
+    return () => window.removeEventListener("portal-theme-change", syncTheme);
+  }, []);
+
+  // Global "/" shortcut to open Search (respects active inputs & LibraryPage's local "/" handler)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isFullHeightWorkspace) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      navigate("/search");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullHeightWorkspace, navigate]);
+
   const toggleTheme = () => {
     const next = !isDark;
     setIsDark(next);
@@ -57,10 +92,10 @@ export function ApplicationShell({
     document.documentElement.setAttribute("data-theme", val);
     try {
       localStorage.setItem(BRAND.themeStorageKey, val);
-      localStorage.setItem("academia-theme", val);
     } catch {
       // ignore storage failure
     }
+    window.dispatchEvent(new Event("portal-theme-change"));
   };
 
   return (
@@ -111,7 +146,7 @@ export function ApplicationShell({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="m-3 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-md"
+                className="m-3 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-brand-bar)] text-white shadow-md"
               >
                 <AppIcon name="x" size={18} />
               </button>
@@ -122,7 +157,9 @@ export function ApplicationShell({
         {/* Central Scrollable Workspace */}
         <main
           id="main-workspace"
-          className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[var(--color-bg)]"
+          className={`flex min-w-0 flex-1 flex-col bg-[var(--color-bg)] ${
+            isFullHeightWorkspace ? "overflow-hidden" : "overflow-y-auto"
+          }`}
         >
           {(activeSubtitle || headerActions) && activeDest !== "home" && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-6 py-3">
@@ -142,7 +179,9 @@ export function ApplicationShell({
             </div>
           )}
 
-          <div className="flex-1">{children}</div>
+          <div className={`min-h-0 flex-1 ${isFullHeightWorkspace ? "flex flex-col overflow-hidden" : ""}`}>
+            {children}
+          </div>
         </main>
 
         {/* Contextual Right Sidebar (320px, visible at >= 1280px unless full-width workspace) */}

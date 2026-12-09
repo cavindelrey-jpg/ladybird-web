@@ -577,14 +577,14 @@ export function AdminPage() {
       />
 
       {/* Desktop Admin Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-primary)] px-5 py-4 text-white shadow-[var(--shadow-md)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-4 text-white shadow-[var(--shadow-md)]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
               className="inline-flex h-8 w-8 items-center justify-center rounded-[10px]"
               style={{
                 backgroundColor: "rgba(229,169,60,0.18)",
-                color: "#E5A93C",
+                color: "var(--color-brand-bar-accent)",
               }}
             >
               <AppIcon name="shield" size={18} />
@@ -592,7 +592,7 @@ export function AdminPage() {
             <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
               {BRAND.appName} Website Administration
             </h2>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--color-shell-accent)]">
+            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--color-brand-bar-accent)]">
               Desktop Console
             </span>
           </div>
@@ -670,7 +670,7 @@ export function AdminPage() {
             type="button"
             onClick={openSignInModal}
             className="rounded-[9px] px-3.5 py-1.5 text-[12px] font-bold"
-            style={{ backgroundColor: "#081630", color: "#FFFFFF" }}
+            style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
           >
             Sign In Now
           </button>
@@ -754,14 +754,14 @@ export function AdminPage() {
               className="inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[12.5px] font-bold transition-colors"
               style={
                 active
-                  ? { backgroundColor: "#081630", color: "#FFFFFF" }
+                  ? { backgroundColor: "var(--color-brand-bar)", color: "#FFFFFF" }
                   : { color: "var(--color-txt-2)" }
               }
             >
               <AppIcon
                 name={tab.icon}
                 size={15}
-                className={active ? "text-[var(--color-shell-accent)]" : ""}
+                className={active ? "text-[var(--color-brand-bar-accent)]" : ""}
               />
               <span>{tab.label}</span>
               {badgeCount !== null && (
@@ -929,7 +929,7 @@ export function AdminPage() {
                       Mint &amp; Export Access Vouchers
                     </div>
                     <p className="mt-0.5 text-[11.5px] text-[var(--color-txt-2)]">
-                      Generate Ladybird (LB) school codes or Academia Gold platform
+                      Generate {BRAND.appName} school codes or Academia Gold platform
                       vouchers with CSV export.
                     </p>
                   </div>
@@ -1029,9 +1029,9 @@ export function AdminPage() {
                   style={
                     auditFilter === pill.id
                       ? {
-                          backgroundColor: "#081630",
-                          borderColor: "#081630",
-                          color: "#FFFFFF",
+                          backgroundColor: "var(--color-btn-primary)",
+                          borderColor: "var(--color-btn-primary)",
+                          color: "var(--color-btn-primary-ink)",
                         }
                       : {
                           backgroundColor: "var(--color-surf-2)",
@@ -1343,7 +1343,7 @@ export function AdminPage() {
                   className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors"
                   style={
                     voucherScope === "school"
-                      ? { backgroundColor: "#081630", color: "#FFFFFF" }
+                      ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                       : { color: "var(--color-txt-2)" }
                   }
                 >
@@ -1361,7 +1361,7 @@ export function AdminPage() {
                   className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors disabled:opacity-45"
                   style={
                     voucherScope === "academia"
-                      ? { backgroundColor: "#081630", color: "#FFFFFF" }
+                      ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
                       : { color: "var(--color-txt-2)" }
                   }
                 >
@@ -1512,7 +1512,7 @@ export function AdminPage() {
                           "BATCH",
                         )
                       }
-                      className="rounded-[7px] bg-white px-2 py-1 text-[10.5px] font-bold text-[var(--color-shell-accent-ink)]"
+                      className="rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surf)] px-2 py-1 text-[10.5px] font-bold text-[var(--color-txt)]"
                     >
                       {copiedCode === "BATCH" ? "Copied!" : "Copy All"}
                     </button>
@@ -1532,13 +1532,13 @@ export function AdminPage() {
                           ]),
                         )
                       }
-                      className="rounded-[7px] bg-[var(--color-primary)] px-2 py-1 text-[10.5px] font-bold text-white"
+                      className="rounded-[7px] bg-[var(--color-btn-primary)] px-2 py-1 text-[10.5px] font-bold text-[var(--color-btn-primary-ink)]"
                     >
                       CSV
                     </button>
                   </div>
                 </div>
-                <pre className="mt-2 max-h-[140px] overflow-y-auto rounded-[8px] bg-white/80 p-2 font-mono text-[11.5px] font-bold text-[var(--color-shell-accent-ink)]">
+                <pre className="mt-2 max-h-[140px] overflow-y-auto rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf)] p-2 font-mono text-[11.5px] font-bold text-[var(--color-txt)]">
                   {justMinted.map((v) => v.code).join("\n")}
                 </pre>
               </div>
@@ -1565,9 +1565,9 @@ export function AdminPage() {
                     style={
                       voucherStatusFilter === st
                         ? {
-                            backgroundColor: "#081630",
-                            borderColor: "#081630",
-                            color: "#FFFFFF",
+                            backgroundColor: "var(--color-btn-primary)",
+                            borderColor: "var(--color-btn-primary)",
+                            color: "var(--color-btn-primary-ink)",
                           }
                         : {
                             backgroundColor: "var(--color-surf-2)",
@@ -1765,7 +1765,7 @@ export function AdminPage() {
                 type="submit"
                 disabled={publishingNotice || !canAccessAdmin}
                 className="w-full rounded-[10px] py-2.5 text-[12.5px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
-                style={{ backgroundColor: "#081630", color: "#FFFFFF" }}
+                style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
               >
                 {publishingNotice ? "Publishing…" : "Publish Announcement"}
               </button>
