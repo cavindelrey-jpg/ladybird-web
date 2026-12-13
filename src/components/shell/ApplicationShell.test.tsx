@@ -3,10 +3,36 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../../context/AuthContext";
 import { AppRoutes } from "../../router";
+import type { AppUserProfile } from "../../types/models";
+import { DEFAULT_INSTITUTION_ID } from "../../lib/schoolId";
 
-function renderAt(path: string) {
+const SCHOOL_ADMIN_PROFILE: AppUserProfile = {
+  id: "lb-admin-1",
+  email: "admin@ladybird.cm",
+  name: "Ladybird Admin",
+  role: "school_admin",
+  school_role: "school_admin",
+  institution_id: DEFAULT_INSTITUTION_ID,
+  school_name: "Ladybird Group of Schools",
+  class_level: "",
+  status: "active",
+  is_premium: true,
+  entitlement_tier: "gold",
+  photo_url: null,
+  bio: "",
+  xp_total: 0,
+  xp_balance: 0,
+  lifetime_xp: 0,
+  streak_days: 0,
+  week_activity_dates: [],
+  teaching_assignments: [],
+  class_master_of_class: null,
+  created_at: "2026-01-01T00:00:00Z",
+};
+
+function renderAt(path: string, profile: AppUserProfile | null = null) {
   return render(
-    <AuthProvider>
+    <AuthProvider initialProfileOverride={profile}>
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
       </MemoryRouter>
@@ -14,12 +40,12 @@ function renderAt(path: string) {
   );
 }
 
-describe("Ladybird Web ApplicationShell (CFPMI 3-level architecture + Ladybird Blue & Grey identity)", () => {
-  it("renders the 3-level sidebar architecture and Ladybird distinctive homepage", () => {
+describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Blue & Grey identity)", () => {
+  it("renders Ladybird distinctive homepage for guests without private school or admin navigation", () => {
     renderAt("/");
 
-    expect(screen.getByText("School & campus")).toBeInTheDocument();
-    expect(screen.getByText("Administration")).toBeInTheDocument();
+    expect(screen.queryByText("School & campus")).not.toBeInTheDocument();
+    expect(screen.queryByText("Administration")).not.toBeInTheDocument();
     expect(screen.getByText("Ladybird Group of Schools")).toBeInTheDocument();
     expect(screen.getByText("My Marks & Term Grades")).toBeInTheDocument();
     expect(screen.getByText("Academic Library")).toBeInTheDocument();
@@ -28,12 +54,15 @@ describe("Ladybird Web ApplicationShell (CFPMI 3-level architecture + Ladybird B
     expect(screen.queryByRole("link", { name: /^Classroom$/i })).not.toBeInTheDocument();
   });
 
-  it("renders the School Connect hub with official Ladybird modules", () => {
-    renderAt("/school-connect");
+  it("renders the School Connect hub with official Ladybird modules for School Admin", () => {
+    renderAt("/school-connect", SCHOOL_ADMIN_PROFILE);
 
+    expect(screen.getByText("School & campus")).toBeInTheDocument();
+    expect(screen.getByText("Administration")).toBeInTheDocument();
     expect(screen.getByText("School Announcements")).toBeInTheDocument();
     expect(screen.getByText("Academic Calendar & Events")).toBeInTheDocument();
     expect(screen.getByText("Ladybird Campus Pulse")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Classroom$/i })).not.toBeInTheDocument();
   });
 
   it("renders the 3-pane Library Management workspace", () => {
@@ -45,8 +74,8 @@ describe("Ladybird Web ApplicationShell (CFPMI 3-level architecture + Ladybird B
     expect(screen.queryByText("Your progress")).not.toBeInTheDocument();
   });
 
-  it("renders Website Administration console and switches tabs", () => {
-    renderAt("/admin");
+  it("renders Website Administration console and switches tabs for School Admin", () => {
+    renderAt("/admin", SCHOOL_ADMIN_PROFILE);
 
     expect(screen.getByText("Ladybird Website Administration")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Voucher Desk/i }));

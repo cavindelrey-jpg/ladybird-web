@@ -1,10 +1,19 @@
 export type UserRole =
   | 'guest'
   | 'student'
+  | 'parent'
   | 'lecturer'
   | 'department_admin'
   | 'school_admin'
   | 'super_admin';
+
+export interface LinkedChild {
+  student_id: string;
+  student_name: string;
+  class_level: string;
+  institution_id: string | null;
+  photo_url: string | null;
+}
 
 export interface TeachingAssignment {
   subject: string;
@@ -31,6 +40,7 @@ export interface AppUserProfile {
   streak_days: number;
   week_activity_dates?: string[];
   teaching_assignments?: TeachingAssignment[];
+  class_master_of_class?: string | null;
   created_at: string;
 }
 
@@ -124,6 +134,7 @@ export interface AnnouncementRecord {
 export const ROLE_RANK: Record<UserRole, number> = {
   guest: 0,
   student: 1,
+  parent: 1,
   lecturer: 2,
   department_admin: 3,
   school_admin: 4,
@@ -144,7 +155,9 @@ export function formatRoleLabel(role: UserRole | string | undefined): string {
     case 'department_admin':
       return 'Dept. Admin';
     case 'lecturer':
-      return 'Lecturer';
+      return 'Teacher';
+    case 'parent':
+      return 'Parent';
     case 'student':
       return 'Student';
     default:

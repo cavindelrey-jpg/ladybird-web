@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppIcon, type IconName } from "../components/icons/NavIcons";
 import { StudentManagerPanel } from "../components/school/StudentManagerPanel";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
+import type { AppPermission } from "../lib/permissions";
 import { fetchAnnouncements, fetchInstitutions } from "../api/adminApi";
 import type { AnnouncementRecord, InstitutionRecord } from "../types/models";
 import {
@@ -51,24 +52,28 @@ const SCHOOL_TOOLS: Array<{
   subtitle: string;
   icon: IconName;
   path: string;
+  permission: AppPermission;
 }> = [
   {
     title: "Daily Notices",
     subtitle: "Campus announcements",
     icon: "announcements",
     path: "/announcements",
+    permission: "view_announcements",
   },
   {
     title: "Attendance",
     subtitle: "Daily register & Excel",
     icon: "attendance",
     path: "/attendance",
+    permission: "view_attendance",
   },
   {
     title: "Fees & Ledger",
     subtitle: "Charges, payments & Excel",
     icon: "fees",
     path: "/fees",
+    permission: "view_fees",
   },
 ];
 
@@ -79,11 +84,14 @@ export function SchoolConnectPage() {
     user,
     effectiveSchoolId,
     setSelectedSchoolId,
+    authorizedClasses,
+    can,
     canTeach,
-    canAccessAdmin,
     isSuperAdmin,
     openSignInModal,
   } = useAuth();
+  const canManageSchoolConfig = can("manage_school_config");
+  const canManageStudents = can("manage_students");
 
   const [institutions, setInstitutions] = useState<InstitutionRecord[]>([]);
   const [schoolInfo, setSchoolInfo] = useState<SchoolInfo | null>(null);
@@ -147,7 +155,7 @@ export function SchoolConnectPage() {
   }, [loadAll, isAuthenticated]);
 
   useEffect(() => {
-    if (!isAuthenticated || (!isSuperAdmin && effectiveSchoolId)) return;
+    if (!isAuthenticated || !isSuperAdmin) return;
     let active = true;
     void fetchInstitutions().then((res) => {
       if (active) setInstitutions(res.data);
@@ -155,7 +163,24 @@ export function SchoolConnectPage() {
     return () => {
       active = false;
     };
-  }, [isAuthenticated, isSuperAdmin, effectiveSchoolId]);
+  }, [isAuthenticated, isSuperAdmin]);
+
+  const visibleClasses = useMemo(() => {
+    if (authorizedClasses === null) return classes;
+    const allowed = new Set(authorizedClasses.map((c) => c.toLowerCase()));
+    return classes.filter((c) => allowed.has(c.name.toLowerCase()));
+  }, [classes, authorizedClasses]);
+
+  const visibleStudents = useMemo(() => {
+    if (authorizedClasses === null) return students;
+    const allowed = new Set(authorizedClasses.map((c) => c.toLowerCase()));
+    return students.filter((s) => allowed.has(s.class_level.toLowerCase()));
+  }, [students, authorizedClasses]);
+
+  const visibleTools = useMemo(
+    () => SCHOOL_TOOLS.filter((tool) => can(tool.permission)),
+    [can],
+  );
 
   const openEditInfo = () => {
     setInfoName(schoolInfo?.school_name || BRAND.appName);
@@ -279,26 +304,25 @@ export function SchoolConnectPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(isSuperAdmin || (!effectiveSchoolId && institutions.length > 0)) &&
-              institutions.length > 0 && (
-                <select
-                  aria-label="Active school institution"
-                  value={effectiveSchoolId}
-                  onChange={(e) => setSelectedSchoolId(e.target.value || null)}
-                  className="h-9 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 text-[12.5px] font-medium text-[var(--color-txt)] outline-none"
-                >
-                  {!effectiveSchoolId && (
-                    <option value="">Select school…</option>
-                  )}
-                  {institutions.map((inst) => (
-                    <option key={inst.id} value={inst.id}>
-                      {inst.school_name}
-                      {inst.school_code ? ` (${inst.school_code})` : ""}
-                    </option>
-                  ))}
-                </select>
-              )}
-            {canAccessAdmin && effectiveSchoolId && (
+            {isSuperAdmin && institutions.length > 0 && (
+              <select
+                aria-label="Active school institution"
+                value={effectiveSchoolId}
+                onChange={(e) => setSelectedSchoolId(e.target.value || null)}
+                className="h-9 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 text-[12.5px] font-medium text-[var(--color-txt)] outline-none"
+              >
+                {!effectiveSchoolId && (
+                  <option value="">Select school…</option>
+                )}
+                {institutions.map((inst) => (
+                  <option key={inst.id} value={inst.id}>
+                    {inst.school_name}
+                    {inst.school_code ? ` (${inst.school_code})` : ""}
+                  </option>
+                ))}
+              </select>
+            )}
+            {canManageSchoolConfig && effectiveSchoolId && (
               <button
                 type="button"
                 onClick={openEditInfo}
@@ -333,9 +357,9 @@ export function SchoolConnectPage() {
         ))}
       </section>
 
-      {/* Academic Tools 3-Card Row */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {SCHOOL_TOOLS.map((tool) => (
+      {/* Academic Tools Row (role-filtered) */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {visibleTools.map((tool) => (
           <Link
             key={tool.title}
             to={tool.path}
@@ -354,14 +378,15 @@ export function SchoolConnectPage() {
         ))}
       </section>
 
-      {/* Always-visible Student Records & Classes CRUD Workspace for Staff/Admins */}
+      {/* Student Records & Classes Workspace (Admins: full CRUD; Teachers: assigned classes read-only) */}
       {canTeach && effectiveSchoolId && (
         <StudentManagerPanel
           schoolId={effectiveSchoolId}
           actorUserId={user?.id ?? null}
-          canManageClasses={canAccessAdmin}
-          classes={classes}
-          students={students}
+          canManageClasses={canManageSchoolConfig}
+          canManageStudents={canManageStudents}
+          classes={visibleClasses}
+          students={visibleStudents}
           loading={loading}
           onRefresh={loadAll}
           onNotify={(tone, text) => setToast({ tone, text })}
@@ -414,7 +439,7 @@ export function SchoolConnectPage() {
             <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
               Academic Calendar &amp; Events
             </h3>
-            {canAccessAdmin && (
+            {canManageSchoolConfig && (
               <button
                 type="button"
                 onClick={() =>
@@ -454,7 +479,7 @@ export function SchoolConnectPage() {
                       </div>
                     </div>
                   </div>
-                  {canAccessAdmin && (
+                  {canManageSchoolConfig && (
                     <button
                       type="button"
                       onClick={() =>

@@ -1,4 +1,5 @@
 import type { IconName } from '../icons/NavIcons';
+import type { UserRole } from '../../types/models';
 
 export type AppNavDestination =
   | 'home'
@@ -12,6 +13,7 @@ export type AppNavDestination =
   | 'dictionary'
   | 'bookmarks'
   | 'studyPlan'
+  | 'myChild'
   | 'schoolConnect'
   | 'marks'
   | 'homework'
@@ -156,12 +158,22 @@ export const NAV_ITEMS: NavItemConfig[] = [
     rightPanel: 'default',
   },
 
-  // Section 2: SCHOOL & CAMPUS (mirrors application_shell.dart lines 1408-1454)
+  // Section 2: SCHOOL & CAMPUS (dynamically segmented by user role)
+  {
+    id: 'myChild',
+    label: 'My Children',
+    pageTitle: 'My Child & School Portal',
+    subtitle: 'Read-only academic progress, report cards, attendance, and school notices',
+    path: '/my-child',
+    icon: 'user',
+    section: 'school',
+    rightPanel: 'school',
+  },
   {
     id: 'schoolConnect',
     label: 'School Connect',
     pageTitle: 'School Connect',
-    subtitle: 'School services, student requests, calendar, and announcements',
+    subtitle: 'School services, student roster, classes, calendar, and announcements',
     path: '/school-connect',
     icon: 'schoolConnect',
     section: 'school',
@@ -262,6 +274,62 @@ export const NAV_ITEMS: NavItemConfig[] = [
     rightPanel: 'default',
   },
 ];
+
+export function getSchoolSectionTitle(role: UserRole): string {
+  switch (role) {
+    case 'parent':
+      return 'My Child / School Portal';
+    case 'student':
+      return 'My School';
+    case 'lecturer':
+    case 'department_admin':
+      return 'Teaching & Classes';
+    default:
+      return 'School & campus';
+  }
+}
+
+export function getRoleNavLabel(item: NavItemConfig, role: UserRole): string {
+  if (role === 'parent') {
+    switch (item.id) {
+      case 'myChild':
+        return 'My Children';
+      case 'marks':
+        return "My Child's Marks";
+      case 'fees':
+        return 'Fees Statement';
+      default:
+        return item.label;
+    }
+  }
+  if (role === 'student') {
+    switch (item.id) {
+      case 'marks':
+        return 'My Marks & Report Card';
+      case 'attendance':
+        return 'My Attendance';
+      case 'fees':
+        return 'My Fees';
+      default:
+        return item.label;
+    }
+  }
+  if (role === 'lecturer' || role === 'department_admin') {
+    switch (item.id) {
+      case 'schoolConnect':
+        return 'My Classes';
+      case 'marks':
+        return 'Marks Recording';
+      default:
+        return item.label;
+    }
+  }
+  if (role === 'school_admin' || role === 'super_admin') {
+    if (item.id === 'schoolConnect') return 'School Management';
+    if (item.id === 'admin' && role === 'super_admin') return 'Platform Admin';
+  }
+  return item.label;
+}
 
 export function resolveNavFromPath(pathname: string): NavItemConfig {
   const normalized = pathname.replace(/\/+$/, '') || '/';

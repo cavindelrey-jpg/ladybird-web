@@ -86,12 +86,21 @@ export function AdminPage() {
     user,
     profile,
     role,
+    effectiveSchoolId,
     isAuthenticated,
     canManageLibrary,
     canAccessAdmin,
     isSuperAdmin,
     openSignInModal,
   } = useAuth();
+
+  const visibleAdminTabs = useMemo(
+    () =>
+      ADMIN_TABS.filter((tab) =>
+        tab.id === "institutions" ? isSuperAdmin : true,
+      ),
+    [isSuperAdmin],
+  );
 
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [loading, setLoading] = useState(false);
@@ -294,6 +303,9 @@ export function AdminPage() {
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
     return users.filter((u) => {
+      if (!isSuperAdmin && effectiveSchoolId && u.institution_id !== effectiveSchoolId) {
+        return false;
+      }
       if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
       if (!q) return true;
       return (
@@ -303,11 +315,14 @@ export function AdminPage() {
         u.class_level.toLowerCase().includes(q)
       );
     });
-  }, [users, userSearch, userRoleFilter]);
+  }, [users, userSearch, userRoleFilter, isSuperAdmin, effectiveSchoolId]);
 
   const filteredVouchers = useMemo(() => {
     const q = voucherSearch.trim().toLowerCase();
     return vouchers.filter((v) => {
+      if (!isSuperAdmin && effectiveSchoolId && v.school_id !== effectiveSchoolId) {
+        return false;
+      }
       if (voucherStatusFilter !== "all" && v.status !== voucherStatusFilter) {
         return false;
       }
@@ -318,7 +333,7 @@ export function AdminPage() {
         v.role.toLowerCase().includes(q)
       );
     });
-  }, [vouchers, voucherStatusFilter, voucherSearch]);
+  }, [vouchers, voucherStatusFilter, voucherSearch, isSuperAdmin, effectiveSchoolId]);
 
   const filteredInstitutions = useMemo(() => {
     const q = institutionSearch.trim().toLowerCase();
@@ -394,6 +409,14 @@ export function AdminPage() {
     setStatusBanner(null);
 
     if (voucherScope === "academia") {
+      if (!isSuperAdmin) {
+        setMinting(false);
+        setStatusBanner({
+          tone: "error",
+          text: "Only Super Administrators can mint platform-wide Academia vouchers.",
+        });
+        return;
+      }
       const { data, error } = await mintAcademiaGoldVouchers(
         safeCount,
         voucherAcademiaRole,
@@ -417,7 +440,9 @@ export function AdminPage() {
       return;
     }
 
-    const schoolId = voucherSchoolId || profile?.institution_id || "";
+    const schoolId = isSuperAdmin
+      ? voucherSchoolId || profile?.institution_id || ""
+      : effectiveSchoolId;
     const schoolCode = (voucherSchoolCode || BRAND.voucherPrefix)
       .trim()
       .toUpperCase();
@@ -499,7 +524,9 @@ export function AdminPage() {
       body: noticeBody,
       authorId: user.id,
       authorName: profile?.name ?? user.email ?? "Administrator",
-      institutionId: noticeInstitutionId || profile?.institution_id || null,
+      institutionId: isSuperAdmin
+        ? noticeInstitutionId || profile?.institution_id || null
+        : effectiveSchoolId,
     });
     setPublishingNotice(false);
 
@@ -738,7 +765,7 @@ export function AdminPage() {
         aria-label="Administration sections"
         className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] p-1.5 shadow-[var(--shadow-sm)]"
       >
-        {ADMIN_TABS.map((tab) => {
+        {visibleAdminTabs.map((tab) => {
           const active = activeTab === tab.id;
           let badgeCount: number | null = null;
           if (tab.id === "audit" && auditStats.missingSolution > 0) {
@@ -1220,11 +1247,12 @@ export function AdminPage() {
                 }
                 className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5 text-[12px] font-semibold text-[var(--color-txt)]"
               >
-                <option value="all">All Roles ({users.length})</option>
-                <option value="super_admin">Super Admin</option>
+                <option value="all">All Roles ({filteredUsers.length})</option>
+                {isSuperAdmin && <option value="super_admin">Super Admin</option>}
                 <option value="school_admin">School Admin</option>
                 <option value="department_admin">Dept. Admin</option>
-                <option value="lecturer">Lecturer</option>
+                <option value="lecturer">Teacher</option>
+                <option value="parent">Parent</option>
                 <option value="student">Student</option>
               </select>
             </div>
@@ -1335,39 +1363,36 @@ export function AdminPage() {
             </p>
 
             <form onSubmit={handleMintVouchers} className="mt-4 space-y-3">
-              {/* Scope Toggle */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-[10px] bg-[var(--color-surf-2)] p-1">
-                <button
-                  type="button"
-                  onClick={() => setVoucherScope("school")}
-                  className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors"
-                  style={
-                    voucherScope === "school"
-                      ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
-                      : { color: "var(--color-txt-2)" }
-                  }
-                >
-                  School ({BRAND.voucherPrefix})
-                </button>
-                <button
-                  type="button"
-                  disabled={!isSuperAdmin}
-                  onClick={() => setVoucherScope("academia")}
-                  title={
-                    isSuperAdmin
-                      ? "Mint platform-wide Academia Gold vouchers"
-                      : "Super Admin only"
-                  }
-                  className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors disabled:opacity-45"
-                  style={
-                    voucherScope === "academia"
-                      ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
-                      : { color: "var(--color-txt-2)" }
-                  }
-                >
-                  Academia Gold
-                </button>
-              </div>
+              {/* Scope Toggle — Academia Gold platform vouchers restricted strictly to Super Admin */}
+              {isSuperAdmin && (
+                <div className="grid grid-cols-2 gap-1.5 rounded-[10px] bg-[var(--color-surf-2)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setVoucherScope("school")}
+                    className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors"
+                    style={
+                      voucherScope === "school"
+                        ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
+                        : { color: "var(--color-txt-2)" }
+                    }
+                  >
+                    School ({BRAND.voucherPrefix})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVoucherScope("academia")}
+                    title="Mint platform-wide Academia Gold vouchers"
+                    className="rounded-[8px] py-1.5 text-[11.5px] font-bold transition-colors"
+                    style={
+                      voucherScope === "academia"
+                        ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
+                        : { color: "var(--color-txt-2)" }
+                    }
+                  >
+                    Academia Gold
+                  </button>
+                </div>
+              )}
 
               {voucherScope === "school" ? (
                 <>
@@ -1376,7 +1401,8 @@ export function AdminPage() {
                       Target Institution
                     </label>
                     <select
-                      value={voucherSchoolId}
+                      value={isSuperAdmin ? voucherSchoolId : effectiveSchoolId}
+                      disabled={!isSuperAdmin}
                       onChange={(e) => {
                         const nextId = e.target.value;
                         setVoucherSchoolId(nextId);
@@ -1385,15 +1411,17 @@ export function AdminPage() {
                           setVoucherSchoolCode(match.school_code);
                         }
                       }}
-                      className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[12.5px] text-[var(--color-txt)]"
+                      className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[12.5px] text-[var(--color-txt)] disabled:opacity-75"
                     >
                       <option value="">Select institution…</option>
-                      {institutions.map((inst) => (
-                        <option key={inst.id} value={inst.id}>
-                          {inst.school_name}{" "}
-                          {inst.school_code ? `(${inst.school_code})` : ""}
-                        </option>
-                      ))}
+                      {institutions
+                        .filter((inst) => isSuperAdmin || inst.id === effectiveSchoolId)
+                        .map((inst) => (
+                          <option key={inst.id} value={inst.id}>
+                            {inst.school_name}{" "}
+                            {inst.school_code ? `(${inst.school_code})` : ""}
+                          </option>
+                        ))}
                     </select>
                   </div>
 
@@ -1729,23 +1757,25 @@ export function AdminPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-[11.5px] font-bold text-[var(--color-txt-2)]">
-                  Target Audience
-                </label>
-                <select
-                  value={noticeInstitutionId}
-                  onChange={(e) => setNoticeInstitutionId(e.target.value)}
-                  className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[12.5px] text-[var(--color-txt)]"
-                >
-                  <option value="">All Portal Users (Global)</option>
-                  {institutions.map((inst) => (
-                    <option key={inst.id} value={inst.id}>
-                      {inst.school_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {isSuperAdmin && (
+                <div>
+                  <label className="mb-1 block text-[11.5px] font-bold text-[var(--color-txt-2)]">
+                    Target Audience
+                  </label>
+                  <select
+                    value={noticeInstitutionId}
+                    onChange={(e) => setNoticeInstitutionId(e.target.value)}
+                    className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[12.5px] text-[var(--color-txt)]"
+                  >
+                    <option value="">All Portal Users (Global)</option>
+                    {institutions.map((inst) => (
+                      <option key={inst.id} value={inst.id}>
+                        {inst.school_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label className="mb-1 block text-[11.5px] font-bold text-[var(--color-txt-2)]">
@@ -1824,8 +1854,8 @@ export function AdminPage() {
         </div>
       )}
 
-      {/* ==================== TAB 6: INSTITUTIONS ==================== */}
-      {activeTab === "institutions" && (
+      {/* ==================== TAB 6: INSTITUTIONS (SUPER ADMIN ONLY) ==================== */}
+      {activeTab === "institutions" && isSuperAdmin && (
         <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3.5">
             <div className="flex items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5">

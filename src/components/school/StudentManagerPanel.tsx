@@ -21,6 +21,7 @@ interface StudentManagerPanelProps {
   schoolId: string;
   actorUserId: string | null;
   canManageClasses: boolean;
+  canManageStudents?: boolean;
   classes: SchoolClassRecord[];
   students: StudentRosterRecord[];
   loading: boolean;
@@ -61,6 +62,7 @@ export function StudentManagerPanel({
   schoolId,
   actorUserId,
   canManageClasses,
+  canManageStudents = true,
   classes,
   students,
   loading,
@@ -397,55 +399,62 @@ export function StudentManagerPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
-            Student Records &amp; Class Management
+            {canManageStudents
+              ? "Student Records & Class Management"
+              : "Assigned Class Roster"}
           </h3>
           <p className="mt-0.5 text-[11.5px] text-[var(--color-txt-2)]">
-            Register, edit, or remove individual students directly — or use
-            Excel for bulk imports. All records persist permanently in Supabase.
+            {canManageStudents
+              ? "Register, edit, or remove individual students directly — or use Excel for bulk imports. All records persist permanently in Supabase."
+              : "Read-only roster of students in your assigned classes. Contact a School Administrator to register or modify student records."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[12px] font-bold shadow-xs"
-            style={{
-              backgroundColor: "var(--color-shell-accent)",
-              color: "var(--color-shell-accent-ink)",
-            }}
-          >
-            <AppIcon name="plus" size={15} />
-            <span>Register Student</span>
-          </button>
+          {canManageStudents && (
+            <>
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[12px] font-bold shadow-xs"
+                style={{
+                  backgroundColor: "var(--color-shell-accent)",
+                  color: "var(--color-shell-accent-ink)",
+                }}
+              >
+                <AppIcon name="plus" size={15} />
+                <span>Register Student</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleDownloadFormat}
-            className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[11.5px] font-bold text-[var(--color-txt)]"
-          >
-            Excel Format
-          </button>
-          <input
-            ref={rosterFileRef}
-            type="file"
-            accept=".xlsx,.csv"
-            className="hidden"
-            onChange={(e) => {
-              void handleSelectExcelFile(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => rosterFileRef.current?.click()}
-            className="rounded-[10px] px-3 py-2 text-[11.5px] font-bold"
-            style={{
-              backgroundColor: "var(--color-btn-primary)",
-              color: "var(--color-btn-primary-ink)",
-            }}
-          >
-            Upload Excel / CSV
-          </button>
+              <button
+                type="button"
+                onClick={handleDownloadFormat}
+                className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[11.5px] font-bold text-[var(--color-txt)]"
+              >
+                Excel Format
+              </button>
+              <input
+                ref={rosterFileRef}
+                type="file"
+                accept=".xlsx,.csv"
+                className="hidden"
+                onChange={(e) => {
+                  void handleSelectExcelFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => rosterFileRef.current?.click()}
+                className="rounded-[10px] px-3 py-2 text-[11.5px] font-bold"
+                style={{
+                  backgroundColor: "var(--color-btn-primary)",
+                  color: "var(--color-btn-primary-ink)",
+                }}
+              >
+                Upload Excel / CSV
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={handleExportCurrentRoster}
@@ -586,7 +595,9 @@ export function StudentManagerPanel({
                 <th className="px-3.5 py-2.5">Matricule</th>
                 <th className="px-3.5 py-2.5">Parent / Contact</th>
                 <th className="px-3.5 py-2.5">Gender</th>
-                <th className="px-3.5 py-2.5 text-right">Actions</th>
+                {canManageStudents && (
+                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">
@@ -616,45 +627,47 @@ export function StudentManagerPanel({
                   <td className="px-3.5 py-2.5 text-[12px] text-[var(--color-txt-2)]">
                     {s.gender || "—"}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(s)}
-                        className="rounded-md border border-[var(--color-border)] bg-[var(--color-surf)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-txt)] hover:border-[var(--color-primary)]"
-                      >
-                        Edit
-                      </button>
-                      {s.source !== "user" &&
-                        (confirmDeleteId === s.id ? (
-                          <span className="inline-flex items-center gap-1">
+                  {canManageStudents && (
+                    <td className="px-3.5 py-2.5 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(s)}
+                          className="rounded-md border border-[var(--color-border)] bg-[var(--color-surf)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-txt)] hover:border-[var(--color-primary)]"
+                        >
+                          Edit
+                        </button>
+                        {s.source !== "user" &&
+                          (confirmDeleteId === s.id ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingId === s.id}
+                                onClick={() => void handleDeleteStudent(s)}
+                                className="rounded-md bg-[var(--color-red)] px-2 py-1 text-[11px] font-bold text-white"
+                              >
+                                {deletingId === s.id ? "…" : "Confirm"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-md border border-[var(--color-border)] px-2 py-1 text-[11px] font-bold text-[var(--color-txt-2)]"
+                              >
+                                Cancel
+                              </button>
+                            </span>
+                          ) : (
                             <button
                               type="button"
-                              disabled={deletingId === s.id}
-                              onClick={() => void handleDeleteStudent(s)}
-                              className="rounded-md bg-[var(--color-red)] px-2 py-1 text-[11px] font-bold text-white"
+                              onClick={() => setConfirmDeleteId(s.id)}
+                              className="rounded-md bg-[var(--color-red-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-red)]"
                             >
-                              {deletingId === s.id ? "…" : "Confirm"}
+                              Delete
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-md border border-[var(--color-border)] px-2 py-1 text-[11px] font-bold text-[var(--color-txt-2)]"
-                            >
-                              Cancel
-                            </button>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(s.id)}
-                            className="rounded-md bg-[var(--color-red-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-red)]"
-                          >
-                            Delete
-                          </button>
-                        ))}
-                    </div>
-                  </td>
+                          ))}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

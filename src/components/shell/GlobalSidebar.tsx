@@ -2,7 +2,10 @@ import { Link } from "react-router-dom";
 import { AppIcon } from "../icons/NavIcons";
 import { BRAND } from "../../config/brand";
 import { useAuth } from "../../context/AuthContext";
+import { canAccessNavDestination } from "../../lib/permissions";
 import {
+  getRoleNavLabel,
+  getSchoolSectionTitle,
   NAV_ITEMS,
   type AppNavDestination,
   type NavItemConfig,
@@ -21,21 +24,35 @@ export function GlobalSidebar({
   onToggleCollapse,
   onNavigate,
 }: GlobalSidebarProps) {
-  const { isSignedIn, signOut } = useAuth();
+  const { isSignedIn, role, signOut } = useAuth();
+  const isPlatformOnly = BRAND.id === "academia";
 
-  const primaryItems = NAV_ITEMS.filter((i) => i.section === "primary");
-  const schoolItems = NAV_ITEMS.filter((i) => i.section === "school");
-  const adminItems = NAV_ITEMS.filter((i) => i.section === "admin");
+  const primaryItems = NAV_ITEMS.filter(
+    (i) =>
+      i.section === "primary" &&
+      canAccessNavDestination(role, i.id, isPlatformOnly),
+  );
+  const schoolItems = NAV_ITEMS.filter(
+    (i) =>
+      i.section === "school" &&
+      canAccessNavDestination(role, i.id, isPlatformOnly),
+  );
+  const adminItems = NAV_ITEMS.filter(
+    (i) =>
+      i.section === "admin" &&
+      canAccessNavDestination(role, i.id, isPlatformOnly),
+  );
   const footerItems = NAV_ITEMS.filter((i) => i.section === "footer");
 
   const renderItem = (item: NavItemConfig) => {
     const active = item.id === currentDestination;
+    const label = getRoleNavLabel(item, role);
     return (
       <Link
         key={item.id}
         to={item.path}
         onClick={onNavigate}
-        title={collapsed ? item.label : undefined}
+        title={collapsed ? label : undefined}
         className={`relative flex items-center rounded-[8px] no-underline transition-colors ${
           collapsed ? "mx-auto h-9 w-10 justify-center" : "h-9 gap-2.5 px-3"
         } ${
@@ -44,7 +61,6 @@ export function GlobalSidebar({
             : "text-[var(--color-shell-icon)] hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)]"
         }`}
       >
-        {/* Signature detail: 2px brand accent left hairline on active navigation item */}
         {active && (
           <span
             aria-hidden="true"
@@ -68,7 +84,7 @@ export function GlobalSidebar({
               active ? "font-medium" : "font-normal"
             }`}
           >
-            {item.label}
+            {label}
           </span>
         )}
       </Link>
@@ -85,7 +101,7 @@ export function GlobalSidebar({
         borderColor: "var(--color-shell-border)",
       }}
     >
-      <div className={collapsed ? "px-3 pt-3 pb-2" : "px-3 pt-3 pb-2"}>
+      <div className="px-3 pt-3 pb-2">
         <button
           type="button"
           onClick={onToggleCollapse}
@@ -106,45 +122,55 @@ export function GlobalSidebar({
         </button>
       </div>
 
-      <nav
-        className={`flex-1 overflow-y-auto pb-4 ${collapsed ? "px-3" : "px-3"}`}
-      >
-        {!collapsed && (
-          <div className="px-3 pt-2 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
-            {BRAND.appName}
-          </div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-4">
+        {primaryItems.length > 0 && (
+          <>
+            {!collapsed && (
+              <div className="px-3 pt-2 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
+                {BRAND.appName}
+              </div>
+            )}
+            <div className="flex flex-col gap-0.5">
+              {primaryItems.map(renderItem)}
+            </div>
+          </>
         )}
-        <div className="flex flex-col gap-0.5">
-          {primaryItems.map(renderItem)}
-        </div>
 
-        {!collapsed ? (
-          <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
-            School &amp; campus
-          </div>
-        ) : (
-          <div
-            className="my-3 h-px w-full"
-            style={{ backgroundColor: "var(--color-shell-border)" }}
-          />
+        {schoolItems.length > 0 && (
+          <>
+            {!collapsed ? (
+              <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
+                {getSchoolSectionTitle(role)}
+              </div>
+            ) : (
+              <div
+                className="my-3 h-px w-full"
+                style={{ backgroundColor: "var(--color-shell-border)" }}
+              />
+            )}
+            <div className="flex flex-col gap-0.5">
+              {schoolItems.map(renderItem)}
+            </div>
+          </>
         )}
-        <div className="flex flex-col gap-0.5">
-          {schoolItems.map(renderItem)}
-        </div>
 
-        {!collapsed ? (
-          <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
-            Administration
-          </div>
-        ) : (
-          <div
-            className="my-3 h-px w-full"
-            style={{ backgroundColor: "var(--color-shell-border)" }}
-          />
+        {adminItems.length > 0 && (
+          <>
+            {!collapsed ? (
+              <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
+                Administration
+              </div>
+            ) : (
+              <div
+                className="my-3 h-px w-full"
+                style={{ backgroundColor: "var(--color-shell-border)" }}
+              />
+            )}
+            <div className="flex flex-col gap-0.5">
+              {adminItems.map(renderItem)}
+            </div>
+          </>
         )}
-        <div className="flex flex-col gap-0.5">
-          {adminItems.map(renderItem)}
-        </div>
       </nav>
 
       <div

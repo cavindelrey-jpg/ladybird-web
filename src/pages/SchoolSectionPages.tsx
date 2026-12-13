@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AppIcon } from "../components/icons/NavIcons";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
+import { canRecordMarksForClassAndSubject } from "../lib/permissions";
 import { supabase } from "../lib/supabase";
 import {
   deleteAnnouncement,
@@ -127,6 +128,54 @@ function ToastBanner({
       <button type="button" onClick={onClear} className="ml-2 font-bold">
         ×
       </button>
+    </div>
+  );
+}
+
+function ParentChildBanner() {
+  const { isParent, linkedChildren, activeChild, setActiveChildId } = useAuth();
+  if (!isParent) return null;
+  if (linkedChildren.length === 0) {
+    return (
+      <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-3 text-[12.5px] text-[var(--color-txt-2)]">
+        <strong className="text-[var(--color-txt)]">
+          Parent Portal (Read-Only):
+        </strong>{" "}
+        No student account is linked to your parent profile yet. Please ask your
+        school administrator to link your child&apos;s account.
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+        <span className="rounded-full bg-[var(--color-primary-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
+          Read-Only Parent View
+        </span>
+        <span className="font-semibold text-[var(--color-txt)]">
+          Viewing: {activeChild?.student_name}
+          {activeChild?.class_level ? ` (${activeChild.class_level})` : ""}
+        </span>
+      </div>
+      {linkedChildren.length > 1 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {linkedChildren.map((child) => (
+            <button
+              key={child.student_id}
+              type="button"
+              onClick={() => setActiveChildId(child.student_id)}
+              aria-pressed={activeChild?.student_id === child.student_id}
+              className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+                activeChild?.student_id === child.student_id
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary-bg)] text-[var(--color-primary)]"
+                  : "border-[var(--color-border)] bg-[var(--color-surf-2)] text-[var(--color-txt-2)]"
+              }`}
+            >
+              {child.student_name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -548,6 +597,7 @@ export function ClassroomPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -783,10 +833,14 @@ export function MarksPage() {
     loading: authLoading,
     user,
     profile,
-    canTeach,
+    isParent,
+    activeChild,
+    authorizedClasses,
+    can,
     effectiveSchoolId,
     openSignInModal,
   } = useAuth();
+  const canRecordMarks = can("record_marks");
 
   const currentYear = String(new Date().getFullYear());
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
@@ -818,14 +872,28 @@ export function MarksPage() {
       setLoading(false);
       return;
     }
+    if (isParent && !activeChild) {
+      setMarks([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
-    const [clsList, stuRes] = await Promise.all([
+    const [clsListRaw, stuRes] = await Promise.all([
       fetchSchoolClasses(effectiveSchoolId),
-      canTeach
+      canRecordMarks
         ? fetchSchoolStudents(effectiveSchoolId)
         : Promise.resolve({ data: [], error: null }),
     ]);
-    const stuList = stuRes.data;
+    const allowedSet =
+      authorizedClasses !== null
+        ? new Set(authorizedClasses.map((c) => c.toLowerCase()))
+        : null;
+    const clsList = allowedSet
+      ? clsListRaw.filter((c) => allowedSet.has(c.name.toLowerCase()))
+      : clsListRaw;
+    const stuList = allowedSet
+      ? stuRes.data.filter((s) => allowedSet.has(s.class_level.toLowerCase()))
+      : stuRes.data;
     setClasses(clsList);
     setStudents(stuList);
     if (stuRes.error) setToast({ tone: "err", text: stuRes.error });
@@ -834,14 +902,20 @@ export function MarksPage() {
       selectedClass ||
       clsList[0]?.name ||
       stuList[0]?.class_level ||
-      profile?.class_level ||
+      (isParent ? activeChild?.class_level : profile?.class_level) ||
       "";
     if (!selectedClass && effClass) setSelectedClass(effClass);
 
+    const targetStudentId = canRecordMarks
+      ? undefined
+      : isParent
+        ? activeChild?.student_id
+        : user?.id;
+
     const marksRes = await fetchSchoolMarks({
       schoolId: effectiveSchoolId,
-      studentId: canTeach ? undefined : user?.id,
-      classLevel: canTeach && effClass ? effClass : undefined,
+      studentId: targetStudentId,
+      classLevel: canRecordMarks && effClass ? effClass : undefined,
       sequence: selectedSeq,
       academicYear,
     });
@@ -852,7 +926,10 @@ export function MarksPage() {
     authLoading,
     isAuthenticated,
     effectiveSchoolId,
-    canTeach,
+    canRecordMarks,
+    isParent,
+    activeChild,
+    authorizedClasses,
     selectedClass,
     selectedSeq,
     academicYear,
@@ -876,7 +953,7 @@ export function MarksPage() {
   );
 
   useEffect(() => {
-    if (!canTeach) return;
+    if (!canRecordMarks) return;
     const next: Record<string, string> = {};
     for (const m of marks) {
       if (m.subject.toLowerCase() === selectedSubject.trim().toLowerCase()) {
@@ -884,7 +961,7 @@ export function MarksPage() {
       }
     }
     setScoreDrafts(next);
-  }, [marks, selectedSubject, canTeach]);
+  }, [marks, selectedSubject, canRecordMarks]);
 
   const handleSaveGrid = async () => {
     if (!user || !profile) return;
@@ -894,6 +971,13 @@ export function MarksPage() {
       setToast({
         tone: "err",
         text: "Enter both a Class and Subject before saving.",
+      });
+      return;
+    }
+    if (!canRecordMarksForClassAndSubject(profile, selectedClass, sub)) {
+      setToast({
+        tone: "err",
+        text: `You are not assigned to record marks for ${sub} in ${selectedClass}.`,
       });
       return;
     }
@@ -1055,6 +1139,12 @@ export function MarksPage() {
           );
           continue;
         }
+        if (!canRecordMarksForClassAndSubject(profile, cLvl, subj)) {
+          errors.push(
+            `Row ${i + 1}: Not authorized to record marks for ${subj} in ${cLvl}.`,
+          );
+          continue;
+        }
         toUpsert.push({
           school_id: effectiveSchoolId,
           student_id: match.id,
@@ -1116,6 +1206,7 @@ export function MarksPage() {
   return (
     <div className="mx-auto flex w-full max-w-[980px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -1180,7 +1271,7 @@ export function MarksPage() {
           </div>
         </div>
 
-        {canTeach && (
+        {canRecordMarks && (
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
             <button
               type="button"
@@ -1250,7 +1341,7 @@ export function MarksPage() {
       ) : (
         <>
           {/* Staff Direct Marks Entry Grid */}
-          {canTeach && (
+          {canRecordMarks && (
             <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -1333,13 +1424,26 @@ export function MarksPage() {
           <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
-                Recorded Marks ({marks.length})
+                {canRecordMarks
+                  ? `Recorded Marks (${marks.length})`
+                  : `Report Card & Marks (${marks.length})`}
               </h3>
-              {avgOutOf20 && (
-                <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 text-[11.5px] font-semibold text-[var(--color-primary)]">
-                  Average: {avgOutOf20} / 20
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {avgOutOf20 && (
+                  <span className="rounded-full bg-[var(--color-primary-bg)] px-3 py-1 text-[11.5px] font-semibold text-[var(--color-primary)]">
+                    Average: {avgOutOf20} / 20
+                  </span>
+                )}
+                {!canRecordMarks && marks.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1 text-[11.5px] font-semibold text-[var(--color-txt)]"
+                  >
+                    Print Report Card
+                  </button>
+                )}
+              </div>
             </div>
 
             {marks.length === 0 ? (
@@ -1351,12 +1455,12 @@ export function MarksPage() {
                 <table className="w-full border-collapse text-left text-[12.5px]">
                   <thead className="bg-[var(--color-surf-2)] text-[11px] font-bold text-[var(--color-txt-2)]">
                     <tr>
-                      {canTeach && <th className="px-3 py-2">Student</th>}
+                      {canRecordMarks && <th className="px-3 py-2">Student</th>}
                       <th className="px-3 py-2">Subject</th>
                       <th className="px-3 py-2">Class</th>
                       <th className="px-3 py-2">Score</th>
                       <th className="px-3 py-2">Teacher</th>
-                      {canTeach && (
+                      {canRecordMarks && (
                         <th className="px-3 py-2 text-right">Action</th>
                       )}
                     </tr>
@@ -1364,7 +1468,7 @@ export function MarksPage() {
                   <tbody className="divide-y divide-[var(--color-border)]">
                     {marks.map((m) => (
                       <tr key={m.id}>
-                        {canTeach && (
+                        {canRecordMarks && (
                           <td className="px-3 py-2 font-semibold text-[var(--color-txt)]">
                             {nameById.get(m.student_id) || m.student_id}
                           </td>
@@ -1381,7 +1485,7 @@ export function MarksPage() {
                         <td className="px-3 py-2 text-[var(--color-txt-2)]">
                           {m.teacher_name || "—"}
                         </td>
-                        {canTeach && (
+                        {canRecordMarks && (
                           <td className="px-3 py-2 text-right">
                             <div className="inline-flex items-center gap-2">
                               <button
@@ -1535,10 +1639,15 @@ export function HomeworkPage() {
   const {
     isAuthenticated,
     user,
-    canTeach,
+    profile,
+    isParent,
+    isStudent,
+    activeChild,
+    can,
     effectiveSchoolId,
     openSignInModal,
   } = useAuth();
+  const canTeach = can("manage_homework");
   const [items, setItems] = useState<HomeworkRecord[]>([]);
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
   const [tab, setTab] = useState<"active" | "past">("active");
@@ -1566,19 +1675,28 @@ export function HomeworkPage() {
   const excelRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
+    if (isParent && !activeChild) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    const scopedClass = isParent
+      ? activeChild?.class_level || undefined
+      : isStudent
+        ? profile?.class_level || undefined
+        : classFilter === "All"
+          ? undefined
+          : classFilter;
     const [hRes, cList] = await Promise.all([
-      fetchHomeworkList(
-        effectiveSchoolId,
-        classFilter === "All" ? undefined : classFilter,
-      ),
+      fetchHomeworkList(effectiveSchoolId, scopedClass),
       fetchSchoolClasses(effectiveSchoolId),
     ]);
     if (hRes.error) setToast({ tone: "err", text: hRes.error });
     setItems(hRes.data);
     setClasses(cList);
     setLoading(false);
-  }, [effectiveSchoolId, classFilter]);
+  }, [effectiveSchoolId, classFilter, isParent, isStudent, activeChild, profile?.class_level]);
 
   useEffect(() => {
     void load();
@@ -1779,6 +1897,7 @@ export function HomeworkPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -2062,7 +2181,16 @@ const TIMETABLE_HEADERS = [
 ];
 
 export function TimetablePage() {
-  const { isAuthenticated, canTeach, effectiveSchoolId } = useAuth();
+  const {
+    isAuthenticated,
+    profile,
+    isParent,
+    isStudent,
+    activeChild,
+    can,
+    effectiveSchoolId,
+  } = useAuth();
+  const canTeach = can("manage_timetable");
   const [slots, setSlots] = useState<SchoolTimetableSlot[]>([]);
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -2085,19 +2213,28 @@ export function TimetablePage() {
   const excelRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
+    if (isParent && !activeChild) {
+      setSlots([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    const scopedClass = isParent
+      ? activeChild?.class_level || undefined
+      : isStudent
+        ? profile?.class_level || undefined
+        : classFilter === "All"
+          ? undefined
+          : classFilter;
     const [tRes, cList] = await Promise.all([
-      fetchSchoolTimetable(
-        effectiveSchoolId,
-        classFilter === "All" ? undefined : classFilter,
-      ),
+      fetchSchoolTimetable(effectiveSchoolId, scopedClass),
       fetchSchoolClasses(effectiveSchoolId),
     ]);
     if (tRes.error) setToast({ tone: "err", text: tRes.error });
     setSlots(tRes.data);
     setClasses(cList);
     setLoading(false);
-  }, [effectiveSchoolId, classFilter]);
+  }, [effectiveSchoolId, classFilter, isParent, isStudent, activeChild, profile?.class_level]);
 
   useEffect(() => {
     void load();
@@ -2298,6 +2435,7 @@ export function TimetablePage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -2586,10 +2724,14 @@ export function AttendancePage() {
     loading: authLoading,
     user,
     profile,
-    canTeach,
+    isParent,
+    activeChild,
+    authorizedClasses,
+    can,
     effectiveSchoolId,
     openSignInModal,
   } = useAuth();
+  const canTeach = can("record_attendance");
 
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
   const [students, setStudents] = useState<StudentRosterRecord[]>([]);
@@ -2617,14 +2759,28 @@ export function AttendancePage() {
       setLoading(false);
       return;
     }
+    if (isParent && !activeChild) {
+      setRecords([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
-    const [clsList, stuRes] = await Promise.all([
+    const [clsListRaw, stuRes] = await Promise.all([
       fetchSchoolClasses(effectiveSchoolId),
       canTeach
         ? fetchSchoolStudents(effectiveSchoolId)
         : Promise.resolve({ data: [], error: null }),
     ]);
-    const stuList = stuRes.data;
+    const allowedSet =
+      authorizedClasses !== null
+        ? new Set(authorizedClasses.map((c) => c.toLowerCase()))
+        : null;
+    const clsList = allowedSet
+      ? clsListRaw.filter((c) => allowedSet.has(c.name.toLowerCase()))
+      : clsListRaw;
+    const stuList = allowedSet
+      ? stuRes.data.filter((s) => allowedSet.has(s.class_level.toLowerCase()))
+      : stuRes.data;
     setClasses(clsList);
     setStudents(stuList);
     if (stuRes.error) setToast({ tone: "err", text: stuRes.error });
@@ -2633,9 +2789,15 @@ export function AttendancePage() {
       selectedClass || clsList[0]?.name || stuList[0]?.class_level || "";
     if (!selectedClass && effClass) setSelectedClass(effClass);
 
+    const targetStudentId = canTeach
+      ? undefined
+      : isParent
+        ? activeChild?.student_id
+        : user?.id;
+
     const attRes = await fetchAttendanceRecords({
       schoolId: effectiveSchoolId,
-      studentId: canTeach ? undefined : user?.id,
+      studentId: targetStudentId,
       classLevel: canTeach && effClass ? effClass : undefined,
       sessionDate: canTeach ? sessionDate : undefined,
     });
@@ -2647,6 +2809,9 @@ export function AttendancePage() {
     isAuthenticated,
     effectiveSchoolId,
     canTeach,
+    isParent,
+    activeChild,
+    authorizedClasses,
     selectedClass,
     sessionDate,
     user?.id,
@@ -2827,6 +2992,7 @@ export function AttendancePage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -3092,10 +3258,14 @@ export function FeesPage() {
     loading: authLoading,
     user,
     profile,
-    canTeach,
+    isParent,
+    activeChild,
+    can,
     effectiveSchoolId,
     openSignInModal,
   } = useAuth();
+  // Strictly School Admin / Super Admin for writing or viewing all students' fees
+  const canTeach = can("manage_fees");
 
   const [entries, setEntries] = useState<FeeLedgerEntry[]>([]);
   const [classes, setClasses] = useState<SchoolClassRecord[]>([]);
@@ -3127,12 +3297,22 @@ export function FeesPage() {
       setLoading(false);
       return;
     }
+    if (isParent && !activeChild) {
+      setEntries([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    const targetStudentId = canTeach
+      ? undefined
+      : isParent
+        ? activeChild?.student_id
+        : user?.id;
     const [fRes, cList, sRes] = await Promise.all([
       fetchFeeLedger({
         schoolId: effectiveSchoolId,
-        studentId: canTeach ? undefined : user?.id,
-        classLevel: classFilter === "All" ? undefined : classFilter,
+        studentId: targetStudentId,
+        classLevel: canTeach && classFilter !== "All" ? classFilter : undefined,
       }),
       fetchSchoolClasses(effectiveSchoolId),
       canTeach
@@ -3150,6 +3330,8 @@ export function FeesPage() {
     isAuthenticated,
     effectiveSchoolId,
     canTeach,
+    isParent,
+    activeChild,
     user?.id,
     classFilter,
   ]);
@@ -3381,6 +3563,7 @@ export function FeesPage() {
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
+      <ParentChildBanner />
       <SchoolRequiredNotice
         effectiveSchoolId={effectiveSchoolId}
         isAuthenticated={isAuthenticated}
@@ -3719,8 +3902,9 @@ export function FeesPage() {
 // ═══════════════════════════════════════════════════════════════════════════
 
 export function AnnouncementsPage() {
-  const { isAuthenticated, user, profile, canTeach, effectiveSchoolId } =
+  const { isAuthenticated, user, profile, can, effectiveSchoolId } =
     useAuth();
+  const canTeach = can("manage_announcements");
   const [items, setItems] = useState<AnnouncementRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{

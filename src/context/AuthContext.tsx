@@ -12,9 +12,14 @@ import { APP_CONTENT_BUCKET, supabase } from "../lib/supabase";
 import { DEFAULT_INSTITUTION_ID, resolveSchoolId } from "../lib/schoolId";
 import { BRAND } from "../config/brand";
 import {
-  hasMinRole,
+  getAuthorizedClasses,
+  hasPermission,
+  type AppPermission,
+} from "../lib/permissions";
+import {
   ROLE_RANK,
   type AppUserProfile,
+  type LinkedChild,
   type TeachingAssignment,
   type UserRole,
 } from "../types/models";
@@ -27,9 +32,17 @@ interface AuthContextValue {
   effectiveSchoolId: string;
   selectedSchoolId: string | null;
   setSelectedSchoolId: (schoolId: string | null) => void;
+  linkedChildren: LinkedChild[];
+  activeChild: LinkedChild | null;
+  setActiveChildId: (studentId: string) => void;
+  authorizedClasses: string[] | null;
+  can: (permission: AppPermission) => boolean;
   loading: boolean;
   isSignedIn: boolean;
   isAuthenticated: boolean;
+  isParent: boolean;
+  isStudent: boolean;
+  isTeacher: boolean;
   canManageLibrary: boolean;
   canTeach: boolean;
   canAccessAdmin: boolean;
@@ -55,7 +68,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function normalizeRole(raw: unknown): UserRole {
+export function normalizeRole(raw: unknown): UserRole {
   const val = String(raw ?? "")
     .toLowerCase()
     .trim();
@@ -64,10 +77,12 @@ function normalizeRole(raw: unknown): UserRole {
     val === "school_admin" ||
     val === "department_admin" ||
     val === "lecturer" ||
+    val === "parent" ||
     val === "student"
   ) {
     return val;
   }
+  if (val === "guardian") return "parent";
   if (val === "teacher" || val === "class_master" || val === "staff") {
     return "lecturer";
   }
@@ -78,6 +93,9 @@ function normalizeRole(raw: unknown): UserRole {
 }
 
 function higherRole(a: UserRole, b: UserRole): UserRole {
+  // Never silently downgrade an explicit parent into student when ranks tie at 1
+  if (a === "parent" && b === "student") return "parent";
+  if (b === "parent" && a === "student") return "parent";
   return (ROLE_RANK[b] ?? 0) > (ROLE_RANK[a] ?? 0) ? b : a;
 }
 
@@ -95,18 +113,55 @@ function parseTeachingAssignments(raw: unknown): TeachingAssignment[] {
     .filter((x): x is TeachingAssignment => Boolean(x));
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<AppUserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [signInModalOpen, setSignInModalOpen] = useState(false);
-  const [selectedSchoolId, setSelectedSchoolIdState] = useState<string | null>(() => {
+export interface AuthProviderProps {
+  children: ReactNode;
+  initialProfileOverride?: AppUserProfile | null;
+  initialLinkedChildrenOverride?: LinkedChild[];
+}
+
+export function AuthProvider({
+  children,
+  initialProfileOverride,
+  initialLinkedChildrenOverride,
+}: AuthProviderProps) {
+  const hasTestOverride = initialProfileOverride !== undefined;
+  const [session, setSession] = useState<Session | null>(() =>
+    hasTestOverride && initialProfileOverride
+      ? ({
+          user: {
+            id: initialProfileOverride.id,
+            email: initialProfileOverride.email,
+          },
+        } as Session)
+      : null,
+  );
+  const [profile, setProfile] = useState<AppUserProfile | null>(
+    hasTestOverride ? (initialProfileOverride ?? null) : null,
+  );
+  const [linkedChildren, setLinkedChildren] = useState<LinkedChild[]>(
+    initialLinkedChildrenOverride ?? [],
+  );
+  const [activeChildId, setActiveChildIdState] = useState<string | null>(() => {
+    if (initialLinkedChildrenOverride?.[0]) {
+      return initialLinkedChildrenOverride[0].student_id;
+    }
     try {
-      return sessionStorage.getItem("portal-selected-school") || null;
+      return sessionStorage.getItem("portal-active-child") || null;
     } catch {
       return null;
     }
   });
+  const [loading, setLoading] = useState(!hasTestOverride);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [selectedSchoolId, setSelectedSchoolIdState] = useState<string | null>(
+    () => {
+      try {
+        return sessionStorage.getItem("portal-selected-school") || null;
+      } catch {
+        return null;
+      }
+    },
+  );
 
   const setSelectedSchoolId = useCallback((id: string | null) => {
     const clean = id?.trim() || null;
@@ -119,61 +174,212 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const loadUserProfile = useCallback(async (authUser: User) => {
-    const userId = authUser.id;
-    const fallbackEmail = authUser.email ?? "";
-    const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
-    const metaPhoto =
-      (typeof meta.photo_url === "string" && meta.photo_url.trim()) ||
-      (typeof meta.avatar_url === "string" && meta.avatar_url.trim()) ||
-      (typeof meta.picture === "string" && meta.picture.trim()) ||
-      null;
-
+  const setActiveChildId = useCallback((studentId: string) => {
+    const clean = studentId.trim();
+    if (!clean) return;
+    setActiveChildIdState(clean);
     try {
-      const [userRes, membershipRes] = await Promise.all([
-        supabase.from("users").select("*").eq("id", userId).maybeSingle(),
-        supabase
-          .from("school_memberships")
-          .select("school_id, role, class_level")
-          .eq("user_id", userId),
-      ]);
+      sessionStorage.setItem("portal-active-child", clean);
+    } catch {
+      // ignore storage restrictions
+    }
+  }, []);
 
-      const data = userRes.data as Record<string, unknown> | null;
-      const memberships = (membershipRes.data ?? []) as Array<{
-        school_id?: string | null;
-        role?: string | null;
-        class_level?: string | null;
-      }>;
+  const loadLinkedChildren = useCallback(async (parentUserId: string) => {
+    try {
+      const { data, error } = await supabase.rpc("get_linked_students", {
+        p_parent_id: parentUserId,
+      });
+      if (!error && Array.isArray(data)) {
+        const mapped: LinkedChild[] = (
+          data as Array<Record<string, unknown>>
+        ).map((row) => ({
+          student_id: String(row.student_id ?? ""),
+          student_name: String(row.student_name ?? "Student"),
+          class_level: String(row.class_level ?? ""),
+          institution_id: row.institution_id ? String(row.institution_id) : null,
+          photo_url: row.photo_url ? String(row.photo_url) : null,
+        }));
+        setLinkedChildren(mapped);
+        if (mapped.length > 0) {
+          setActiveChildIdState((prev) =>
+            prev && mapped.some((c) => c.student_id === prev)
+              ? prev
+              : mapped[0].student_id,
+          );
+        } else {
+          setActiveChildIdState(null);
+        }
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+    setLinkedChildren([]);
+  }, []);
 
-      const primaryMembership =
-        (DEFAULT_INSTITUTION_ID
-          ? memberships.find(
-              (m) => resolveSchoolId(m.school_id) === DEFAULT_INSTITUTION_ID,
-            )
-          : null) ?? memberships[0];
+  const loadUserProfile = useCallback(
+    async (authUser: User) => {
+      const userId = authUser.id;
+      const fallbackEmail = authUser.email ?? "";
+      const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
+      const metaPhoto =
+        (typeof meta.photo_url === "string" && meta.photo_url.trim()) ||
+        (typeof meta.avatar_url === "string" && meta.avatar_url.trim()) ||
+        (typeof meta.picture === "string" && meta.picture.trim()) ||
+        null;
 
-      if (userRes.error || !data) {
-        const memRole = primaryMembership?.role
-          ? normalizeRole(primaryMembership.role)
-          : "student";
+      try {
+        const [userRes, membershipRes] = await Promise.all([
+          supabase.from("users").select("*").eq("id", userId).maybeSingle(),
+          supabase
+            .from("school_memberships")
+            .select("school_id, role, class_level")
+            .eq("user_id", userId),
+        ]);
+
+        const data = userRes.data as Record<string, unknown> | null;
+        const memberships = (membershipRes.data ?? []) as Array<{
+          school_id?: string | null;
+          role?: string | null;
+          class_level?: string | null;
+        }>;
+
+        const primaryMembership =
+          (DEFAULT_INSTITUTION_ID
+            ? memberships.find(
+                (m) => resolveSchoolId(m.school_id) === DEFAULT_INSTITUTION_ID,
+              )
+            : null) ?? memberships[0];
+
+        if (userRes.error || !data) {
+          const memRole = primaryMembership?.role
+            ? normalizeRole(primaryMembership.role)
+            : "student";
+          setProfile({
+            id: userId,
+            email: fallbackEmail,
+            name:
+              (typeof meta.name === "string" && meta.name.trim()) ||
+              (typeof meta.full_name === "string" && meta.full_name.trim()) ||
+              (fallbackEmail
+                ? fallbackEmail.split("@")[0]
+                : `${BRAND.appName} User`),
+            role: memRole,
+            school_role: primaryMembership?.role
+              ? String(primaryMembership.role)
+              : null,
+            institution_id: primaryMembership?.school_id
+              ? String(primaryMembership.school_id)
+              : null,
+            school_name: "",
+            class_level: primaryMembership?.class_level
+              ? String(primaryMembership.class_level)
+              : "",
+            status: "active",
+            is_premium: false,
+            entitlement_tier: "free",
+            photo_url: metaPhoto,
+            bio: "",
+            xp_total: 0,
+            xp_balance: 0,
+            lifetime_xp: 0,
+            streak_days: 0,
+            week_activity_dates: [],
+            teaching_assignments: [],
+            class_master_of_class: null,
+            created_at: new Date().toISOString(),
+          });
+          if (memRole === "parent") await loadLinkedChildren(userId);
+          else setLinkedChildren([]);
+          return;
+        }
+
+        let resolvedRole = normalizeRole(data.role);
+        if (data.school_role) {
+          const sr = normalizeRole(data.school_role);
+          // Parents NEVER inherit admin privileges simply from school association
+          resolvedRole =
+            resolvedRole === "parent" && sr === "parent"
+              ? "parent"
+              : higherRole(resolvedRole, sr);
+        }
+        if (primaryMembership?.role) {
+          resolvedRole = higherRole(
+            resolvedRole,
+            normalizeRole(primaryMembership.role),
+          );
+        }
+
+        const rawPhoto =
+          (typeof data.photo_url === "string" && data.photo_url.trim()) ||
+          (typeof data.avatar_url === "string" && data.avatar_url.trim()) ||
+          metaPhoto;
+
+        const xpBalance = Number(
+          data.xp_balance ?? data.lifetime_xp ?? data.xp_total ?? 0,
+        );
+        const lifetimeXp = Number(
+          data.lifetime_xp ?? data.xp_balance ?? data.xp_total ?? 0,
+        );
+
+        setProfile({
+          id: String(data.id),
+          email: String(data.email ?? fallbackEmail ?? ""),
+          name: String(data.name ?? fallbackEmail?.split("@")[0] ?? "User"),
+          role: resolvedRole,
+          school_role: data.school_role
+            ? String(data.school_role)
+            : primaryMembership?.role
+              ? String(primaryMembership.role)
+              : null,
+          institution_id: data.institution_id
+            ? String(data.institution_id)
+            : primaryMembership?.school_id
+              ? String(primaryMembership.school_id)
+              : null,
+          school_name: String(data.school_name ?? ""),
+          class_level: String(
+            data.class_level ?? primaryMembership?.class_level ?? "",
+          ),
+          status: String(data.status ?? "active"),
+          is_premium: Boolean(data.is_premium),
+          entitlement_tier: String(data.entitlement_tier ?? "free"),
+          photo_url: rawPhoto || null,
+          bio: String(data.bio ?? ""),
+          xp_total: lifetimeXp || xpBalance,
+          xp_balance: xpBalance,
+          lifetime_xp: lifetimeXp,
+          streak_days: Number(data.streak_days ?? 0),
+          week_activity_dates: Array.isArray(data.week_activity_dates)
+            ? data.week_activity_dates.map(String)
+            : [],
+          teaching_assignments: parseTeachingAssignments(
+            data.teaching_assignments,
+          ),
+          class_master_of_class: data.class_master_of_class
+            ? String(data.class_master_of_class)
+            : null,
+          created_at: String(data.created_at ?? new Date().toISOString()),
+        });
+
+        if (resolvedRole === "parent") {
+          await loadLinkedChildren(userId);
+        } else {
+          setLinkedChildren([]);
+        }
+      } catch {
         setProfile({
           id: userId,
           email: fallbackEmail,
-          name:
-            (typeof meta.name === "string" && meta.name.trim()) ||
-            (typeof meta.full_name === "string" && meta.full_name.trim()) ||
-            (fallbackEmail ? fallbackEmail.split("@")[0] : `${BRAND.appName} User`),
-          role: memRole,
-          school_role: primaryMembership?.role
-            ? String(primaryMembership.role)
-            : null,
-          institution_id: primaryMembership?.school_id
-            ? String(primaryMembership.school_id)
-            : null,
+          name: fallbackEmail
+            ? fallbackEmail.split("@")[0]
+            : `${BRAND.appName} User`,
+          role: "student",
+          school_role: null,
+          institution_id: null,
           school_name: "",
-          class_level: primaryMembership?.class_level
-            ? String(primaryMembership.class_level)
-            : "",
+          class_level: "",
           status: "active",
           is_premium: false,
           entitlement_tier: "free",
@@ -185,135 +391,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           streak_days: 0,
           week_activity_dates: [],
           teaching_assignments: [],
+          class_master_of_class: null,
           created_at: new Date().toISOString(),
         });
-        return;
+        setLinkedChildren([]);
       }
-
-      let resolvedRole = normalizeRole(data.role);
-      if (data.school_role) {
-        resolvedRole = higherRole(
-          resolvedRole,
-          normalizeRole(data.school_role),
-        );
-      }
-      if (primaryMembership?.role) {
-        resolvedRole = higherRole(
-          resolvedRole,
-          normalizeRole(primaryMembership.role),
-        );
-      }
-
-      const rawPhoto =
-        (typeof data.photo_url === "string" && data.photo_url.trim()) ||
-        (typeof data.avatar_url === "string" && data.avatar_url.trim()) ||
-        metaPhoto;
-
-      const xpBalance = Number(
-        data.xp_balance ?? data.lifetime_xp ?? data.xp_total ?? 0,
-      );
-      const lifetimeXp = Number(
-        data.lifetime_xp ?? data.xp_balance ?? data.xp_total ?? 0,
-      );
-
-      setProfile({
-        id: String(data.id),
-        email: String(data.email ?? fallbackEmail ?? ""),
-        name: String(data.name ?? fallbackEmail?.split("@")[0] ?? "User"),
-        role: resolvedRole,
-        school_role: data.school_role
-          ? String(data.school_role)
-          : primaryMembership?.role
-            ? String(primaryMembership.role)
-            : null,
-        institution_id: data.institution_id
-          ? String(data.institution_id)
-          : primaryMembership?.school_id
-            ? String(primaryMembership.school_id)
-            : null,
-        school_name: String(data.school_name ?? ""),
-        class_level: String(
-          data.class_level ?? primaryMembership?.class_level ?? "",
-        ),
-        status: String(data.status ?? "active"),
-        is_premium: Boolean(data.is_premium),
-        entitlement_tier: String(data.entitlement_tier ?? "free"),
-        photo_url: rawPhoto || null,
-        bio: String(data.bio ?? ""),
-        xp_total: lifetimeXp || xpBalance,
-        xp_balance: xpBalance,
-        lifetime_xp: lifetimeXp,
-        streak_days: Number(data.streak_days ?? 0),
-        week_activity_dates: Array.isArray(data.week_activity_dates)
-          ? data.week_activity_dates.map(String)
-          : [],
-        teaching_assignments: parseTeachingAssignments(
-          data.teaching_assignments,
-        ),
-        created_at: String(data.created_at ?? new Date().toISOString()),
-      });
-    } catch {
-      setProfile({
-        id: userId,
-        email: fallbackEmail,
-        name: fallbackEmail ? fallbackEmail.split("@")[0] : `${BRAND.appName} User`,
-        role: "student",
-        school_role: null,
-        institution_id: null,
-        school_name: "",
-        class_level: "",
-        status: "active",
-        is_premium: false,
-        entitlement_tier: "free",
-        photo_url: metaPhoto,
-        bio: "",
-        xp_total: 0,
-        xp_balance: 0,
-        lifetime_xp: 0,
-        streak_days: 0,
-        week_activity_dates: [],
-        teaching_assignments: [],
-        created_at: new Date().toISOString(),
-      });
-    }
-  }, []);
+    },
+    [loadLinkedChildren],
+  );
 
   useEffect(() => {
-    let active = true;
+    if (hasTestOverride) return;
+    let mounted = true;
 
     supabase.auth
       .getSession()
       .then(async ({ data }) => {
-        if (!active) return;
+        if (!mounted) return;
         setSession(data.session ?? null);
         if (data.session?.user) {
           await loadUserProfile(data.session.user);
         } else {
           setProfile(null);
+          setLinkedChildren([]);
         }
-        if (active) setLoading(false);
+        if (mounted) setLoading(false);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (mounted) setLoading(false);
       });
 
     const { data: sub } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        if (!active) return;
-        setSession(nextSession);
+      async (_event, nextSession) => {
+        if (!mounted) return;
+        setSession(nextSession ?? null);
         if (nextSession?.user) {
-          void loadUserProfile(nextSession.user);
+          await loadUserProfile(nextSession.user);
         } else {
           setProfile(null);
+          setLinkedChildren([]);
         }
+        setLoading(false);
       },
     );
 
     return () => {
-      active = false;
+      mounted = false;
       sub.subscription.unsubscribe();
     };
-  }, [loadUserProfile]);
+  }, [hasTestOverride, loadUserProfile]);
 
   const signInWithPassword = useCallback(
     async (email: string, password: string): Promise<string | null> => {
@@ -335,6 +461,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setProfile(null);
+    setLinkedChildren([]);
+    setActiveChildIdState(null);
+    setSelectedSchoolIdState(null);
+    try {
+      sessionStorage.removeItem("portal-active-child");
+      sessionStorage.removeItem("portal-selected-school");
+    } catch {
+      // ignore
+    }
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -348,33 +483,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       file: File,
     ): Promise<{ url: string | null; error: string | null }> => {
       if (!session?.user) {
-        return {
-          url: null,
-          error: "You must be signed in to update your profile picture.",
-        };
+        return { url: null, error: "Please sign in first." };
       }
-      const ext =
-        file.name
-          .split(".")
-          .pop()
-          ?.toLowerCase()
-          .replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `avatars/${session.user.id}/${Date.now()}.${ext}`;
-
-      const { error: uploadErr } = await supabase.storage
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `avatars/${session.user.id}/avatar_${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
         .from(APP_CONTENT_BUCKET)
         .upload(path, file, {
-          cacheControl: "3600",
           upsert: true,
           contentType: file.type || "image/jpeg",
         });
-
-      if (uploadErr) {
-        return {
-          url: null,
-          error: `Storage upload failed: ${uploadErr.message}`,
-        };
-      }
+      if (upErr) return { url: null, error: upErr.message };
 
       const { data: pub } = supabase.storage
         .from(APP_CONTENT_BUCKET)
@@ -444,27 +563,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthContextValue>(() => {
-    const role = profile?.role ?? "guest";
+    const role: UserRole = profile?.role ?? "guest";
     const signedIn = Boolean(session?.user);
+    const isSuperAdmin = role === "super_admin";
+    const isParent = role === "parent";
+    const isStudent = role === "student";
+    const isTeacher = role === "lecturer" || role === "department_admin";
+
+    const activeChild =
+      isParent && linkedChildren.length > 0
+        ? (linkedChildren.find((c) => c.student_id === activeChildId) ??
+          linkedChildren[0])
+        : null;
+
+    // Strict school isolation: only Super Admin can switch schools; parents use their active child's school; school admins/teachers/students stay bound to their own school
     const effectiveSchoolId = resolveSchoolId(
-      selectedSchoolId ?? profile?.institution_id,
+      isSuperAdmin
+        ? (selectedSchoolId ?? profile?.institution_id)
+        : isParent
+          ? (activeChild?.institution_id ?? profile?.institution_id)
+          : profile?.institution_id,
     );
-    const canTeach = hasMinRole(role, "lecturer");
+
+    const can = (permission: AppPermission) => hasPermission(role, permission);
+    const canTeach = can("record_marks");
+    const authorizedClasses = getAuthorizedClasses(profile);
+
     return {
       session,
       user: session?.user ?? null,
       profile,
       role,
       effectiveSchoolId,
-      selectedSchoolId,
+      selectedSchoolId: isSuperAdmin ? selectedSchoolId : null,
       setSelectedSchoolId,
+      linkedChildren,
+      activeChild,
+      setActiveChildId,
+      authorizedClasses,
+      can,
       loading,
       isSignedIn: signedIn,
       isAuthenticated: signedIn,
-      canManageLibrary: canTeach,
+      isParent,
+      isStudent,
+      isTeacher,
+      canManageLibrary: can("manage_library"),
       canTeach,
-      canAccessAdmin: hasMinRole(role, "school_admin"),
-      isSuperAdmin: role === "super_admin",
+      canAccessAdmin:
+        BRAND.id === "academia" ? can("platform_admin") : can("school_admin"),
+      isSuperAdmin,
       signInModalOpen,
       openSignInModal: () => setSignInModalOpen(true),
       closeSignInModal: () => setSignInModalOpen(false),
@@ -479,6 +627,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     selectedSchoolId,
     setSelectedSchoolId,
+    linkedChildren,
+    activeChildId,
+    setActiveChildId,
     loading,
     signInModalOpen,
     signInWithPassword,
@@ -502,9 +653,17 @@ export function useAuth(): AuthContextValue {
       effectiveSchoolId: DEFAULT_INSTITUTION_ID,
       selectedSchoolId: null,
       setSelectedSchoolId: () => {},
+      linkedChildren: [],
+      activeChild: null,
+      setActiveChildId: () => {},
+      authorizedClasses: [],
+      can: (p) => hasPermission("guest", p),
       loading: false,
       isSignedIn: false,
       isAuthenticated: false,
+      isParent: false,
+      isStudent: false,
+      isTeacher: false,
       canManageLibrary: false,
       canTeach: false,
       canAccessAdmin: false,

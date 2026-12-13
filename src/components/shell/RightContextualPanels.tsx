@@ -179,7 +179,8 @@ function useLiveSidebarData(): LiveSidebarData {
 }
 
 function DefaultAcademicRightPanel({ data }: { data: LiveSidebarData }) {
-  const { isSignedIn, profile } = useAuth();
+  const { isSignedIn, isParent, activeChild, profile } = useAuth();
+  const isSchoolPortal = BRAND.id !== "academia";
   const xp =
     profile?.lifetime_xp ?? profile?.xp_balance ?? profile?.xp_total ?? 0;
   const streak = profile?.streak_days ?? 0;
@@ -190,131 +191,156 @@ function DefaultAcademicRightPanel({ data }: { data: LiveSidebarData }) {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
-            Your progress
-          </h3>
-          <Link
-            to="/tests"
-            className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
-          >
-            Quizzes
-          </Link>
-        </div>
-
-        <div className="mb-3">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[12px] text-[var(--color-txt-2)]">
-              {isSignedIn
-                ? `${xp} XP across ${data.quizzesCompleted} quizzes`
-                : "Sign in to track study progress"}
-            </span>
-            <span className="font-mono-num text-[12px] font-medium text-[var(--color-txt)]">
-              {progressPct}%
-            </span>
+      {isParent && isSchoolPortal ? (
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
+              Parent Portal
+            </h3>
+            <Link
+              to="/my-child"
+              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
+            >
+              Open
+            </Link>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surf-2)]">
-            <div
-              className="h-full rounded-full bg-[var(--color-shell-accent)]"
-              style={{ width: `${progressPct}%` }}
-            />
+          <p className="text-[12.5px] text-[var(--color-txt-2)]">
+            {activeChild
+              ? `Viewing ${activeChild.student_name}${activeChild.class_level ? ` (${activeChild.class_level})` : ""} — read-only academic records.`
+              : "No linked child found yet. Contact your school administrator."}
+          </p>
+        </section>
+      ) : (
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
+              Your progress
+            </h3>
+            <Link
+              to="/tests"
+              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
+            >
+              Quizzes
+            </Link>
           </div>
-        </div>
 
-        <div className="grid grid-cols-3 divide-x divide-[var(--color-border)] rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] py-2.5 text-center">
-          {[
-            { value: String(xp), label: "XP" },
-            { value: `${streak}d`, label: "Streak" },
-            { value: String(data.quizzesCompleted), label: "Quizzes" },
-          ].map((m) => (
-            <div key={m.label} className="px-2">
-              <div className="font-mono-num text-[15px] font-medium text-[var(--color-txt)]">
-                {m.value}
-              </div>
-              <div className="mt-0.5 text-[11px] text-[var(--color-muted)]">
-                {m.label}
-              </div>
+          <div className="mb-3">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[12px] text-[var(--color-txt-2)]">
+                {isSignedIn
+                  ? `${xp} XP across ${data.quizzesCompleted} quizzes`
+                  : "Sign in to track study progress"}
+              </span>
+              <span className="font-mono-num text-[12px] font-medium text-[var(--color-txt)]">
+                {progressPct}%
+              </span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
-            Today&apos;s schedule
-          </h3>
-          <Link
-            to="/timetable"
-            className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
-          >
-            Timetable
-          </Link>
-        </div>
-        {data.todaySlots.length === 0 ? (
-          <p className="text-[13px] text-[var(--color-txt-2)]">
-            No scheduled slots for today
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {data.todaySlots.map((slot) => (
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surf-2)]">
               <div
-                key={slot.id}
-                className="flex items-center gap-3 rounded-[8px] bg-[var(--color-surf-2)] p-2.5"
-              >
-                <span
-                  className="h-7 w-[2px] shrink-0 rounded-full"
-                  style={{ backgroundColor: "var(--color-shell-accent)" }}
-                />
-                <div className="min-w-0">
+                className="h-full rounded-full bg-[var(--color-shell-accent)]"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-[var(--color-border)] rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] py-2.5 text-center">
+            {[
+              { value: String(xp), label: "XP" },
+              { value: `${streak}d`, label: "Streak" },
+              { value: String(data.quizzesCompleted), label: "Quizzes" },
+            ].map((m) => (
+              <div key={m.label} className="px-2">
+                <div className="font-mono-num text-[15px] font-medium text-[var(--color-txt)]">
+                  {m.value}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--color-muted)]">
+                  {m.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {isSignedIn && isSchoolPortal && (
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
+              Today&apos;s schedule
+            </h3>
+            <Link
+              to="/timetable"
+              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
+            >
+              Timetable
+            </Link>
+          </div>
+          {data.todaySlots.length === 0 ? (
+            <p className="text-[13px] text-[var(--color-txt-2)]">
+              No scheduled slots for today
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {data.todaySlots.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="flex items-center gap-3 rounded-[8px] bg-[var(--color-surf-2)] p-2.5"
+                >
+                  <span
+                    className="h-7 w-[2px] shrink-0 rounded-full"
+                    style={{ backgroundColor: "var(--color-shell-accent)" }}
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-[13px] font-medium text-[var(--color-txt)]">
+                      {slot.title}
+                    </div>
+                    <div className="truncate font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
+                      {slot.time} · {slot.subtitle}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {isSignedIn && isSchoolPortal && (
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
+              Homework &amp; tasks
+            </h3>
+            <Link
+              to="/homework"
+              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+          {data.recentHomework.length === 0 ? (
+            <p className="text-[13px] text-[var(--color-txt-2)]">
+              No active homework deadlines
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {data.recentHomework.slice(0, 3).map((hw) => (
+                <div
+                  key={hw.id}
+                  className="rounded-[8px] bg-[var(--color-surf-2)] p-2.5"
+                >
                   <div className="truncate text-[13px] font-medium text-[var(--color-txt)]">
-                    {slot.title}
+                    {hw.title}
                   </div>
-                  <div className="truncate font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
-                    {slot.time} · {slot.subtitle}
+                  <div className="mt-0.5 text-[12px] text-[var(--color-txt-2)]">
+                    {hw.subject} · Due {new Date(hw.due_at).toLocaleDateString()}
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-[14px] font-medium text-[var(--color-txt)]">
-            Homework &amp; tasks
-          </h3>
-          <Link
-            to="/homework"
-            className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
-          >
-            View all
-          </Link>
-        </div>
-        {data.recentHomework.length === 0 ? (
-          <p className="text-[13px] text-[var(--color-txt-2)]">
-            No active homework deadlines
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {data.recentHomework.slice(0, 3).map((hw) => (
-              <div
-                key={hw.id}
-                className="rounded-[8px] bg-[var(--color-surf-2)] p-2.5"
-              >
-                <div className="truncate text-[13px] font-medium text-[var(--color-txt)]">
-                  {hw.title}
-                </div>
-                <div className="mt-0.5 text-[12px] text-[var(--color-txt-2)]">
-                  {hw.subject} · Due {new Date(hw.due_at).toLocaleDateString()}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
         <div className="mb-3 flex items-center justify-between">
