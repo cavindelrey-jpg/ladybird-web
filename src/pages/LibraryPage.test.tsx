@@ -59,7 +59,7 @@ describe("CFPMI Library & Protected Viewer", () => {
     expect(screen.queryByText(/Clear \(Esc\)/i)).not.toBeInTheDocument();
   });
 
-  it("renders Protected Reader WITHOUT Download or Open Tab buttons", () => {
+  it("renders Protected Reader dialog with Download and without Open Tab buttons", () => {
     render(
       <AuthProvider>
         <FilePreviewModal item={dummyItem("1")} onClose={() => {}} />
@@ -68,7 +68,7 @@ describe("CFPMI Library & Protected Viewer", () => {
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(/Protected Reader/i)).toBeInTheDocument();
-    expect(screen.queryByText(/^Download$/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/^Download$/i)).toBeInTheDocument();
     expect(screen.queryByText(/Open Tab/i)).not.toBeInTheDocument();
   });
 

@@ -9,7 +9,10 @@ import type { AppNavDestination } from "./components/shell/navConfig";
 import { AdminPage } from "./pages/AdminPage";
 import { HomePage } from "./pages/HomePage";
 import { CoursesPage } from "./pages/CoursesPage";
+import { CourseReaderPage } from "./pages/CourseReaderPage";
+import { ClubDetailPage } from "./pages/ClubDetailPage";
 import { LibraryPage } from "./pages/LibraryPage";
+import { ReportCardsAnalyticsPage } from "./pages/ReportCardsAnalyticsPage";
 import { TestsPage } from "./pages/TestsPage";
 import {
   BookmarksPage,
@@ -127,6 +130,7 @@ export function AppRoutes() {
         <Route path="home" element={<Navigate to="/" replace />} />
 
         {/* Section 1: Academic & Learning */}
+        <Route path="courses/:courseId" element={<CourseReaderPage />} />
         <Route path="courses/*" element={<CoursesPage />} />
         <Route
           path="library/*"
@@ -144,6 +148,7 @@ export function AppRoutes() {
         <Route path="quizzes/*" element={<Navigate to="/tests" replace />} />
         <Route path="magazine/:articleId" element={<ArticleReaderPage />} />
         <Route path="magazine/*" element={<MagazinePage />} />
+        <Route path="clubs/:clubId" element={<ClubDetailPage />} />
         <Route path="clubs/*" element={<ClubsPage />} />
         <Route path="groups/*" element={<Navigate to="/clubs" replace />} />
         <Route
@@ -204,6 +209,18 @@ export function AppRoutes() {
               <MarksPage />
             </RequireRouteAccess>
           }
+        />
+        <Route
+          path="report-cards/*"
+          element={
+            <RequireRouteAccess destId="reportCards">
+              <ReportCardsAnalyticsPage />
+            </RequireRouteAccess>
+          }
+        />
+        <Route
+          path="analytics/*"
+          element={<Navigate to="/report-cards" replace />}
         />
         <Route
           path="homework/*"

@@ -16,6 +16,7 @@ export type AppNavDestination =
   | 'myChild'
   | 'schoolConnect'
   | 'marks'
+  | 'reportCards'
   | 'homework'
   | 'timetable'
   | 'attendance'
@@ -182,12 +183,22 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'marks',
     label: 'Marks & Grades',
-    pageTitle: 'Marks and Report Cards',
+    pageTitle: 'Marks & Grades',
     subtitle: 'Term sequences, subject scores, and academic report summaries',
     path: '/marks',
     icon: 'marks',
     section: 'school',
     rightPanel: 'school',
+  },
+  {
+    id: 'reportCards',
+    label: 'Report Cards & Analytics',
+    pageTitle: 'Report Cards & Academic Analytics',
+    subtitle: 'Weighted report cards, 7 student analytics, class rankings, power-ranking awards & A4 PDF export',
+    path: '/report-cards',
+    icon: 'award',
+    section: 'school',
+    rightPanel: 'none',
   },
   {
     id: 'homework',
@@ -296,6 +307,8 @@ export function getRoleNavLabel(item: NavItemConfig, role: UserRole): string {
         return 'My Children';
       case 'marks':
         return "My Child's Marks";
+      case 'reportCards':
+        return "My Child's Report Card";
       case 'fees':
         return 'Fees Statement';
       default:
@@ -305,7 +318,9 @@ export function getRoleNavLabel(item: NavItemConfig, role: UserRole): string {
   if (role === 'student') {
     switch (item.id) {
       case 'marks':
-        return 'My Marks & Report Card';
+        return 'My Marks & Grades';
+      case 'reportCards':
+        return 'My Report Card';
       case 'attendance':
         return 'My Attendance';
       case 'fees':

@@ -16,6 +16,12 @@ import {
   type HomeworkRecord,
   type SchoolMarkRecord,
 } from "../api/schoolApi";
+import {
+  getSequenceDefinition,
+  normalizeScoreTo20,
+  normalizeSequenceKey,
+  resolveGradeBand,
+} from "../lib/academicAnalytics";
 
 const SEQUENCE_LABELS: Record<string, string> = {
   t1s1: "Term 1 · Seq 1",
@@ -72,19 +78,23 @@ export function ParentPortalPage() {
         studentId: activeChild.student_id,
       }),
       fetchAnnouncements(),
-    ]).then(([marksRes, attRes, hwRes, feeRes, annRes]) => {
-      if (cancelled) return;
-      setMarks(marksRes.data);
-      setAttendance(attRes.data);
-      setHomework(hwRes.data.slice(0, 6));
-      setFees(feeRes.data);
-      setAnnouncements(
-        annRes.data
-          .filter((a) => !a.institution_id || a.institution_id === childSchoolId)
-          .slice(0, 5),
-      );
-      setLoading(false);
-    });
+    ])
+      .then(([marksRes, attRes, hwRes, feeRes, annRes]) => {
+        if (cancelled) return;
+        setMarks(marksRes.data);
+        setAttendance(attRes.data);
+        setHomework(hwRes.data.slice(0, 6));
+        setFees(feeRes.data);
+        setAnnouncements(
+          annRes.data
+            .filter((a) => !a.institution_id || a.institution_id === childSchoolId)
+            .slice(0, 5),
+        );
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
 
     return () => {
       cancelled = true;
@@ -168,14 +178,27 @@ export function ParentPortalPage() {
         </div>
 
         {activeChild && (
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[13px] font-semibold text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf)]"
-          >
-            <AppIcon name="fileText" size={15} />
-            Print Report Card
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/report-cards"
+              className="inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold no-underline"
+              style={{
+                backgroundColor: "var(--color-btn-primary)",
+                color: "var(--color-btn-primary-ink)",
+              }}
+            >
+              <AppIcon name="award" size={15} />
+              Official Report Card &amp; Analytics
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[13px] font-semibold text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf)]"
+            >
+              <AppIcon name="fileText" size={15} />
+              Print Report Card
+            </button>
+          </div>
         )}
       </div>
 
@@ -318,10 +341,17 @@ export function ParentPortalPage() {
                   <option value="All">All Sequences</option>
                   {sequences.map((seq) => (
                     <option key={seq} value={seq}>
-                      {SEQUENCE_LABELS[seq] || seq}
+                      {SEQUENCE_LABELS[normalizeSequenceKey(seq)] ||
+                        getSequenceDefinition(seq).label}
                     </option>
                   ))}
                 </select>
+                <Link
+                  to="/report-cards?tab=analytics"
+                  className="text-[12px] font-semibold text-[var(--color-accent)] no-underline hover:underline"
+                >
+                  Analytics →
+                </Link>
                 <Link
                   to="/marks"
                   className="text-[12px] font-semibold text-[var(--color-accent)] no-underline hover:underline"
@@ -347,12 +377,15 @@ export function ParentPortalPage() {
                       <th className="px-5 py-2.5">Subject</th>
                       <th className="px-4 py-2.5">Sequence</th>
                       <th className="px-4 py-2.5">Score</th>
+                      <th className="px-4 py-2.5">Grade</th>
                       <th className="px-4 py-2.5">Status</th>
                       <th className="px-4 py-2.5">Teacher</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredMarks.map((m) => {
+                      const on20 = normalizeScoreTo20(m.score, m.max_score);
+                      const band = resolveGradeBand(on20);
                       const pass = m.max_score > 0 && m.score / m.max_score >= 0.5;
                       return (
                         <tr
@@ -363,10 +396,14 @@ export function ParentPortalPage() {
                             {m.subject}
                           </td>
                           <td className="px-4 py-3 text-[var(--color-txt-2)]">
-                            {SEQUENCE_LABELS[m.sequence] || m.sequence}
+                            {SEQUENCE_LABELS[normalizeSequenceKey(m.sequence)] ||
+                              getSequenceDefinition(m.sequence).label}
                           </td>
                           <td className="px-4 py-3 font-semibold text-[var(--color-txt)]">
                             {m.score} / {m.max_score}
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-[var(--color-txt)]">
+                            {band.grade} · {band.appreciation}
                           </td>
                           <td className="px-4 py-3">
                             <span

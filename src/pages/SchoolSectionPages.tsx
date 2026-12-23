@@ -56,16 +56,13 @@ import {
   normalizeHeaderKey,
   parseSpreadsheetFile,
 } from "../lib/excelUtils";
+import { CANONICAL_SEQUENCES, normalizeSequenceKey } from "../lib/academicAnalytics";
 import type { AnnouncementRecord } from "../types/models";
 
-const SEQUENCES = [
-  { key: "t1s1", label: "Term 1 — Sequence 1" },
-  { key: "t1s2", label: "Term 1 — Sequence 2" },
-  { key: "t2s3", label: "Term 2 — Sequence 3" },
-  { key: "t2s4", label: "Term 2 — Sequence 4" },
-  { key: "t3s5", label: "Term 3 — Sequence 5" },
-  { key: "t3s6", label: "Term 3 — Sequence 6" },
-];
+const SEQUENCES = CANONICAL_SEQUENCES.map((s) => ({
+  key: s.key,
+  label: s.label,
+}));
 
 const SCHOOL_DAYS = [
   { num: 1, name: "Monday" },
@@ -1151,7 +1148,7 @@ export function MarksPage() {
           class_level: cLvl,
           subject: subj,
           teacher_name: profile.name,
-          sequence: seq,
+          sequence: normalizeSequenceKey(seq) ?? seq,
           academic_year: yr,
           score: sc,
           max_score: mx,

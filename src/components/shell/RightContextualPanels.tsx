@@ -159,17 +159,21 @@ function useLiveSidebarData(): LiveSidebarData {
         schoolId: effectiveSchoolId,
       }),
       fetchCourses(),
-    ]).then(([summary, coursesRes]) => {
-      if (!active) return;
-      setData({
-        recentMaterials: summary.recentMaterials,
-        quizzesCompleted: summary.quizzesCompleted,
-        todaySlots: summary.todaySlots,
-        recentHomework: summary.recentHomework,
-        recentAnnouncements: summary.recentAnnouncements,
-        courses: coursesRes.courses.slice(0, 4),
+    ])
+      .then(([summary, coursesRes]) => {
+        if (!active) return;
+        setData({
+          recentMaterials: summary.recentMaterials,
+          quizzesCompleted: summary.quizzesCompleted,
+          todaySlots: summary.todaySlots,
+          recentHomework: summary.recentHomework,
+          recentAnnouncements: summary.recentAnnouncements,
+          courses: coursesRes.courses.slice(0, 4),
+        });
+      })
+      .catch(() => {
+        // Keep last loaded sidebar data when offline or request fails
       });
-    });
     return () => {
       active = false;
     };

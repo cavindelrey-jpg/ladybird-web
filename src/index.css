@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './theme/tokens.css';
 @import './theme/typography.css';
+@import './theme/microInteractions.css';
 
 /* Subtle slim scrollbars matching ApplicationShell */
 ::-webkit-scrollbar {
@@ -19,4 +20,58 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 125, 158, 0.55);
+}
+
+/* Standalone Desktop PWA Window Controls Overlay & Titlebar Adaptation */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+  .app-titlebar-drag {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .app-titlebar-no-drag,
+  .app-titlebar-drag button,
+  .app-titlebar-drag a,
+  .app-titlebar-drag input,
+  .app-titlebar-drag select {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+}
+
+/* Official A4 Print Layout for Report Cards & Academic Documents */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  header[data-shell-topbar="true"],
+  aside[aria-label="Primary navigation"],
+  aside[aria-label="Contextual sidebar"] {
+    display: none !important;
+  }
+
+  main#main-workspace {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+  }
+
+  .report-card-sheet {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

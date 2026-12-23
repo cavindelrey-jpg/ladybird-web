@@ -10,6 +10,12 @@ import {
 } from "./navConfig";
 import { AppIcon } from "../icons/NavIcons";
 import { BRAND } from "../../config/brand";
+import { applyThemePreference, getThemePreference } from "../../lib/i18n";
+import { useAppNavigationHistory } from "../../hooks/useAppNavigationHistory";
+import { useOffline } from "../../context/OfflineContext";
+import { loadUiPreferences, saveUiPreferences } from "../../lib/offlineSync";
+import { CursorRing } from "../ui/CursorRing";
+import { Breadcrumbs } from "../ui/RefinedPrimitives";
 
 interface ApplicationShellProps {
   children: ReactNode;
@@ -47,20 +53,46 @@ export function ApplicationShell({
     ? "none"
     : (rightPanel ?? resolved.rightPanel);
 
-  const [collapsed, setCollapsed] = useState(false);
+  const {
+    canGoBack,
+    canGoForward,
+    previousPath,
+    nextPath,
+    goBack,
+    goForward,
+  } = useAppNavigationHistory();
+  const { isOnline, pendingCount, conflictCount } = useOffline();
+
+  const [collapsed, setCollapsed] = useState(
+    () => loadUiPreferences().sidebarCollapsed,
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
     if (typeof document === "undefined") return false;
     return document.documentElement.getAttribute("data-theme") === "dark";
   });
 
-  // Sync theme state when changed from SettingsPage
+  // Sync theme state (including System preference) across SettingsPage and OS changes
   useEffect(() => {
+    applyThemePreference(getThemePreference());
     const syncTheme = () => {
       setIsDark(document.documentElement.getAttribute("data-theme") === "dark");
     };
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    const onSystemChange = () => {
+      if (getThemePreference() === "system") {
+        applyThemePreference("system");
+      }
+    };
     window.addEventListener("portal-theme-change", syncTheme);
-    return () => window.removeEventListener("portal-theme-change", syncTheme);
+    mq?.addEventListener?.("change", onSystemChange);
+    return () => {
+      window.removeEventListener("portal-theme-change", syncTheme);
+      mq?.removeEventListener?.("change", onSystemChange);
+    };
   }, []);
 
   // Global "/" shortcut to open Search (respects active inputs & LibraryPage's local "/" handler)
@@ -100,6 +132,9 @@ export function ApplicationShell({
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-[var(--color-bg)] text-[var(--color-txt)]">
+      {/* Subtle Desktop Fine-Pointer Magnetic Cursor Ring */}
+      <CursorRing />
+
       {/* Skip to content link (WCAG accessibility — mirrors application_shell.dart lines 570-598) */}
       <a
         href="#main-workspace"
@@ -108,22 +143,58 @@ export function ApplicationShell({
         Skip to content
       </a>
 
-      {/* 1. Persistent Global Top Bar (60px, #081630) */}
-      <GlobalTopBar
-        pageTitle={activeTitle}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        onToggleMobileMenu={() => setMobileOpen((prev) => !prev)}
-      />
+      {/* 1. Persistent Global Top Bar (56px, #081630) with Intrinsic Desktop Navigation */}
+      <div className="no-print">
+        <GlobalTopBar
+          pageTitle={activeTitle}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onToggleMobileMenu={() => setMobileOpen((prev) => !prev)}
+          canGoBack={canGoBack}
+          canGoForward={canGoForward}
+          previousPath={previousPath}
+          nextPath={nextPath}
+          onGoBack={goBack}
+          onGoForward={goForward}
+        />
+      </div>
+
+      {/* Offline / Conflict Persistent Banner (only shown when offline or sync conflicts exist) */}
+      {(!isOnline || conflictCount > 0) && (
+        <div
+          role="status"
+          className={`no-print flex flex-wrap items-center justify-between gap-2 border-b px-4 py-1.5 text-[12px] font-medium ${
+            !isOnline
+              ? "border-amber-500/30 bg-amber-500/12 text-amber-900 dark:text-amber-200"
+              : "border-rose-500/30 bg-rose-500/12 text-rose-800 dark:text-rose-200"
+          }`}
+        >
+          <span>
+            {!isOnline
+              ? `Offline mode: Application shell and cached sections remain usable.${
+                  pendingCount > 0
+                    ? ` ${pendingCount} local change(s) queued to sync automatically when online.`
+                    : ""
+                }`
+              : `${conflictCount} offline sync conflict(s) detected — open the Sync Status indicator in the top bar to resolve.`}
+          </span>
+        </div>
+      )}
 
       {/* 2. Main 3-Column Body (Left Rail + Central Workspace + Contextual Right Sidebar) */}
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden print:block print:overflow-visible">
         {/* Desktop Permanent Left Navigation Rail */}
-        <div className="hidden h-full shrink-0 lg:block">
+        <div className="no-print hidden h-full shrink-0 lg:block">
           <GlobalSidebar
             currentDestination={activeDest}
             collapsed={collapsed}
-            onToggleCollapse={() => setCollapsed((prev) => !prev)}
+            onToggleCollapse={() =>
+              setCollapsed((prev) => {
+                const next = !prev;
+                saveUiPreferences({ sidebarCollapsed: next });
+                return next;
+              })
+            }
           />
         </div>
 
@@ -162,11 +233,14 @@ export function ApplicationShell({
           }`}
         >
           {(activeSubtitle || headerActions) && activeDest !== "home" && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-6 py-3">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-6 py-3">
               <div className="min-w-0">
-                <div className="text-[12px] font-medium text-[var(--color-muted)]">
-                  {BRAND.appName} / {activeTitle}
-                </div>
+                <Breadcrumbs
+                  items={[
+                    { label: BRAND.appName, to: "/" },
+                    { label: activeTitle },
+                  ]}
+                />
                 {activeSubtitle && (
                   <p className="mt-0.5 text-[13px] text-[var(--color-txt-2)]">
                     {activeSubtitle}

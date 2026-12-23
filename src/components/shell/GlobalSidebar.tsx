@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { AppIcon } from "../icons/NavIcons";
 import { BRAND } from "../../config/brand";
+import { translateNavLabel, usePortalLocale } from "../../lib/i18n";
 import { useAuth } from "../../context/AuthContext";
 import { canAccessNavDestination } from "../../lib/permissions";
 import {
@@ -24,7 +25,9 @@ export function GlobalSidebar({
   onToggleCollapse,
   onNavigate,
 }: GlobalSidebarProps) {
-  const { isSignedIn, role, signOut } = useAuth();
+  const { isSignedIn, role, profile, signOut } = useAuth();
+  const { isFrench, tr } = usePortalLocale();
+  const showUpgradeCta = isSignedIn && !profile?.is_premium && role !== "super_admin" && role !== "school_admin";
   const isPlatformOnly = BRAND.id === "academia";
 
   const primaryItems = NAV_ITEMS.filter(
@@ -46,14 +49,14 @@ export function GlobalSidebar({
 
   const renderItem = (item: NavItemConfig) => {
     const active = item.id === currentDestination;
-    const label = getRoleNavLabel(item, role);
+    const label = translateNavLabel(getRoleNavLabel(item, role), isFrench);
     return (
       <Link
         key={item.id}
         to={item.path}
         onClick={onNavigate}
         title={collapsed ? label : undefined}
-        className={`relative flex items-center rounded-[8px] no-underline transition-colors ${
+        className={`mi-tracing-line relative flex items-center rounded-[8px] no-underline transition-colors ${
           collapsed ? "mx-auto h-9 w-10 justify-center" : "h-9 gap-2.5 px-3"
         } ${
           active
@@ -172,6 +175,31 @@ export function GlobalSidebar({
           </>
         )}
       </nav>
+
+      {showUpgradeCta && (
+        <div className="px-3 pb-2">
+          <Link
+            to="/settings#upgrade"
+            onClick={onNavigate}
+            title={tr("Upgrade Account", "Mettre à niveau")}
+            className={`flex items-center rounded-[10px] border no-underline transition-opacity hover:opacity-90 ${
+              collapsed ? "mx-auto h-9 w-10 justify-center" : "gap-2.5 px-3 py-2"
+            }`}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+              borderColor: "transparent",
+            }}
+          >
+            <AppIcon name="key" size={15} className="shrink-0" />
+            {!collapsed && (
+              <span className="truncate text-[12.5px] font-bold">
+                {tr("Upgrade Account", "Mettre à niveau")}
+              </span>
+            )}
+          </Link>
+        </div>
+      )}
 
       <div
         className="border-t px-3 py-3"

@@ -69,7 +69,8 @@ export type IconName =
   | "alertCircle"
   | "layers"
   | "key"
-  | "refresh";
+  | "refresh"
+  | "barChart";
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -559,6 +560,14 @@ export function AppIcon({
           <polyline points="23 4 23 10 17 10" />
           <polyline points="1 20 1 14 7 14" />
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+        </svg>
+      );
+    case "barChart":
+      return (
+        <svg {...props}>
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
         </svg>
       );
   }

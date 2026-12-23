@@ -251,7 +251,10 @@ describe("Role-by-Role UI Navigation & Route Guard Enforcement", () => {
     const { unmount } = renderAs("/marks", makeProfile("student"));
     expect(screen.getByText("My School")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /My Marks & Report Card/i }),
+      screen.getByRole("link", { name: /My Marks & Grades/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /My Report Card/i }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Administration")).not.toBeInTheDocument();
     expect(screen.queryByText(/Save All Marks/i)).not.toBeInTheDocument();

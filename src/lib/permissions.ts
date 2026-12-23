@@ -217,6 +217,7 @@ export function canAccessNavDestination(
       destId === 'myChild' ||
       destId === 'classroom' ||
       destId === 'marks' ||
+      destId === 'reportCards' ||
       destId === 'homework' ||
       destId === 'timetable' ||
       destId === 'attendance' ||
@@ -243,6 +244,8 @@ export function canAccessNavDestination(
       return hasPermission(role, 'view_classroom');
     case 'marks':
       return hasPermission(role, 'view_marks');
+    case 'reportCards':
+      return hasPermission(role, 'view_report_cards');
     case 'homework':
       return hasPermission(role, 'view_homework');
     case 'timetable':

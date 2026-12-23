@@ -1,0 +1,416 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * UNSLOPPED MICRO-INTERACTION SYSTEM & EDITORIAL MOTION CHOREOGRAPHY
+ * 11 named micro-interactions + tasteful landing-page choreography.
+ * Strictly respects prefers-reduced-motion and adapts to all 4 portal themes.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --mi-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mi-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --mi-duration-fast: 170ms;
+  --mi-duration-med: 260ms;
+  --mi-duration-slow: 420ms;
+}
+
+/* 1. ARROW RELAY — outgoing arrow slides right while incoming arrow relays from left */
+.mi-arrow-relay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.mi-arrow-relay-box {
+  position: relative;
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.mi-arrow-relay-a,
+.mi-arrow-relay-b {
+  position: absolute;
+  display: inline-flex;
+  transition: transform var(--mi-duration-med) var(--mi-ease-out),
+    opacity var(--mi-duration-med) var(--mi-ease-out);
+}
+.mi-arrow-relay-a {
+  transform: translateX(0);
+  opacity: 1;
+}
+.mi-arrow-relay-b {
+  transform: translateX(-135%);
+  opacity: 0;
+}
+.mi-arrow-relay:hover .mi-arrow-relay-a,
+.mi-arrow-relay:focus-visible .mi-arrow-relay-a,
+.group:hover .mi-arrow-relay-a {
+  transform: translateX(135%);
+  opacity: 0;
+}
+.mi-arrow-relay:hover .mi-arrow-relay-b,
+.mi-arrow-relay:focus-visible .mi-arrow-relay-b,
+.group:hover .mi-arrow-relay-b {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* 2. LETTER ROLL — staggered per-character vertical cylinder roll */
+.mi-letter-roll {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.mi-letter-roll-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.mi-letter-roll-top,
+.mi-letter-roll-bot {
+  display: inline-block;
+  transition: transform 320ms var(--mi-ease-out);
+  transition-delay: calc(var(--char-idx, 0) * 16ms);
+}
+.mi-letter-roll-bot {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--color-accent, var(--color-primary));
+}
+.mi-letter-roll:hover .mi-letter-roll-top,
+.mi-letter-roll:focus-visible .mi-letter-roll-top,
+.group:hover .mi-letter-roll-top {
+  transform: translateY(-100%);
+}
+.mi-letter-roll:hover .mi-letter-roll-bot,
+.mi-letter-roll:focus-visible .mi-letter-roll-bot,
+.group:hover .mi-letter-roll-bot {
+  transform: translateY(-100%);
+}
+
+/* 3. SQUARE PILL — rounded pill morphs cleanly into crisp architectural square-pill */
+.mi-square-pill {
+  border-radius: 9999px;
+  transition: border-radius var(--mi-duration-med) var(--mi-ease-spring),
+    background-color var(--mi-duration-fast) var(--mi-ease-out),
+    border-color var(--mi-duration-fast) var(--mi-ease-out),
+    color var(--mi-duration-fast) var(--mi-ease-out),
+    transform var(--mi-duration-fast) var(--mi-ease-out);
+}
+.mi-square-pill:hover,
+.mi-square-pill:focus-visible,
+.mi-square-pill[data-active='true'] {
+  border-radius: 7px;
+}
+
+/* 4. TRACING LINE — hairline accent stroke traces smoothly left-to-right */
+.mi-tracing-line {
+  position: relative;
+}
+.mi-tracing-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    var(--color-accent, var(--color-primary))
+  );
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 300ms var(--mi-ease-out);
+  pointer-events: none;
+  border-radius: 2px;
+}
+.mi-tracing-line:hover::after,
+.mi-tracing-line:focus-visible::after,
+.mi-tracing-line[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* 5. LIFT AND TILT — subtle 3D perspective lift + pointer-driven tilt */
+.mi-lift-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 240ms var(--mi-ease-out),
+    box-shadow 240ms var(--mi-ease-out),
+    border-color 200ms var(--mi-ease-out);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(var(--lift-y, 0px));
+}
+.mi-lift-tilt:hover {
+  --lift-y: -3px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* 6. BRACKETS — architectural [ ] frame brackets expand smoothly on hover */
+.mi-brackets {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+}
+.mi-brackets::before,
+.mi-brackets::after {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  opacity: 0.45;
+  color: var(--color-primary);
+  transition: transform var(--mi-duration-med) var(--mi-ease-spring),
+    opacity var(--mi-duration-fast) var(--mi-ease-out);
+}
+.mi-brackets::before {
+  content: '[';
+  transform: translateX(2px);
+}
+.mi-brackets::after {
+  content: ']';
+  transform: translateX(-2px);
+}
+.mi-brackets:hover::before,
+.mi-brackets:focus-visible::before {
+  transform: translateX(-3px);
+  opacity: 1;
+}
+.mi-brackets:hover::after,
+.mi-brackets:focus-visible::after {
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+/* 7. CURSOR SENSE HOP — tactile directional micro-hop reacting to pointer entry */
+.mi-cursor-hop {
+  transition: transform 220ms var(--mi-ease-spring),
+    border-color var(--mi-duration-fast) var(--mi-ease-out),
+    background-color var(--mi-duration-fast) var(--mi-ease-out);
+  transform: translate3d(var(--hop-x, 0px), var(--hop-y, 0px), 0);
+}
+
+/* 8. SELECTION HOP — elastic sliding active pill across segmented controls & tabs */
+.mi-selection-hop-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.mi-selection-hop-pill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 6px;
+  background-color: var(--color-btn-primary);
+  transition: transform 280ms var(--mi-ease-spring),
+    width 260ms var(--mi-ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 9. PLUS-TO-CROSS — crisp 45deg spring rotation from + to × */
+.mi-plus-to-cross {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 240ms var(--mi-ease-spring);
+}
+.mi-plus-to-cross[data-open='true'] {
+  transform: rotate(45deg);
+}
+
+/* 10. PEN UNDERLINE — organic calligraphic pen stroke drawn smoothly under links/headings */
+.mi-pen-underline {
+  position: relative;
+  display: inline-block;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-accent, var(--color-primary)) 0%,
+    var(--color-primary) 100%
+  );
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 2px;
+  padding-bottom: 2px;
+  transition: background-size 320ms var(--mi-ease-out),
+    color var(--mi-duration-fast) var(--mi-ease-out);
+}
+.mi-pen-underline:hover,
+.mi-pen-underline:focus-visible,
+.mi-pen-underline[data-active='true'] {
+  background-size: 100% 2px;
+}
+
+/* 11. CURSOR RING — refined precision desktop pointer follower */
+.mi-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 200ms var(--mi-ease-out),
+    height 200ms var(--mi-ease-out),
+    margin 200ms var(--mi-ease-out),
+    opacity 180ms ease-out,
+    border-color 180ms ease-out,
+    background-color 180ms ease-out;
+}
+.mi-cursor-ring[data-visible='true'] {
+  opacity: 0.48;
+}
+.mi-cursor-ring[data-interactive='true'] {
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-color: var(--color-accent, var(--color-primary));
+  background-color: color-mix(in srgb, var(--color-accent, var(--color-primary)) 10%, transparent);
+  opacity: 0.85;
+}
+.mi-cursor-ring[data-pressed='true'] {
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-top: -10px;
+  opacity: 0.95;
+}
+
+/* ─── Precision Range Slider ──────────────────────────────────────────────── */
+input[type='range'].cf-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-surf-3);
+  outline: none;
+}
+input[type='range'].cf-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-btn-primary);
+  border: 2px solid var(--color-surf);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 150ms var(--mi-ease-spring);
+}
+input[type='range'].cf-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+input[type='range'].cf-range-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-btn-primary);
+  border: 2px solid var(--color-surf);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* ─── Tasteful Landing-Page & Surface Entrance Choreography ───────────────── */
+@keyframes cfFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cfSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cfSlideUpSheet {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-fade-up {
+  animation: cfFadeUp 360ms var(--mi-ease-out) both;
+}
+.anim-stagger-1 {
+  animation: cfFadeUp 360ms var(--mi-ease-out) 40ms both;
+}
+.anim-stagger-2 {
+  animation: cfFadeUp 360ms var(--mi-ease-out) 90ms both;
+}
+.anim-stagger-3 {
+  animation: cfFadeUp 360ms var(--mi-ease-out) 140ms both;
+}
+.anim-stagger-4 {
+  animation: cfFadeUp 360ms var(--mi-ease-out) 190ms both;
+}
+.anim-drawer-in {
+  animation: cfSlideInRight 240ms var(--mi-ease-out) both;
+}
+.anim-sheet-in {
+  animation: cfSlideUpSheet 240ms var(--mi-ease-out) both;
+}
+
+/* Respect accessibility preferences & print mode */
+@media (prefers-reduced-motion: reduce) {
+  .mi-arrow-relay-a,
+  .mi-arrow-relay-b,
+  .mi-letter-roll-top,
+  .mi-letter-roll-bot,
+  .mi-square-pill,
+  .mi-tracing-line::after,
+  .mi-lift-tilt,
+  .mi-brackets::before,
+  .mi-brackets::after,
+  .mi-cursor-hop,
+  .mi-selection-hop-pill,
+  .mi-plus-to-cross,
+  .mi-pen-underline,
+  .anim-fade-up,
+  .anim-stagger-1,
+  .anim-stagger-2,
+  .anim-stagger-3,
+  .anim-stagger-4,
+  .anim-drawer-in,
+  .anim-sheet-in {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .mi-cursor-ring {
+    display: none !important;
+  }
+}
+
+@media print {
+  .mi-cursor-ring {
+    display: none !important;
+  }
+}

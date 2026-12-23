@@ -1540,7 +1540,7 @@ export function AdminPage() {
                           "BATCH",
                         )
                       }
-                      className="rounded-[7px] border border-[var(--color-border)] bg-[var(--color-surf)] px-2 py-1 text-[10.5px] font-bold text-[var(--color-txt)]"
+                      className="rounded-[7px] border border-[var(--color-primary)]/35 bg-[var(--color-primary-bg)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--color-primary)] hover:opacity-85"
                     >
                       {copiedCode === "BATCH" ? "Copied!" : "Copy All"}
                     </button>
@@ -1701,7 +1701,7 @@ export function AdminPage() {
                             <button
                               type="button"
                               onClick={() => void copyText(v.code, v.id)}
-                              className="inline-flex items-center gap-1 rounded-[7px] border border-[var(--color-border)] px-2 py-1 text-[11px] font-bold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
+                              className="inline-flex items-center gap-1 rounded-[7px] border border-[var(--color-primary)]/35 bg-[var(--color-primary-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)] hover:opacity-85"
                             >
                               <AppIcon name="copy" size={12} />
                               {copiedCode === v.id ? "Copied" : "Copy"}

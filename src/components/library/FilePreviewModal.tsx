@@ -45,12 +45,17 @@ function loadPdfJs(): Promise<PdfJsModule> {
     const modulePath = "/vendor/pdfjs/pdf.min.mjs";
     pdfjsPromise = (
       import(/* @vite-ignore */ modulePath) as Promise<PdfJsModule>
-    ).then((mod) => {
-      if (mod.GlobalWorkerOptions) {
-        mod.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
-      }
-      return mod;
-    });
+    )
+      .then((mod) => {
+        if (mod.GlobalWorkerOptions) {
+          mod.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
+        }
+        return mod;
+      })
+      .catch((err) => {
+        pdfjsPromise = null;
+        throw err;
+      });
   }
   return pdfjsPromise;
 }
@@ -320,6 +325,44 @@ export function FilePreviewModal({
                   Paired Solution
                 </button>
               </div>
+            )}
+
+            {hasRealUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  const triggerDownload = (url: string, filename: string) => {
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = filename;
+                    a.target = "_blank";
+                    a.rel = "noopener noreferrer";
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                  };
+                  if (item.file_url && !item.file_url.startsWith("#")) {
+                    triggerDownload(item.file_url, item.title || "document.pdf");
+                  }
+                  if (
+                    item.solution_file_url &&
+                    !item.solution_file_url.startsWith("#")
+                  ) {
+                    window.setTimeout(() => {
+                      triggerDownload(
+                        item.solution_file_url!,
+                        item.solution_title || `${item.title} - Solution.pdf`,
+                      );
+                    }, 350);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-white/20 bg-white/10 px-3 py-1.5 text-[12px] font-bold text-white hover:bg-white/20"
+              >
+                <AppIcon name="download" size={14} />
+                <span>
+                  {item.solution_file_url ? "Download Paper & Answers" : "Download"}
+                </span>
+              </button>
             )}
 
             {onToggleSave && (

@@ -55,6 +55,13 @@ const SCHOOL_TOOLS: Array<{
   permission: AppPermission;
 }> = [
   {
+    title: "Report Cards & Power Ranking",
+    subtitle: "Letterhead PDFs, 7 student analytics & end-of-year awards",
+    icon: "award",
+    path: "/report-cards",
+    permission: "view_report_cards",
+  },
+  {
     title: "Daily Notices",
     subtitle: "Campus announcements",
     icon: "announcements",
@@ -157,9 +164,13 @@ export function SchoolConnectPage() {
   useEffect(() => {
     if (!isAuthenticated || !isSuperAdmin) return;
     let active = true;
-    void fetchInstitutions().then((res) => {
-      if (active) setInstitutions(res.data);
-    });
+    void fetchInstitutions()
+      .then((res) => {
+        if (active) setInstitutions(res.data);
+      })
+      .catch(() => {
+        // Ignore transient offline institution fetch failure
+      });
     return () => {
       active = false;
     };

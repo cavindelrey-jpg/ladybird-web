@@ -190,6 +190,42 @@ export async function fetchCourses(): Promise<{
   return { levels, courses, error: null };
 }
 
+export async function fetchCourseById(courseId: string): Promise<{
+  data: CourseRecord | null;
+  error: string | null;
+}> {
+  const { data: r, error } = await supabase
+    .from('courses')
+    .select(
+      'id, level, category, topic, title, description, difficulty, cover_image_url, published, creator_id, creator_name, enrolled_count, like_count, institution_id',
+    )
+    .eq('id', courseId)
+    .maybeSingle();
+
+  if (error) return { data: null, error: error.message };
+  if (!r) return { data: null, error: 'Course not found.' };
+
+  return {
+    data: {
+      id: String(r.id),
+      level: String(r.level ?? 'General'),
+      category: String(r.category ?? 'General'),
+      topic: String(r.topic ?? ''),
+      title: String(r.title ?? 'Untitled Course'),
+      description: String(r.description ?? ''),
+      difficulty: String(r.difficulty ?? 'Intermediate'),
+      cover_image_url: r.cover_image_url ? String(r.cover_image_url) : null,
+      published: Boolean(r.published),
+      creator_id: r.creator_id ? String(r.creator_id) : null,
+      creator_name: String(r.creator_name ?? `${BRAND.appName} Faculty`),
+      enrolled_count: Number(r.enrolled_count ?? 0),
+      like_count: Number(r.like_count ?? 0),
+      institution_id: r.institution_id ? String(r.institution_id) : null,
+    },
+    error: null,
+  };
+}
+
 export async function fetchCourseLessons(courseId: string): Promise<{
   data: CourseLessonRecord[];
   error: string | null;

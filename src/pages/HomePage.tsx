@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppIcon, type IconName } from "../components/icons/NavIcons";
 import { FilePreviewModal } from "../components/library/FilePreviewModal";
+import {
+  ArrowRelay,
+  CursorSenseTile,
+  LetterRollText,
+  TiltCard,
+} from "../components/ui/MicroInteractions";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import { fetchHomeSummary } from "../api/learningApi";
@@ -31,6 +37,9 @@ export function HomePage() {
     profile,
     user,
     role,
+    isParent,
+    isStudent,
+    activeChild,
     effectiveSchoolId,
     canAccessAdmin,
     openSignInModal,
@@ -54,25 +63,52 @@ export function HomePage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    const scopedStudentId = isParent
+      ? activeChild?.student_id
+      : isStudent
+        ? user?.id
+        : undefined;
+    const scopedSchoolId =
+      isParent && activeChild?.institution_id
+        ? activeChild.institution_id
+        : effectiveSchoolId;
+    const shouldFetchMarks =
+      isAuthenticated && (!isParent || Boolean(activeChild?.student_id));
+
     void Promise.all([
-      fetchHomeSummary({ userId: user?.id ?? null, schoolId: effectiveSchoolId }),
-      isAuthenticated
-        ? fetchSchoolMarks({ schoolId: effectiveSchoolId })
+      fetchHomeSummary({ userId: user?.id ?? null, schoolId: scopedSchoolId }),
+      shouldFetchMarks
+        ? fetchSchoolMarks({
+            schoolId: scopedSchoolId,
+            studentId: scopedStudentId,
+          })
         : Promise.resolve({ data: [] as SchoolMarkRecord[], error: null }),
-    ]).then(([summary, marksRes]) => {
-      if (!active) return;
-      setRecentMaterials(summary.recentMaterials);
-      setQuizzesDone(summary.quizzesCompleted);
-      setTodaySlots(summary.todaySlots);
-      setRecentHomework(summary.recentHomework);
-      setRecentAnnouncements(summary.recentAnnouncements);
-      setMarks(marksRes.data.slice(0, 4));
-      setLoading(false);
-    });
+    ])
+      .then(([summary, marksRes]) => {
+        if (!active) return;
+        setRecentMaterials(summary.recentMaterials);
+        setQuizzesDone(summary.quizzesCompleted);
+        setTodaySlots(summary.todaySlots);
+        setRecentHomework(summary.recentHomework);
+        setRecentAnnouncements(summary.recentAnnouncements);
+        setMarks(marksRes.data.slice(0, 4));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
-  }, [user?.id, effectiveSchoolId, isAuthenticated]);
+  }, [
+    user?.id,
+    effectiveSchoolId,
+    isAuthenticated,
+    isParent,
+    isStudent,
+    activeChild?.student_id,
+    activeChild?.institution_id,
+  ]);
 
   const todayFormatted = new Date().toLocaleDateString(undefined, {
     weekday: "long",
@@ -92,7 +128,7 @@ export function HomePage() {
   return (
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-6 py-6">
       {/* 1. Ladybird Distinctive Blue & Grey Campus Header */}
-      <section className="overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+      <section className="anim-fade-up overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[#1E293B] px-6 py-5 text-white">
           <div className="flex min-w-0 items-center gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/15 bg-white">
@@ -119,16 +155,17 @@ export function HomePage() {
             {isAuthenticated ? (
               <>
                 <Link
-                  to="/school-connect"
-                  className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                  to="/report-cards"
+                  className="mi-arrow-relay mi-letter-roll inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
                 >
-                  <AppIcon name="schoolConnect" size={15} />
-                  <span>School Connect</span>
+                  <AppIcon name="award" size={15} />
+                  <LetterRollText text="Report Cards" />
+                  <ArrowRelay size={13} />
                 </Link>
                 {canAccessAdmin && (
                   <Link
                     to="/admin"
-                    className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-white/15 bg-white/8 px-3.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-white/15"
+                    className="mi-brackets inline-flex h-9 items-center gap-2 rounded-[8px] border border-white/15 bg-white/8 px-3.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-white/15"
                   >
                     <span>Admin</span>
                   </Link>
@@ -138,9 +175,10 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={openSignInModal}
-                className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+                className="mi-arrow-relay mi-letter-roll inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
               >
-                <span>Sign In to Portal</span>
+                <LetterRollText text="Sign In to Portal" />
+                <ArrowRelay size={13} />
               </button>
             )}
           </div>
@@ -185,7 +223,7 @@ export function HomePage() {
       </section>
 
       {/* 2. Signature Ladybird Split: My Marks + Academic Library */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section className="anim-fade-up anim-stagger-1 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* My Marks Card */}
         <div className="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
           <div className="mb-3 flex items-center justify-between">
@@ -196,10 +234,10 @@ export function HomePage() {
               </h3>
             </div>
             <Link
-              to="/marks"
-              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
+              to="/report-cards"
+              className="mi-pen-underline text-[12px] font-medium text-[var(--color-primary)] no-underline"
             >
-              Open Gradebook
+              Open Report Card
             </Link>
           </div>
 
@@ -263,21 +301,22 @@ export function HomePage() {
 
           <div className="grid flex-1 grid-cols-2 gap-3">
             {LIBRARY_SHORTCUTS.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                className="flex flex-col justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/70 p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-bg)]/50"
-              >
-                <AppIcon name={item.icon} size={18} className="text-[var(--color-primary)]" />
-                <div className="mt-3">
-                  <div className="text-[13px] font-medium text-[var(--color-txt)]">
-                    {item.label}
+              <TiltCard key={item.label} maxTiltDeg={4} className="rounded-[8px]">
+                <Link
+                  to={item.to}
+                  className="flex h-full flex-col justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/70 p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-bg)]/50"
+                >
+                  <AppIcon name={item.icon} size={18} className="text-[var(--color-primary)]" />
+                  <div className="mt-3">
+                    <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                      {item.label}
+                    </div>
+                    <div className="text-[11.5px] text-[var(--color-txt-2)]">
+                      {item.subtitle}
+                    </div>
                   </div>
-                  <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                    {item.subtitle}
-                  </div>
-                </div>
-              </Link>
+                </Link>
+              </TiltCard>
             ))}
           </div>
         </div>
@@ -295,53 +334,59 @@ export function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Link
-            to="/timetable"
-            className="flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-          >
-            <div className="flex items-center gap-3">
-              <AppIcon name="timetable" size={18} className="text-[var(--color-primary)]" />
-              <div>
-                <div className="text-[13px] font-medium text-[var(--color-txt)]">Timetable</div>
-                <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
-                  {todaySlots.length} slot{todaySlots.length === 1 ? "" : "s"} today
+          <CursorSenseTile intensity={4}>
+            <Link
+              to="/timetable"
+              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
+            >
+              <div className="flex items-center gap-3">
+                <AppIcon name="timetable" size={18} className="text-[var(--color-primary)]" />
+                <div>
+                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Timetable</div>
+                  <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
+                    {todaySlots.length} slot{todaySlots.length === 1 ? "" : "s"} today
+                  </div>
                 </div>
               </div>
-            </div>
-            <AppIcon name="chevronRight" size={15} className="text-[var(--color-muted)]" />
-          </Link>
+              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+            </Link>
+          </CursorSenseTile>
 
-          <Link
-            to="/messages"
-            className="flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-          >
-            <div className="flex items-center gap-3">
-              <AppIcon name="messages" size={18} className="text-[var(--color-primary)]" />
-              <div>
-                <div className="text-[13px] font-medium text-[var(--color-txt)]">Messages</div>
-                <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                  Staff &amp; classmates
+          <CursorSenseTile intensity={4}>
+            <Link
+              to="/messages"
+              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
+            >
+              <div className="flex items-center gap-3">
+                <AppIcon name="messages" size={18} className="text-[var(--color-primary)]" />
+                <div>
+                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Messages</div>
+                  <div className="text-[11.5px] text-[var(--color-txt-2)]">
+                    Staff &amp; classmates
+                  </div>
                 </div>
               </div>
-            </div>
-            <AppIcon name="chevronRight" size={15} className="text-[var(--color-muted)]" />
-          </Link>
+              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+            </Link>
+          </CursorSenseTile>
 
-          <Link
-            to="/announcements"
-            className="flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-          >
-            <div className="flex items-center gap-3">
-              <AppIcon name="announcements" size={18} className="text-[var(--color-primary)]" />
-              <div>
-                <div className="text-[13px] font-medium text-[var(--color-txt)]">Notices</div>
-                <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
-                  {recentAnnouncements.length} recent
+          <CursorSenseTile intensity={4}>
+            <Link
+              to="/announcements"
+              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
+            >
+              <div className="flex items-center gap-3">
+                <AppIcon name="announcements" size={18} className="text-[var(--color-primary)]" />
+                <div>
+                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Notices</div>
+                  <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
+                    {recentAnnouncements.length} recent
+                  </div>
                 </div>
               </div>
-            </div>
-            <AppIcon name="chevronRight" size={15} className="text-[var(--color-muted)]" />
-          </Link>
+              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+            </Link>
+          </CursorSenseTile>
         </div>
       </section>
 

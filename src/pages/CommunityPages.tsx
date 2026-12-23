@@ -1,20 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AppIcon } from "../components/icons/NavIcons";
 import { BRAND } from "../config/brand";
 import { UserAvatar } from "../components/common/UserAvatar";
 import { FilePreviewModal } from "../components/library/FilePreviewModal";
+import { WeeklyTimetableGrid } from "../components/timetable/WeeklyTimetableGrid";
 import {
   ArticleEditorModal,
   type ArticleEditorValues,
 } from "../components/magazine/ArticleEditorModal";
 import { useAuth } from "../context/AuthContext";
+import { usePortalLocale } from "../lib/i18n";
 import {
+  acceptConversationRequest,
   createClub,
   createClubPost,
   createPersonalStudySlot,
+  declineConversationRequest,
+  deleteDirectMessage,
   deletePersonalStudySlot,
   fetchAllBookmarks,
+  fetchClubMessages,
   fetchClubPosts,
   fetchClubs,
   fetchConversations,
@@ -24,11 +30,16 @@ import {
   joinClubRpc,
   leaveClubRpc,
   loadAcademiaDictionary,
+  pingConversationActive,
   publishMagazineArticle,
   searchPeople,
+  sendClubMessage,
   sendDirectMessage,
   startDirectConversation,
+  toggleDirectMessageReaction,
   updatePersonalStudySlot,
+  uploadChatAttachment,
+  type ClubMessageRecord,
   type ClubPostRecord,
   type ClubRecord,
   type ConversationRecord,
@@ -38,6 +49,7 @@ import {
   type PersonalStudySlot,
   type PublicUserHit,
 } from "../api/communityApi";
+import { supabase } from "../lib/supabase";
 import { estimateReadingTimeMinutes } from "../lib/articleContent";
 import { toggleSaveContent } from "../api/libraryApi";
 import { CONTENT_TYPE_LABELS, type AcademicContent } from "../types/models";
@@ -48,11 +60,13 @@ import { CONTENT_TYPE_LABELS, type AcademicContent } from "../types/models";
 
 export function MagazinePage() {
   const { isAuthenticated, user, profile, openSignInModal } = useAuth();
+  const { tr } = usePortalLocale();
   const navigate = useNavigate();
   const [articles, setArticles] = useState<MagazineArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("All");
+  const [trendingIndex, setTrendingIndex] = useState(0);
 
   // Composer modal
   const [composerOpen, setComposerOpen] = useState(false);
@@ -70,6 +84,25 @@ export function MagazinePage() {
   useEffect(() => {
     void loadArticles();
   }, [loadArticles, isAuthenticated]);
+
+  const trendingArticles = useMemo(() => {
+    return [...articles]
+      .sort((a, b) => b.read_count - a.read_count || b.like_count - a.like_count)
+      .slice(0, 5);
+  }, [articles]);
+
+  useEffect(() => {
+    if (trendingArticles.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setTrendingIndex((prev) => (prev + 1) % trendingArticles.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [trendingArticles.length]);
+
+  const activeTrending =
+    trendingArticles.length > 0
+      ? trendingArticles[trendingIndex % trendingArticles.length]
+      : null;
 
   const categories = useMemo(() => {
     const set = new Set<string>(["All"]);
@@ -117,6 +150,113 @@ export function MagazinePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-5 px-4 py-5 sm:px-7">
+      {/* Auto-sliding Trending Articles Banner */}
+      {!loading && activeTrending && (
+        <section
+          aria-label={tr("Trending Articles", "Articles Tendances")}
+          className="relative overflow-hidden rounded-[18px] border border-[var(--color-border)] shadow-[var(--shadow-md)]"
+          style={
+            activeTrending.thumbnail_url
+              ? {
+                  background: `linear-gradient(105deg, rgba(8,22,48,0.92) 0%, rgba(8,22,48,0.68) 55%, rgba(8,22,48,0.32) 100%), url(${activeTrending.thumbnail_url}) center/cover`,
+                }
+              : { backgroundColor: "var(--color-brand-bar)" }
+          }
+        >
+          <div className="flex flex-col justify-between gap-4 p-5 text-white sm:min-h-[210px] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide uppercase backdrop-blur-sm">
+                <AppIcon name="trendingUp" size={13} />
+                <span>{tr("Trending Articles", "Articles Tendances")}</span>
+              </span>
+              <div className="flex items-center gap-2 text-[11px] text-white/80">
+                <span className="rounded-[6px] bg-black/30 px-2 py-0.5 font-mono-num">
+                  {activeTrending.read_count} {tr("views", "vues")}
+                </span>
+                <span className="rounded-[6px] bg-black/30 px-2 py-0.5 font-mono-num">
+                  {estimateReadingTimeMinutes(activeTrending.body_text)} min
+                </span>
+              </div>
+            </div>
+
+            <Link
+              to={`/magazine/${activeTrending.id}`}
+              className="group block max-w-[700px] no-underline"
+            >
+              <h2 className="font-editorial text-[22px] font-semibold leading-snug text-white group-hover:underline sm:text-[26px]">
+                {activeTrending.title}
+              </h2>
+              <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-white/85">
+                {activeTrending.description || activeTrending.body_text}
+              </p>
+            </Link>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-2 text-[11.5px] text-white/80">
+                <span className="font-semibold text-white">
+                  {activeTrending.author_name}
+                </span>
+                <span>•</span>
+                <span>{activeTrending.category}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {trendingArticles.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={tr("Previous trending article", "Article précédent")}
+                      onClick={() =>
+                        setTrendingIndex(
+                          (prev) =>
+                            (prev - 1 + trendingArticles.length) %
+                            trendingArticles.length,
+                        )
+                      }
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                    >
+                      <AppIcon name="chevronLeft" size={14} />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {trendingArticles.map((art, idx) => (
+                        <button
+                          key={art.id}
+                          type="button"
+                          aria-label={`Slide ${idx + 1}`}
+                          onClick={() => setTrendingIndex(idx)}
+                          className="h-1.5 rounded-full transition-all"
+                          style={{
+                            width:
+                              idx === trendingIndex % trendingArticles.length
+                                ? "18px"
+                                : "6px",
+                            backgroundColor:
+                              idx === trendingIndex % trendingArticles.length
+                                ? "#ffffff"
+                                : "rgba(255,255,255,0.4)",
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={tr("Next trending article", "Article suivant")}
+                      onClick={() =>
+                        setTrendingIndex(
+                          (prev) => (prev + 1) % trendingArticles.length,
+                        )
+                      }
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                    >
+                      <AppIcon name="chevronRight" size={14} />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => (
@@ -139,7 +279,7 @@ export function MagazinePage() {
                     }
               }
             >
-              {cat}
+              {cat === "All" ? tr("All", "Tout") : cat}
             </button>
           ))}
         </div>
@@ -158,7 +298,7 @@ export function MagazinePage() {
           style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
         >
           <AppIcon name="plus" size={14} />
-          <span>Write Article</span>
+          <span>{tr("Write Article", "Écrire un article")}</span>
         </button>
       </div>
 
@@ -252,18 +392,28 @@ export function MagazinePage() {
 export function ClubsPage() {
   const { isAuthenticated, user, profile, effectiveSchoolId, openSignInModal } =
     useAuth();
+  const { tr } = usePortalLocale();
   const [clubs, setClubs] = useState<ClubRecord[]>([]);
   const [joinedIds, setJoinedIds] = useState<Set<string>>(new Set());
+  const [groupTab, setGroupTab] = useState<"mine" | "discover">(
+    isAuthenticated ? "mine" : "discover",
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Groups");
 
-  // Active club feed modal
+  // Active club modal (Feed + Live Chat)
   const [activeClub, setActiveClub] = useState<ClubRecord | null>(null);
+  const [modalTab, setModalTab] = useState<"chat" | "feed">("chat");
   const [posts, setPosts] = useState<ClubPostRecord[]>([]);
+  const [clubMessages, setClubMessages] = useState<ClubMessageRecord[]>([]);
   const [postBody, setPostBody] = useState("");
   const [postBusy, setPostBusy] = useState(false);
+  const [chatDraft, setChatDraft] = useState("");
+  const [clubLightboxUrl, setClubLightboxUrl] = useState<string | null>(null);
+  const clubFileRef = useRef<HTMLInputElement | null>(null);
+  const clubChatEndRef = useRef<HTMLDivElement | null>(null);
 
   // Create club modal
   const [createOpen, setCreateOpen] = useState(false);
@@ -287,15 +437,66 @@ export function ClubsPage() {
     void loadClubs();
   }, [loadClubs, isAuthenticated]);
 
+  useEffect(() => {
+    if (!isAuthenticated && groupTab === "mine") {
+      setGroupTab("discover");
+    }
+  }, [isAuthenticated, groupTab]);
+
+  useEffect(() => {
+    if (!activeClub) return;
+    let mounted = true;
+    const channel = supabase
+      .channel(`club-modal-chat-${activeClub.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "club_messages",
+          filter: `club_id=eq.${activeClub.id}`,
+        },
+        () => {
+          if (mounted) {
+            void fetchClubMessages(activeClub.id).then((rows) => {
+              if (mounted) {
+                setClubMessages((prev) => {
+                  const failed = prev.filter((m) => m.failed);
+                  return [...rows, ...failed];
+                });
+              }
+            });
+          }
+        },
+      )
+      .subscribe();
+    return () => {
+      mounted = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [activeClub]);
+
+  useEffect(() => {
+    if (modalTab === "chat" && activeClub) {
+      clubChatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [clubMessages.length, modalTab, activeClub]);
+
   const categories = useMemo(() => {
     const set = new Set<string>(["All Groups"]);
     for (const c of clubs) if (c.category) set.add(c.category);
     return Array.from(set);
   }, [clubs]);
 
+  const myGroupsCount = useMemo(
+    () => clubs.filter((c) => joinedIds.has(c.id)).length,
+    [clubs, joinedIds],
+  );
+
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return clubs.filter((c) => {
+      if (groupTab === "mine" && !joinedIds.has(c.id)) return false;
       if (categoryFilter !== "All Groups" && c.category !== categoryFilter)
         return false;
       if (!q) return true;
@@ -304,7 +505,7 @@ export function ClubsPage() {
         .toLowerCase()
         .includes(q);
     });
-  }, [clubs, categoryFilter, search]);
+  }, [clubs, joinedIds, groupTab, categoryFilter, search]);
 
   const handleToggleJoin = async (club: ClubRecord) => {
     if (!isAuthenticated || !profile) {
@@ -324,8 +525,13 @@ export function ClubsPage() {
 
   const openClub = async (club: ClubRecord) => {
     setActiveClub(club);
-    const list = await fetchClubPosts(club.id);
+    setModalTab("chat");
+    const [list, msgs] = await Promise.all([
+      fetchClubPosts(club.id),
+      fetchClubMessages(club.id),
+    ]);
     setPosts(list);
+    setClubMessages(msgs);
   };
 
   const handleCreateClub = async (e: React.FormEvent) => {
@@ -363,21 +569,177 @@ export function ClubsPage() {
       openSignInModal();
       return;
     }
+    const body = postBody.trim();
+    const optimisticPost: ClubPostRecord = {
+      id: `temp-${Date.now()}`,
+      club_id: activeClub.id,
+      author_id: user.id,
+      author_name: profile.name,
+      author_photo_url: profile.photo_url,
+      title: null,
+      body,
+      like_count: 0,
+      comment_count: 0,
+      created_at: new Date().toISOString(),
+    };
+    setPostBody("");
+    setPosts((prev) => [optimisticPost, ...prev]);
     setPostBusy(true);
-    await createClubPost({
+    const { error: postErr } = await createClubPost({
       clubId: activeClub.id,
       authorId: user.id,
       authorName: profile.name,
       authorPhotoUrl: profile.photo_url,
-      body: postBody,
+      body,
     });
-    setPostBody("");
-    setPosts(await fetchClubPosts(activeClub.id));
     setPostBusy(false);
+    if (postErr) {
+      setError(postErr);
+      setPosts((prev) => prev.filter((p) => p.id !== optimisticPost.id));
+      return;
+    }
+    setPosts(await fetchClubPosts(activeClub.id));
+  };
+
+  const handleSendClubChat = async (
+    bodyText: string,
+    attachmentFile?: File | null,
+    retryId?: string,
+  ) => {
+    if (!activeClub || !user || !profile) {
+      openSignInModal();
+      return;
+    }
+    const clean = bodyText.trim();
+    if (!clean && !attachmentFile) return;
+
+    const tempId = retryId ?? `temp-club-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const localPreviewUrl = attachmentFile ? URL.createObjectURL(attachmentFile) : null;
+    const isImg = Boolean(attachmentFile?.type.startsWith("image/"));
+    const isVid = Boolean(attachmentFile?.type.startsWith("video/"));
+
+    const optimistic: ClubMessageRecord = {
+      id: tempId,
+      club_id: activeClub.id,
+      sender_id: user.id,
+      sender_name: profile.name,
+      sender_photo_url: profile.photo_url,
+      body: clean,
+      image_url: isImg ? localPreviewUrl : null,
+      video_url: isVid ? localPreviewUrl : null,
+      file_url: !isImg && !isVid && attachmentFile ? localPreviewUrl : null,
+      file_name: attachmentFile ? attachmentFile.name : null,
+      created_at: new Date().toISOString(),
+      pending: true,
+      failed: false,
+    };
+
+    if (!retryId) {
+      setChatDraft("");
+      setClubMessages((prev) => [...prev, optimistic]);
+    } else {
+      setClubMessages((prev) =>
+        prev.map((m) => (m.id === retryId ? { ...m, pending: true, failed: false } : m)),
+      );
+    }
+
+    let imageUrl: string | null = null;
+    let videoUrl: string | null = null;
+    let fileUrl: string | null = null;
+    const fileName: string | null = attachmentFile ? attachmentFile.name : null;
+
+    if (attachmentFile) {
+      const up = await uploadChatAttachment(`club_${activeClub.id}`, attachmentFile);
+      if (up.error || !up.url) {
+        setClubMessages((prev) =>
+          prev.map((m) => (m.id === tempId ? { ...m, pending: false, failed: true } : m)),
+        );
+        setError(up.error ?? "Upload failed.");
+        return;
+      }
+      if (up.kind === "image") imageUrl = up.url;
+      else if (up.kind === "video") videoUrl = up.url;
+      else fileUrl = up.url;
+    }
+
+    const { error: sendErr } = await sendClubMessage({
+      clubId: activeClub.id,
+      senderId: user.id,
+      senderName: profile.name,
+      senderPhotoUrl: profile.photo_url,
+      body: clean,
+      imageUrl,
+      videoUrl,
+      fileUrl,
+      fileName,
+    });
+
+    if (sendErr) {
+      setClubMessages((prev) =>
+        prev.map((m) => (m.id === tempId ? { ...m, pending: false, failed: true } : m)),
+      );
+      setError(sendErr);
+      return;
+    }
+
+    const refreshed = await fetchClubMessages(activeClub.id);
+    setClubMessages((prev) => {
+      const stillFailed = prev.filter((m) => m.failed && m.id !== tempId);
+      return [...refreshed, ...stillFailed];
+    });
   };
 
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-[11px] border border-[var(--color-border)] bg-[var(--color-surf)] p-1">
+          <button
+            type="button"
+            onClick={() =>
+              isAuthenticated ? setGroupTab("mine") : openSignInModal()
+            }
+            className="rounded-[8px] px-3.5 py-1.5 text-[12px] font-bold transition-colors"
+            style={
+              groupTab === "mine"
+                ? {
+                    backgroundColor: "var(--color-btn-primary)",
+                    color: "var(--color-btn-primary-ink)",
+                  }
+                : { color: "var(--color-txt-2)" }
+            }
+          >
+            {tr("My Groups", "Mes Groupes")} ({myGroupsCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setGroupTab("discover")}
+            className="rounded-[8px] px-3.5 py-1.5 text-[12px] font-bold transition-colors"
+            style={
+              groupTab === "discover"
+                ? {
+                    backgroundColor: "var(--color-btn-primary)",
+                    color: "var(--color-btn-primary-ink)",
+                  }
+                : { color: "var(--color-txt-2)" }
+            }
+          >
+            {tr("Discover", "Découvrir")} ({clubs.length})
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            isAuthenticated ? setCreateOpen(true) : openSignInModal()
+          }
+          className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-[12.5px] font-bold"
+          style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+        >
+          <AppIcon name="plus" size={15} />
+          <span>{tr("Create Group", "Créer un groupe")}</span>
+        </button>
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-[240px] flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2.5 focus-within:border-[var(--color-primary)]">
           <AppIcon
@@ -389,21 +751,13 @@ export function ClubsPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search groups by name, interest or subject…"
+            placeholder={tr(
+              "Search groups by name, interest or subject…",
+              "Rechercher un groupe par nom ou matière…",
+            )}
             className="w-full bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
           />
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            isAuthenticated ? setCreateOpen(true) : openSignInModal()
-          }
-          className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
-          style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
-        >
-          <AppIcon name="plus" size={15} />
-          <span>Create Group</span>
-        </button>
       </div>
 
       {categories.length > 1 && (
@@ -428,7 +782,7 @@ export function ClubsPage() {
                     }
               }
             >
-              {chip}
+              {chip === "All Groups" ? tr("All Groups", "Tous les groupes") : chip}
             </button>
           ))}
         </div>
@@ -442,7 +796,7 @@ export function ClubsPage() {
 
       {loading ? (
         <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
-          Loading clubs &amp; study groups…
+          {tr("Loading clubs & study groups…", "Chargement des groupes…")}
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
@@ -450,12 +804,34 @@ export function ClubsPage() {
             <AppIcon name="clubs" size={22} />
           </span>
           <h2 className="mt-3 text-[15px] font-bold text-[var(--color-txt)]">
-            No clubs or study groups yet
+            {groupTab === "mine"
+              ? tr("You haven't joined any groups yet", "Vous n'avez rejoint aucun groupe")
+              : tr("No clubs or study groups yet", "Aucun groupe pour le moment")}
           </h2>
           <p className="mt-1 text-[12.5px] text-[var(--color-txt-2)]">
-            Click &ldquo;Create Group&rdquo; to start a real {BRAND.appName} club or class
-            study circle.
+            {groupTab === "mine"
+              ? tr(
+                  "Switch to Discover to join existing groups or create your own.",
+                  "Passez à Découvrir pour rejoindre un groupe ou créez le vôtre.",
+                )
+              : tr(
+                  `Click "Create Group" to start a real ${BRAND.appName} club or class study circle.`,
+                  `Cliquez sur « Créer un groupe » pour démarrer un cercle d'étude ${BRAND.appName}.`,
+                )}
           </p>
+          {groupTab === "mine" && (
+            <button
+              type="button"
+              onClick={() => setGroupTab("discover")}
+              className="mt-3 rounded-[10px] px-4 py-2 text-[12px] font-bold"
+              style={{
+                backgroundColor: "var(--color-btn-primary)",
+                color: "var(--color-btn-primary-ink)",
+              }}
+            >
+              {tr("Explore Groups", "Explorer les groupes")}
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -480,8 +856,10 @@ export function ClubsPage() {
                         {club.name}
                       </h2>
                       <p className="text-[11px] font-medium text-[var(--color-txt-2)]">
-                        {club.category} • {club.member_count} member
-                        {club.member_count === 1 ? "" : "s"}
+                        {club.category} • {club.member_count}{" "}
+                        {club.member_count === 1
+                          ? tr("member", "membre")
+                          : tr("members", "membres")}
                       </p>
                     </div>
                   </button>
@@ -501,7 +879,7 @@ export function ClubsPage() {
                           }
                     }
                   >
-                    {isMember ? "Joined" : "Join"}
+                    {isMember ? tr("Joined", "Membre") : tr("Join", "Rejoindre")}
                   </button>
                 </div>
                 {club.description && (
@@ -510,12 +888,18 @@ export function ClubsPage() {
                   </p>
                 )}
                 <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
+                  <Link
+                    to={`/clubs/${club.id}`}
+                    className="text-[11.5px] font-bold text-[var(--color-primary)] no-underline hover:underline"
+                  >
+                    {tr("Open Group Page →", "Ouvrir la page →")}
+                  </Link>
                   <button
                     type="button"
                     onClick={() => void openClub(club)}
-                    className="text-[11.5px] font-bold text-[var(--color-primary)] hover:underline"
+                    className="text-[11px] font-semibold text-[var(--color-txt-2)] hover:underline"
                   >
-                    Open Club Feed →
+                    {tr("Quick Chat & Feed", "Chat & Fil rapide")}
                   </button>
                 </div>
               </article>
@@ -524,7 +908,7 @@ export function ClubsPage() {
         </div>
       )}
 
-      {/* Club Feed Modal */}
+      {/* Club Chat & Feed Modal */}
       {activeClub && (
         <div
           role="dialog"
@@ -534,76 +918,262 @@ export function ClubsPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
+            className="flex h-[82vh] max-h-[680px] w-full max-w-[720px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
           >
-            <div className="flex items-center justify-between bg-[var(--color-brand-bar)] px-5 py-3.5 text-white">
+            <div className="flex items-center justify-between bg-[var(--color-brand-bar)] px-5 py-3 text-white">
               <div>
                 <h3 className="text-[15px] font-semibold">
                   {activeClub.emoji} {activeClub.name}
                 </h3>
                 <p className="text-[11px] text-white/75">
-                  {activeClub.category} • {activeClub.member_count} members
+                  {activeClub.category} • {activeClub.member_count}{" "}
+                  {tr("members", "membres")}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveClub(null)}
-                className="rounded-lg p-1.5 text-white/80 hover:bg-white/15"
-              >
-                <AppIcon name="x" size={18} />
-              </button>
-            </div>
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
-              {posts.length === 0 ? (
-                <p className="py-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
-                  No posts in this group yet. Start the discussion below.
-                </p>
-              ) : (
-                posts.map((p) => (
-                  <div
-                    key={p.id}
-                    className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3.5"
+              <div className="flex items-center gap-2">
+                <div className="flex rounded-[8px] bg-white/10 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setModalTab("chat")}
+                    className={`rounded-[6px] px-2.5 py-1 ${modalTab === "chat" ? "bg-white text-slate-900" : "text-white/85"}`}
                   >
-                    <div className="flex items-center gap-2">
-                      <UserAvatar
-                        name={p.author_name}
-                        photoUrl={p.author_photo_url}
-                        size={26}
-                      />
-                      <span className="text-[12px] font-bold text-[var(--color-txt)]">
-                        {p.author_name}
-                      </span>
-                      <span className="text-[10.5px] text-[var(--color-muted)]">
-                        {new Date(p.created_at).toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="mt-2 whitespace-pre-wrap text-[12.5px] text-[var(--color-txt)]">
-                      {p.body}
-                    </p>
-                  </div>
-                ))
-              )}
+                    {tr("Chat", "Chat")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalTab("feed")}
+                    className={`rounded-[6px] px-2.5 py-1 ${modalTab === "feed" ? "bg-white text-slate-900" : "text-white/85"}`}
+                  >
+                    {tr("Feed", "Fil")}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveClub(null)}
+                  className="rounded-lg p-1.5 text-white/80 hover:bg-white/15"
+                >
+                  <AppIcon name="x" size={18} />
+                </button>
+              </div>
             </div>
-            <form
-              onSubmit={(e) => void handlePostToClub(e)}
-              className="flex gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
-            >
-              <input
-                value={postBody}
-                onChange={(e) => setPostBody(e.target.value)}
-                placeholder="Share a note or question with this club…"
-                className="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[12.5px] text-[var(--color-txt)] outline-none"
-              />
-              <button
-                type="submit"
-                disabled={postBusy}
-                className="rounded-[10px] px-4 py-2 text-[12px] font-bold"
-                style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
-              >
-                Post
-              </button>
-            </form>
+
+            {modalTab === "chat" ? (
+              <>
+                <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+                  {clubMessages.length === 0 ? (
+                    <p className="py-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+                      {tr(
+                        "No group messages yet. Send a message or photo below!",
+                        "Aucun message pour le moment. Envoyez un message ou une photo !",
+                      )}
+                    </p>
+                  ) : (
+                    clubMessages.map((m) => {
+                      const mine = m.sender_id === user?.id;
+                      return (
+                        <div
+                          key={m.id}
+                          className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                        >
+                          <div
+                            className="max-w-[78%] rounded-[14px] px-3.5 py-2 text-[12.5px]"
+                            style={
+                              mine
+                                ? {
+                                    backgroundColor: "var(--color-btn-primary)",
+                                    color: "var(--color-btn-primary-ink)",
+                                  }
+                                : {
+                                    backgroundColor: "var(--color-surf-2)",
+                                    color: "var(--color-txt)",
+                                  }
+                            }
+                          >
+                            {!mine && (
+                              <div className="mb-0.5 text-[10.5px] font-bold opacity-80">
+                                {m.sender_name}
+                              </div>
+                            )}
+                            {m.image_url && (
+                              <button
+                                type="button"
+                                onClick={() => setClubLightboxUrl(m.image_url)}
+                                className="mb-1.5 block overflow-hidden rounded-[10px]"
+                              >
+                                <img
+                                  src={m.image_url}
+                                  alt={m.file_name || "Photo"}
+                                  className="max-h-[240px] w-full rounded-[10px] object-cover"
+                                />
+                              </button>
+                            )}
+                            {m.video_url && (
+                              <video
+                                src={m.video_url}
+                                controls
+                                className="mb-1.5 max-h-[240px] w-full rounded-[10px]"
+                              />
+                            )}
+                            {m.file_url && (
+                              <a
+                                href={m.file_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mb-1.5 inline-flex items-center gap-1.5 rounded-[8px] bg-black/15 px-2.5 py-1.5 text-[11.5px] font-semibold underline"
+                              >
+                                <AppIcon name="fileText" size={14} />
+                                <span>{m.file_name || tr("Attachment", "Pièce jointe")}</span>
+                              </a>
+                            )}
+                            {m.body && <div className="whitespace-pre-wrap">{m.body}</div>}
+                            <div className="mt-1 flex items-center justify-end gap-1.5 text-[9.5px] opacity-75">
+                              <span>
+                                {new Date(m.created_at).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                              {mine && m.pending && (
+                                <span title={tr("Sending…", "Envoi…")}>◷</span>
+                              )}
+                              {mine && !m.pending && !m.failed && (
+                                <span title={tr("Sent", "Envoyé")}>✓✓</span>
+                              )}
+                              {mine && m.failed && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleSendClubChat(m.body, null, m.id)}
+                                  className="font-bold text-red-200 underline"
+                                >
+                                  {tr("Retry", "Réessayer")}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                  <div ref={clubChatEndRef} />
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleSendClubChat(chatDraft);
+                  }}
+                  className="flex items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
+                >
+                  <input
+                    ref={clubFileRef}
+                    type="file"
+                    accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) void handleSendClubChat(chatDraft, f);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    title={tr("Attach photo, video or file", "Joindre photo, vidéo ou fichier")}
+                    onClick={() => clubFileRef.current?.click()}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt-2)] hover:text-[var(--color-primary)]"
+                  >
+                    <AppIcon name="upload" size={16} />
+                  </button>
+                  <input
+                    value={chatDraft}
+                    onChange={(e) => setChatDraft(e.target.value)}
+                    placeholder={tr("Message this group…", "Écrire au groupe…")}
+                    className="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[12.5px] text-[var(--color-txt)] outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!chatDraft.trim()}
+                    className="rounded-[10px] px-4 py-2 text-[12px] font-bold disabled:opacity-45"
+                    style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                  >
+                    {tr("Send", "Envoyer")}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                  {posts.length === 0 ? (
+                    <p className="py-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+                      {tr(
+                        "No posts in this group yet. Start the discussion below.",
+                        "Aucune publication dans ce groupe pour le moment.",
+                      )}
+                    </p>
+                  ) : (
+                    posts.map((p) => (
+                      <div
+                        key={p.id}
+                        className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <UserAvatar
+                            name={p.author_name}
+                            photoUrl={p.author_photo_url}
+                            size={26}
+                          />
+                          <span className="text-[12px] font-bold text-[var(--color-txt)]">
+                            {p.author_name}
+                          </span>
+                          <span className="text-[10.5px] text-[var(--color-muted)]">
+                            {new Date(p.created_at).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap text-[12.5px] text-[var(--color-txt)]">
+                          {p.body}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <form
+                  onSubmit={(e) => void handlePostToClub(e)}
+                  className="flex gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
+                >
+                  <input
+                    value={postBody}
+                    onChange={(e) => setPostBody(e.target.value)}
+                    placeholder={tr(
+                      "Share a note or question with this club…",
+                      "Partager une note avec ce groupe…",
+                    )}
+                    className="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[12.5px] text-[var(--color-txt)] outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={postBusy || !postBody.trim()}
+                    className="rounded-[10px] px-4 py-2 text-[12px] font-bold disabled:opacity-45"
+                    style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
+                  >
+                    {tr("Post", "Publier")}
+                  </button>
+                </form>
+              </>
+            )}
           </div>
+        </div>
+      )}
+
+      {clubLightboxUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setClubLightboxUrl(null)}
+        >
+          <img
+            src={clubLightboxUrl}
+            alt="Preview"
+            className="max-h-[90vh] max-w-[90vw] rounded-[12px] object-contain"
+          />
         </div>
       )}
 
@@ -685,13 +1255,21 @@ export function ClubsPage() {
 
 export function MessagesPage() {
   const { isAuthenticated, user, profile, openSignInModal } = useAuth();
+  const { tr } = usePortalLocale();
   const [conversations, setConversations] = useState<ConversationRecord[]>([]);
+  const [boxTab, setBoxTab] = useState<"chats" | "requests">("chats");
+  const [listFilter, setListFilter] = useState<"all" | "unread" | "groups">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<DirectMessageRecord[]>([]);
   const [filter, setFilter] = useState("");
+  const [inChatSearchOpen, setInChatSearchOpen] = useState(false);
+  const [inChatQuery, setInChatQuery] = useState("");
   const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
+  const [replyTarget, setReplyTarget] = useState<DirectMessageRecord | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const threadEndRef = useRef<HTMLDivElement | null>(null);
 
   // Find people modal
   const [findOpen, setFindOpen] = useState(false);
@@ -721,13 +1299,68 @@ export function MessagesPage() {
       return;
     }
     let active = true;
+    setReplyTarget(null);
+    setInChatSearchOpen(false);
+    setInChatQuery("");
     void fetchDirectMessages(activeId).then((rows) => {
       if (active) setMessages(rows);
     });
+    if (user?.id) {
+      void pingConversationActive(activeId, user.id);
+    }
+
+    const channel = supabase
+      .channel(`dm-${activeId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "direct_messages",
+          filter: `conversation_id=eq.${activeId}`,
+        },
+        () => {
+          if (active) {
+            void fetchDirectMessages(activeId).then((rows) => {
+              if (active) {
+                setMessages((prev) => {
+                  const failed = prev.filter((m) => m.failed);
+                  return [...rows, ...failed];
+                });
+              }
+            });
+            void loadConversations();
+          }
+        },
+      )
+      .subscribe();
+
     return () => {
       active = false;
+      void supabase.removeChannel(channel);
     };
-  }, [activeId]);
+  }, [activeId, user?.id, loadConversations]);
+
+  useEffect(() => {
+    threadEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, activeId]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`convs-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "conversations" },
+        () => {
+          void loadConversations();
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [user?.id, loadConversations]);
 
   useEffect(() => {
     if (!findOpen || peopleQuery.trim().length < 2) {
@@ -746,51 +1379,257 @@ export function MessagesPage() {
     };
   }, [findOpen, peopleQuery, user?.id]);
 
-  const getPeer = (c: ConversationRecord) => {
-    const peerId =
-      c.participant_ids.find((id) => id !== user?.id) ??
-      c.participant_ids[0] ??
-      "";
-    return {
-      id: peerId,
-      name: c.participant_names?.[peerId] || `${BRAND.appName} Member`,
-      photo: c.participant_photos?.[peerId] ?? null,
-    };
-  };
+  const getPeer = useCallback(
+    (c: ConversationRecord) => {
+      if (c.is_group) {
+        return {
+          id: c.id,
+          name: c.title || tr("Study Group", "Groupe d'étude"),
+          photo: null as string | null,
+          online: false,
+        };
+      }
+      const peerId =
+        c.participant_ids.find((id) => id !== user?.id) ??
+        c.participant_ids[0] ??
+        "";
+      const lastActive = c.active_at?.[peerId];
+      const online = Boolean(
+        lastActive && Date.now() - new Date(lastActive).getTime() < 3 * 60 * 1000,
+      );
+      return {
+        id: peerId,
+        name: c.participant_names?.[peerId] || `${BRAND.appName} Member`,
+        photo: c.participant_photos?.[peerId] ?? null,
+        online,
+      };
+    },
+    [user?.id, tr],
+  );
+
+  const pendingRequests = useMemo(
+    () => conversations.filter((c) => c.status === "pending"),
+    [conversations],
+  );
 
   const filteredConversations = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    if (!q) return conversations;
     return conversations.filter((c) => {
+      if (c.status === "declined") return false;
+      if (boxTab === "requests" && c.status !== "pending") return false;
+      if (boxTab === "chats" && c.status === "pending") return false;
+      const unread = user?.id ? Number(c.unread_count?.[user.id] ?? 0) : 0;
+      if (boxTab === "chats" && listFilter === "unread" && unread <= 0) return false;
+      if (boxTab === "chats" && listFilter === "groups" && !c.is_group) return false;
+      if (!q) return true;
       const peer = getPeer(c);
       return (
         peer.name.toLowerCase().includes(q) ||
         (c.last_message_text ?? "").toLowerCase().includes(q)
       );
     });
-  }, [conversations, filter, user?.id]);
+  }, [conversations, boxTab, listFilter, filter, user?.id, getPeer]);
 
   const activeConv = conversations.find((c) => c.id === activeId) ?? null;
+  const isIncomingPending = Boolean(
+    activeConv &&
+      activeConv.status === "pending" &&
+      activeConv.requested_by &&
+      activeConv.requested_by !== user?.id,
+  );
+  const isOutgoingPending = Boolean(
+    activeConv &&
+      activeConv.status === "pending" &&
+      activeConv.requested_by === user?.id,
+  );
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeId || !draft.trim() || !user || !profile) return;
-    setSending(true);
+  const visibleMessages = useMemo(() => {
+    const q = inChatQuery.trim().toLowerCase();
+    if (!q) return messages;
+    return messages.filter(
+      (m) =>
+        m.body.toLowerCase().includes(q) ||
+        (m.file_name ?? "").toLowerCase().includes(q),
+    );
+  }, [messages, inChatQuery]);
+
+  const formatDateHeader = (iso: string) => {
+    const d = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return tr("Today", "Aujourd'hui");
+    if (d.toDateString() === yesterday.toDateString()) return tr("Yesterday", "Hier");
+    return d.toLocaleDateString(undefined, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const sendOptimisticMessage = async (
+    bodyText: string,
+    attachmentFile?: File | null,
+    retryMsg?: DirectMessageRecord,
+  ) => {
+    if (!activeId || !user || !profile) return;
+    const clean = bodyText.trim();
+    if (!clean && !attachmentFile) return;
+
     setMsgError(null);
+    const clientMsgId =
+      retryMsg?.client_message_id ??
+      `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const tempId = retryMsg?.id ?? `temp-${clientMsgId}`;
+    const localUrl = attachmentFile ? URL.createObjectURL(attachmentFile) : null;
+    const isImg = Boolean(attachmentFile?.type.startsWith("image/"));
+    const isVid = Boolean(attachmentFile?.type.startsWith("video/"));
+    const replySnapshot = replyTarget
+      ? {
+          sender_name: replyTarget.sender_name,
+          text:
+            replyTarget.body ||
+            (replyTarget.image_url
+              ? "📷 Photo"
+              : replyTarget.file_name || "Attachment"),
+        }
+      : (retryMsg?.reply_preview ?? null);
+    const replyToId = replyTarget?.id ?? retryMsg?.reply_to_id ?? null;
+
+    if (!retryMsg) {
+      const optimistic: DirectMessageRecord = {
+        id: tempId,
+        conversation_id: activeId,
+        sender_id: user.id,
+        sender_name: profile.name,
+        body: clean,
+        deleted: false,
+        sent_at: new Date().toISOString(),
+        image_url: isImg ? localUrl : null,
+        video_url: isVid ? localUrl : null,
+        file_url: !isImg && !isVid && attachmentFile ? localUrl : null,
+        file_name: attachmentFile ? attachmentFile.name : null,
+        client_message_id: clientMsgId,
+        reply_to_id: replyToId,
+        reply_preview: replySnapshot,
+        reactions: {},
+        read_by: [user.id],
+        pending: true,
+        failed: false,
+      };
+      setDraft("");
+      setReplyTarget(null);
+      setMessages((prev) => [...prev, optimistic]);
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeId
+            ? {
+                ...c,
+                last_message_text:
+                  clean ||
+                  (isImg
+                    ? "📷 Photo"
+                    : isVid
+                      ? "🎥 Video"
+                      : `📎 ${attachmentFile?.name ?? "File"}`),
+                last_message_at: optimistic.sent_at,
+                last_message_sender_id: user.id,
+              }
+            : c,
+        ),
+      );
+    } else {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === retryMsg.id ? { ...m, pending: true, failed: false } : m,
+        ),
+      );
+    }
+
+    let imageUrl: string | null = null;
+    let videoUrl: string | null = null;
+    let fileUrl: string | null = null;
+    const fileName: string | null = attachmentFile ? attachmentFile.name : null;
+
+    if (attachmentFile) {
+      const up = await uploadChatAttachment(activeId, attachmentFile);
+      if (up.error || !up.url) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === tempId ? { ...m, pending: false, failed: true } : m,
+          ),
+        );
+        setMsgError(up.error ?? tr("Attachment upload failed.", "Échec de l'envoi du fichier."));
+        return;
+      }
+      if (up.kind === "image") imageUrl = up.url;
+      else if (up.kind === "video") videoUrl = up.url;
+      else fileUrl = up.url;
+    }
+
     const { error } = await sendDirectMessage({
       conversationId: activeId,
       senderId: user.id,
       senderName: profile.name,
-      body: draft,
+      body: clean,
+      imageUrl,
+      videoUrl,
+      fileUrl,
+      fileName,
+      clientMessageId: clientMsgId,
+      replyToId,
+      replyPreview: replySnapshot,
     });
-    setSending(false);
+
     if (error) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === tempId ? { ...m, pending: false, failed: true } : m,
+        ),
+      );
       setMsgError(error);
       return;
     }
-    setDraft("");
-    setMessages(await fetchDirectMessages(activeId));
-    await loadConversations();
+
+    const refreshed = await fetchDirectMessages(activeId);
+    setMessages((prev) => {
+      const stillFailed = prev.filter((m) => m.failed && m.id !== tempId);
+      return [...refreshed, ...stillFailed];
+    });
+    void loadConversations();
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    void sendOptimisticMessage(draft);
+  };
+
+  const handleDeleteMsg = async (msgId: string) => {
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msgId ? { ...m, deleted: true, body: "" } : m)),
+    );
+    const { error } = await deleteDirectMessage(msgId);
+    if (error) setMsgError(error);
+  };
+
+  const handleReactMsg = async (msg: DirectMessageRecord, emoji: string) => {
+    if (!user?.id || msg.pending) return;
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id !== msg.id) return m;
+        const current = m.reactions?.[emoji] ?? [];
+        const has = current.includes(user.id);
+        const nextList = has
+          ? current.filter((id) => id !== user.id)
+          : [...current, user.id];
+        return {
+          ...m,
+          reactions: { ...m.reactions, [emoji]: nextList },
+        };
+      }),
+    );
+    await toggleDirectMessageReaction(msg.id, emoji);
   };
 
   const handlePickPerson = async (person: PublicUserHit) => {
@@ -812,34 +1651,99 @@ export function MessagesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-4 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 py-5 sm:px-7">
       {msgError && (
-        <div className="rounded-[12px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-4 py-2.5 text-[12px] font-semibold text-[var(--color-red)]">
-          {msgError}
+        <div className="flex items-center justify-between rounded-[12px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-4 py-2.5 text-[12px] font-semibold text-[var(--color-red)]">
+          <span>{msgError}</span>
+          <button type="button" onClick={() => setMsgError(null)} className="ml-2 font-bold">
+            ×
+          </button>
         </div>
       )}
 
-      <div className="flex items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2.5 focus-within:border-[var(--color-primary)]">
-        <AppIcon
-          name="search"
-          size={17}
-          className="text-[var(--color-muted)]"
-        />
-        <input
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter your conversations…"
-          className="w-full bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
-        />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex min-w-[220px] flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2 focus-within:border-[var(--color-primary)]">
+          <AppIcon
+            name="search"
+            size={16}
+            className="text-[var(--color-muted)]"
+          />
+          <input
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder={tr("Filter your conversations…", "Filtrer les conversations…")}
+            className="w-full bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
+          />
+        </div>
+        <div className="flex items-center gap-1.5">
+          {(
+            [
+              { id: "all", label: tr("All", "Tous") },
+              { id: "unread", label: tr("Unread", "Non lus") },
+              { id: "groups", label: tr("Groups", "Groupes") },
+            ] as const
+          ).map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setListFilter(pill.id)}
+              className="rounded-full border px-3 py-1.5 text-[11.5px] font-bold"
+              style={
+                listFilter === pill.id
+                  ? {
+                      backgroundColor: "var(--color-btn-primary)",
+                      borderColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
+                    }
+                  : {
+                      backgroundColor: "var(--color-surf)",
+                      borderColor: "var(--color-border)",
+                      color: "var(--color-txt-2)",
+                    }
+              }
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="grid min-h-[460px] grid-cols-1 overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-md)] md:grid-cols-12">
+      <div className="grid min-h-[520px] max-h-[72vh] grid-cols-1 overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-md)] md:grid-cols-12">
         <div className="flex flex-col border-b border-[var(--color-border)] p-4 md:col-span-5 md:border-r md:border-b-0">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[13px] font-semibold text-[var(--color-txt)]">
-              Conversations ({filteredConversations.length})
-            </h2>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex rounded-[8px] bg-[var(--color-surf-2)] p-0.5">
+              <button
+                type="button"
+                onClick={() => setBoxTab("chats")}
+                className="rounded-[6px] px-2.5 py-1 text-[11.5px] font-bold"
+                style={
+                  boxTab === "chats"
+                    ? {
+                        backgroundColor: "var(--color-btn-primary)",
+                        color: "var(--color-btn-primary-ink)",
+                      }
+                    : { color: "var(--color-txt-2)" }
+                }
+              >
+                {tr("Chats", "Discussions")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBoxTab("requests")}
+                className="rounded-[6px] px-2.5 py-1 text-[11.5px] font-bold"
+                style={
+                  boxTab === "requests"
+                    ? {
+                        backgroundColor: "var(--color-btn-primary)",
+                        color: "var(--color-btn-primary-ink)",
+                      }
+                    : { color: "var(--color-txt-2)" }
+                }
+              >
+                {tr("Requests", "Demandes")} ({pendingRequests.length})
+              </button>
+            </div>
             <button
               type="button"
               onClick={() =>
@@ -847,28 +1751,35 @@ export function MessagesPage() {
               }
               className="rounded-lg bg-[var(--color-primary-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)]"
             >
-              Find People
+              {tr("Find People", "Trouver")}
             </button>
           </div>
 
           {!isAuthenticated ? (
             <div className="my-auto text-center text-[12px] text-[var(--color-txt-2)]">
-              Sign in to see your real conversations.
+              {tr(
+                "Sign in to see your real conversations.",
+                "Connectez-vous pour voir vos conversations.",
+              )}
             </div>
           ) : loading ? (
             <div className="py-6 text-center text-[12px] text-[var(--color-txt-2)]">
-              Loading conversations…
+              {tr("Loading conversations…", "Chargement…")}
             </div>
           ) : filteredConversations.length === 0 ? (
             <div className="my-auto py-6 text-center text-[12px] text-[var(--color-txt-2)]">
-              No conversations yet. Click &ldquo;Find People&rdquo; to message a
-              classmate or teacher.
+              {tr(
+                'No conversations yet. Click "Find People" to message a classmate or teacher.',
+                'Aucune conversation. Cliquez sur « Trouver » pour démarrer une discussion.',
+              )}
             </div>
           ) : (
-            <div className="space-y-2 overflow-y-auto">
+            <div className="space-y-1.5 overflow-y-auto">
               {filteredConversations.map((c) => {
                 const peer = getPeer(c);
                 const selected = c.id === activeId;
+                const unread = user?.id ? Number(c.unread_count?.[user.id] ?? 0) : 0;
+                const sentByMe = c.last_message_sender_id === user?.id;
                 return (
                   <button
                     key={c.id}
@@ -881,17 +1792,45 @@ export function MessagesPage() {
                         : { backgroundColor: "var(--color-surf-2)" }
                     }
                   >
-                    <UserAvatar
-                      name={peer.name}
-                      photoUrl={peer.photo}
-                      size={36}
-                    />
+                    <div className="relative shrink-0">
+                      <UserAvatar
+                        name={peer.name}
+                        photoUrl={peer.photo}
+                        size={36}
+                      />
+                      {peer.online && (
+                        <span
+                          title={tr("Online", "En ligne")}
+                          className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-surf)] bg-emerald-500"
+                        />
+                      )}
+                    </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[12.5px] font-bold text-[var(--color-txt)]">
-                        {peer.name}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[12.5px] font-bold text-[var(--color-txt)]">
+                          {peer.name}
+                        </span>
+                        {c.last_message_at && (
+                          <span className="shrink-0 text-[10px] text-[var(--color-muted)]">
+                            {new Date(c.last_message_at).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        )}
                       </div>
-                      <div className="truncate text-[11px] text-[var(--color-txt-2)]">
-                        {c.last_message_text || "No messages yet"}
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <span className="truncate text-[11px] text-[var(--color-txt-2)]">
+                          {sentByMe && (
+                            <span className="mr-1 text-[var(--color-primary)]">✓✓</span>
+                          )}
+                          {c.last_message_text || tr("No messages yet", "Aucun message")}
+                        </span>
+                        {unread > 0 && (
+                          <span className="flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[10px] font-bold text-white">
+                            {unread}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>
@@ -901,14 +1840,14 @@ export function MessagesPage() {
           )}
         </div>
 
-        <div className="flex flex-col md:col-span-7">
+        <div className="flex min-h-[420px] flex-col md:col-span-7">
           {!isAuthenticated ? (
             <div className="my-auto flex flex-col items-center justify-center p-6 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
                 <AppIcon name="messages" size={22} />
               </span>
               <h3 className="mt-3 text-[14px] font-bold text-[var(--color-txt)]">
-                Sign in to send direct messages
+                {tr("Sign in to send direct messages", "Connectez-vous pour envoyer des messages")}
               </h3>
               <button
                 type="button"
@@ -916,88 +1855,384 @@ export function MessagesPage() {
                 className="mt-3 rounded-[10px] px-4 py-2 text-[12px] font-bold"
                 style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
               >
-                Sign In
+                {tr("Sign In", "Se connecter")}
               </button>
             </div>
           ) : !activeConv ? (
             <div className="my-auto p-6 text-center text-[12.5px] text-[var(--color-txt-2)]">
-              Select a conversation on the left or click &ldquo;Find
-              People&rdquo; to start chatting.
+              {tr(
+                'Select a conversation on the left or click "Find People" to start chatting.',
+                'Sélectionnez une conversation ou cliquez sur « Trouver ».',
+              )}
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-2.5 border-b border-[var(--color-border)] px-4 py-3">
-                <UserAvatar
-                  name={getPeer(activeConv).name}
-                  photoUrl={getPeer(activeConv).photo}
-                  size={32}
-                />
-                <div className="text-[13.5px] font-semibold text-[var(--color-txt)]">
-                  {getPeer(activeConv).name}
+              <div className="flex items-center justify-between gap-2.5 border-b border-[var(--color-border)] px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative">
+                    <UserAvatar
+                      name={getPeer(activeConv).name}
+                      photoUrl={getPeer(activeConv).photo}
+                      size={32}
+                    />
+                    {getPeer(activeConv).online && (
+                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--color-surf)] bg-emerald-500" />
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-[13.5px] font-semibold text-[var(--color-txt)]">
+                      {getPeer(activeConv).name}
+                    </div>
+                    {getPeer(activeConv).online && (
+                      <div className="text-[10.5px] font-medium text-emerald-600">
+                        {tr("Online", "En ligne")}
+                      </div>
+                    )}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInChatSearchOpen((prev) => !prev);
+                    setInChatQuery("");
+                  }}
+                  title={tr("Search in conversation", "Rechercher dans la conversation")}
+                  className="rounded-lg p-1.5 text-[var(--color-txt-2)] hover:bg-[var(--color-surf-2)]"
+                >
+                  <AppIcon name="search" size={16} />
+                </button>
               </div>
+
+              {inChatSearchOpen && (
+                <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surf-2)] px-4 py-2">
+                  <input
+                    autoFocus
+                    value={inChatQuery}
+                    onChange={(e) => setInChatQuery(e.target.value)}
+                    placeholder={tr("Search messages…", "Rechercher des messages…")}
+                    className="flex-1 bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInChatSearchOpen(false);
+                      setInChatQuery("");
+                    }}
+                    className="text-[var(--color-muted)] hover:text-[var(--color-txt)]"
+                  >
+                    <AppIcon name="x" size={14} />
+                  </button>
+                </div>
+              )}
+
+              {isIncomingPending && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-gold-bg)] px-4 py-2.5 text-[12px]">
+                  <span className="font-semibold text-[var(--color-txt)]">
+                    {getPeer(activeConv).name} wants to message you.
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const { error } = await acceptConversationRequest(
+                          activeConv.id,
+                        );
+                        if (error) setMsgError(error);
+                        else {
+                          setBoxTab("chats");
+                          await loadConversations();
+                        }
+                      }}
+                      className="rounded-lg bg-[var(--color-green)] px-3 py-1 text-[11.5px] font-bold text-white"
+                    >
+                      {tr("Accept", "Accepter")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const { error } = await declineConversationRequest(
+                          activeConv.id,
+                        );
+                        if (error) setMsgError(error);
+                        else {
+                          setActiveId(null);
+                          await loadConversations();
+                        }
+                      }}
+                      className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-1 text-[11.5px] font-bold text-[var(--color-red)]"
+                    >
+                      {tr("Decline", "Refuser")}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {isOutgoingPending && (
+                <div className="border-b border-[var(--color-border)] bg-[var(--color-surf-2)] px-4 py-2 text-[11.5px] text-[var(--color-txt-2)]">
+                  Message request sent — you can chat freely once{" "}
+                  {getPeer(activeConv).name} accepts.
+                </div>
+              )}
+
               <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
-                {messages.length === 0 ? (
+                {visibleMessages.length === 0 ? (
                   <p className="py-8 text-center text-[12px] text-[var(--color-txt-2)]">
-                    Say hello to start this conversation!
+                    {inChatQuery
+                      ? tr("No matching messages.", "Aucun message correspondant.")
+                      : tr("Say hello to start this conversation!", "Dites bonjour pour démarrer !")}
                   </p>
                 ) : (
-                  messages.map((m) => {
+                  visibleMessages.map((m, idx) => {
                     const mine = m.sender_id === user?.id;
+                    const dayLabel = formatDateHeader(m.sent_at);
+                    const prevDayLabel =
+                      idx > 0
+                        ? formatDateHeader(visibleMessages[idx - 1].sent_at)
+                        : null;
+                    const showDateDivider = dayLabel !== prevDayLabel;
+                    const reactionEntries = Object.entries(m.reactions ?? {}).filter(
+                      ([, ids]) => Array.isArray(ids) && ids.length > 0,
+                    );
                     return (
-                      <div
-                        key={m.id}
-                        className={`flex ${mine ? "justify-end" : "justify-start"}`}
-                      >
+                      <div key={m.id} className="space-y-2">
+                        {showDateDivider && (
+                          <div className="my-2 flex items-center justify-center">
+                            <span className="rounded-full bg-[var(--color-surf-2)] px-3 py-0.5 text-[10.5px] font-semibold text-[var(--color-muted)]">
+                              {dayLabel}
+                            </span>
+                          </div>
+                        )}
                         <div
-                          className="max-w-[78%] rounded-[14px] px-3.5 py-2 text-[12.5px]"
-                          style={
-                            mine
-                              ? { backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }
-                              : {
-                                  backgroundColor: "var(--color-surf-2)",
-                                  color: "var(--color-txt)",
-                                }
-                          }
+                          className={`group flex items-end gap-1.5 ${mine ? "justify-end" : "justify-start"}`}
                         >
-                          <div className="whitespace-pre-wrap">
-                            {m.deleted ? "[Message deleted]" : m.body}
+                          {mine && !m.deleted && !m.pending && (
+                            <div className="hidden items-center gap-1 group-hover:flex">
+                              <button
+                                type="button"
+                                onClick={() => setReplyTarget(m)}
+                                title={tr("Reply", "Répondre")}
+                                className="rounded p-1 text-[11px] text-[var(--color-muted)] hover:bg-[var(--color-surf-2)]"
+                              >
+                                ↩
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteMsg(m.id)}
+                                title={tr("Delete", "Supprimer")}
+                                className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-surf-2)] hover:text-[var(--color-red)]"
+                              >
+                                <AppIcon name="trash" size={13} />
+                              </button>
+                            </div>
+                          )}
+
+                          <div className="max-w-[78%]">
+                            <div
+                              className="rounded-[14px] px-3.5 py-2 text-[12.5px]"
+                              style={
+                                mine
+                                  ? {
+                                      backgroundColor: "var(--color-btn-primary)",
+                                      color: "var(--color-btn-primary-ink)",
+                                    }
+                                  : {
+                                      backgroundColor: "var(--color-surf-2)",
+                                      color: "var(--color-txt)",
+                                    }
+                              }
+                            >
+                              {m.reply_preview && !m.deleted && (
+                                <div className="mb-1.5 rounded-[8px] border-l-2 border-current/50 bg-black/10 px-2 py-1 text-[11px] opacity-85">
+                                  <div className="font-bold">
+                                    {m.reply_preview.sender_name || tr("Reply", "Réponse")}
+                                  </div>
+                                  <div className="truncate">{m.reply_preview.text}</div>
+                                </div>
+                              )}
+                              {!m.deleted && m.image_url && (
+                                <button
+                                  type="button"
+                                  onClick={() => setLightboxUrl(m.image_url)}
+                                  className="mb-1.5 block overflow-hidden rounded-[10px]"
+                                >
+                                  <img
+                                    src={m.image_url}
+                                    alt={m.file_name || "Photo"}
+                                    className="max-h-[240px] w-full rounded-[10px] object-cover"
+                                  />
+                                </button>
+                              )}
+                              {!m.deleted && m.video_url && (
+                                <video
+                                  src={m.video_url}
+                                  controls
+                                  className="mb-1.5 max-h-[240px] w-full rounded-[10px]"
+                                />
+                              )}
+                              {!m.deleted && m.file_url && (
+                                <a
+                                  href={m.file_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="mb-1.5 inline-flex items-center gap-1.5 rounded-[8px] bg-black/15 px-2.5 py-1.5 text-[11.5px] font-semibold underline"
+                                >
+                                  <AppIcon name="fileText" size={14} />
+                                  <span>{m.file_name || tr("Attachment", "Pièce jointe")}</span>
+                                </a>
+                              )}
+                              {(m.deleted || m.body) && (
+                                <div className="whitespace-pre-wrap">
+                                  {m.deleted
+                                    ? tr("[Message deleted]", "[Message supprimé]")
+                                    : m.body}
+                                </div>
+                              )}
+                              <div className="mt-1 flex items-center justify-end gap-1.5 text-[9.5px] opacity-75">
+                                <span>
+                                  {new Date(m.sent_at).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                                {mine && m.pending && (
+                                  <span title={tr("Sending…", "Envoi…")}>◷</span>
+                                )}
+                                {mine && !m.pending && !m.failed && (
+                                  <span title={tr("Sent", "Envoyé")}>✓✓</span>
+                                )}
+                                {mine && m.failed && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void sendOptimisticMessage(m.body, null, m)}
+                                    className="font-bold text-red-200 underline"
+                                  >
+                                    {tr("Retry", "Réessayer")}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            {reactionEntries.length > 0 && (
+                              <div
+                                className={`mt-1 flex flex-wrap gap-1 ${mine ? "justify-end" : "justify-start"}`}
+                              >
+                                {reactionEntries.map(([emoji, ids]) => (
+                                  <button
+                                    key={emoji}
+                                    type="button"
+                                    onClick={() => void handleReactMsg(m, emoji)}
+                                    className="rounded-full border border-[var(--color-border)] bg-[var(--color-surf)] px-1.5 py-0.5 text-[10.5px]"
+                                  >
+                                    {emoji} {ids.length}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          <div className="mt-1 text-[9.5px] opacity-65">
-                            {new Date(m.sent_at).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </div>
+
+                          {!mine && !m.deleted && (
+                            <div className="hidden items-center gap-1 group-hover:flex">
+                              <button
+                                type="button"
+                                onClick={() => setReplyTarget(m)}
+                                title={tr("Reply", "Répondre")}
+                                className="rounded p-1 text-[11px] text-[var(--color-muted)] hover:bg-[var(--color-surf-2)]"
+                              >
+                                ↩
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleReactMsg(m, "❤️")}
+                                title={tr("React", "Réagir")}
+                                className="rounded p-1 text-[11px] hover:bg-[var(--color-surf-2)]"
+                              >
+                                ❤️
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
                   })
                 )}
+                <div ref={threadEndRef} />
               </div>
+
+              {replyTarget && (
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] px-4 py-1.5 text-[11.5px]">
+                  <div className="min-w-0 flex-1 border-l-2 border-[var(--color-primary)] pl-2">
+                    <div className="font-bold text-[var(--color-primary)]">
+                      {tr("Replying to", "Réponse à")} {replyTarget.sender_name}
+                    </div>
+                    <div className="truncate text-[var(--color-txt-2)]">
+                      {replyTarget.body || replyTarget.file_name || "Photo"}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReplyTarget(null)}
+                    className="text-[var(--color-muted)] hover:text-[var(--color-txt)]"
+                  >
+                    <AppIcon name="x" size={14} />
+                  </button>
+                </div>
+              )}
+
               <form
-                onSubmit={(e) => void handleSend(e)}
-                className="flex gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
+                onSubmit={handleSend}
+                className="flex items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
               >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void sendOptimisticMessage(draft, f);
+                  }}
+                />
+                <button
+                  type="button"
+                  title={tr("Attach photo, video or file", "Joindre photo, vidéo ou fichier")}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt-2)] hover:text-[var(--color-primary)]"
+                >
+                  <AppIcon name="upload" size={16} />
+                </button>
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Type a message…"
+                  placeholder={tr("Type a message…", "Écrire un message…")}
                   className="flex-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[12.5px] text-[var(--color-txt)] outline-none"
                 />
                 <button
                   type="submit"
-                  disabled={sending || !draft.trim()}
+                  disabled={!draft.trim()}
                   className="rounded-[10px] px-4 py-2 text-[12px] font-bold disabled:opacity-45"
                   style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
                 >
-                  Send
+                  {tr("Send", "Envoyer")}
                 </button>
               </form>
             </>
           )}
         </div>
       </div>
+
+      {lightboxUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <img
+            src={lightboxUrl}
+            alt="Preview"
+            className="max-h-[90vh] max-w-[90vw] rounded-[12px] object-contain"
+          />
+        </div>
+      )}
 
       {/* Find People Modal */}
       {findOpen && (
@@ -1548,10 +2783,7 @@ const WEEK_DAYS = [
 export function StudyPlanPage() {
   const { isAuthenticated, user, openSignInModal } = useAuth();
   const [slots, setSlots] = useState<PersonalStudySlot[]>([]);
-  const [selectedDay, setSelectedDay] = useState<number>(() => {
-    const d = new Date().getDay();
-    return d === 0 ? 7 : d;
-  });
+  const [editMode, setEditMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -1583,15 +2815,17 @@ export function StudyPlanPage() {
     void loadSlots();
   }, [loadSlots]);
 
-  const openAdd = () => {
+  const openAddAt = (dayNum = 1, startTime = "17:00") => {
     if (!isAuthenticated) {
       openSignInModal();
       return;
     }
+    const [hStr] = startTime.split(":");
+    const endHour = Math.min(23, (Number(hStr) || 17) + 1);
     setEditingSlot(null);
-    setDayDraft(selectedDay);
-    setStartDraft("17:00");
-    setEndDraft("18:30");
+    setDayDraft(dayNum);
+    setStartDraft(startTime);
+    setEndDraft(`${String(endHour).padStart(2, "0")}:00`);
     setActivityDraft("");
     setSubjectDraft("");
     setError(null);
@@ -1647,7 +2881,6 @@ export function StudyPlanPage() {
       }
     }
     setModalOpen(false);
-    setSelectedDay(dayDraft);
     await loadSlots();
   };
 
@@ -1660,54 +2893,51 @@ export function StudyPlanPage() {
     setSlots((prev) => prev.filter((s) => s.id !== id));
   };
 
-  const daySlots = useMemo(
-    () => slots.filter((s) => s.day_of_week === selectedDay),
-    [slots, selectedDay],
+  const calendarSlots = useMemo(
+    () =>
+      slots.map((s) => ({
+        id: s.id,
+        day_of_week: s.day_of_week,
+        start_time: s.start_time,
+        end_time: s.end_time,
+        title: s.activity,
+        subtitle: s.subject,
+      })),
+    [slots],
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-5 sm:px-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {WEEK_DAYS.map((day) => {
-            const count = slots.filter((s) => s.day_of_week === day.num).length;
-            const active = selectedDay === day.num;
-            return (
-              <button
-                key={day.num}
-                type="button"
-                onClick={() => setSelectedDay(day.num)}
-                className="rounded-[10px] border px-3.5 py-1.5 text-[12px] font-bold"
-                style={
-                  active
-                    ? {
-                        backgroundColor: "var(--color-shell-accent)",
-                        borderColor: "var(--color-shell-accent)",
-                        color: "var(--color-shell-accent-ink)",
-                      }
-                    : {
-                        backgroundColor: "var(--color-surf)",
-                        borderColor: "var(--color-border)",
-                        color: "var(--color-txt-2)",
-                      }
-                }
-              >
-                {day.short}
-                {count > 0 ? ` (${count})` : ""}
-              </button>
-            );
-          })}
+        <div>
+          <h2 className="text-[16px] font-bold text-[var(--color-txt)]">
+            Weekly Study Timetable
+          </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-[12px] font-bold text-white"
-          style={{ backgroundColor: "var(--color-brand-bar)" }}
-        >
-          <AppIcon name="plus" size={15} />
-          <span>Add Study Block</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => setEditMode((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-[12px] font-bold"
+              style={
+                editMode
+                  ? {
+                      backgroundColor: "var(--color-shell-accent)",
+                      color: "var(--color-shell-accent-ink)",
+                    }
+                  : {
+                      backgroundColor: "var(--color-brand-bar)",
+                      color: "#FFFFFF",
+                    }
+              }
+            >
+              <AppIcon name="edit" size={14} />
+              <span>{editMode ? "Done Editing" : "Edit Timetable"}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -1719,12 +2949,8 @@ export function StudyPlanPage() {
       {!isAuthenticated ? (
         <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
-            Sign in to create your Personal Study Timetable
+            Sign in to view and edit your Weekly Study Timetable
           </h2>
-          <p className="mt-1 text-[12.5px] text-[var(--color-txt-2)]">
-            Your personal study blocks sync directly with your {BRAND.appName} account
-            across web and mobile.
-          </p>
           <button
             type="button"
             onClick={openSignInModal}
@@ -1738,61 +2964,18 @@ export function StudyPlanPage() {
         <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading your study timetable…
         </div>
-      ) : daySlots.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
-          <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
-            No study blocks on{" "}
-            {WEEK_DAYS.find((d) => d.num === selectedDay)?.full}
-          </h2>
-          <p className="mt-1 text-[12.5px] text-[var(--color-txt-2)]">
-            Click &ldquo;Add Study Block&rdquo; to schedule revision sessions.
-          </p>
-        </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          {daySlots.map((slot) => (
-            <div
-              key={slot.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className="h-10 w-1 rounded-full"
-                  style={{ backgroundColor: "var(--color-green)" }}
-                />
-                <div>
-                  <div className="text-[11px] font-bold text-[var(--color-primary)]">
-                    {slot.start_time} – {slot.end_time}
-                  </div>
-                  <div className="text-[14px] font-bold text-[var(--color-txt)]">
-                    {slot.activity}
-                  </div>
-                  {slot.subject && (
-                    <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                      Subject: {slot.subject}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => openEdit(slot)}
-                  className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--color-txt)]"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(slot.id)}
-                  className="rounded-[8px] bg-[var(--color-red-bg)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--color-red)]"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <WeeklyTimetableGrid
+          slots={calendarSlots}
+          editMode={editMode}
+          daysCount={7}
+          onSelectSlot={(calSlot) => {
+            const match = slots.find((s) => s.id === calSlot.id);
+            if (match) openEdit(match);
+          }}
+          onDeleteSlot={(id) => void handleDelete(id)}
+          onClickEmptyCell={(dayNum, startTime) => openAddAt(dayNum, startTime)}
+        />
       )}
 
       {/* Add / Edit Personal Study Slot Modal */}

@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { BRAND } from '../config/brand';
 import { extractDeltaText } from './learningApi';
+import { uploadStorageFile } from './libraryApi';
 import { markdownToQuillDelta } from '../lib/articleContent';
 import type { AcademicContent } from '../types/models';
 
@@ -32,6 +33,7 @@ export interface ArticleComment {
   author_id: string;
   author_name: string;
   author_photo_url: string | null;
+  parent_comment_id: string | null;
   body: string;
   created_at: string;
 }
@@ -258,6 +260,7 @@ export async function fetchArticleComments(articleId: string): Promise<ArticleCo
     author_id: String(c.author_id),
     author_name: String(c.author_name ?? 'User'),
     author_photo_url: c.author_photo_url ? String(c.author_photo_url) : null,
+    parent_comment_id: c.parent_comment_id ? String(c.parent_comment_id) : null,
     body: String(c.body ?? ''),
     created_at: String(c.created_at ?? ''),
   }));
@@ -268,6 +271,7 @@ export async function postArticleComment(input: {
   authorId: string;
   authorName: string;
   authorPhotoUrl: string | null;
+  parentCommentId?: string | null;
   body: string;
 }): Promise<{ error: string | null }> {
   const { error } = await supabase.rpc('post_article_comment', {
@@ -275,7 +279,7 @@ export async function postArticleComment(input: {
     p_author_id: input.authorId,
     p_author_name: input.authorName,
     p_author_photo_url: input.authorPhotoUrl,
-    p_parent_comment_id: null,
+    p_parent_comment_id: input.parentCommentId ?? null,
     p_body: input.body.trim(),
   });
   if (error) return { error: error.message };
@@ -440,6 +444,337 @@ export async function createClubPost(input: {
   return { error: null };
 }
 
+export interface ClubMemberRecord {
+  club_id: string;
+  user_id: string;
+  name: string;
+  photo_url: string | null;
+  role: string;
+  joined_at: string;
+}
+
+export interface ClubDiscussionRecord {
+  id: string;
+  club_id: string;
+  author_id: string | null;
+  author_name: string;
+  author_photo_url: string | null;
+  title: string;
+  body: string;
+  reply_count: number;
+  created_at: string;
+}
+
+export interface ClubDiscussionReplyRecord {
+  id: string;
+  discussion_id: string;
+  author_id: string | null;
+  author_name: string;
+  author_photo_url: string | null;
+  body: string;
+  created_at: string;
+}
+
+export interface ClubMessageRecord {
+  id: string;
+  club_id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_photo_url: string | null;
+  body: string;
+  image_url: string | null;
+  video_url: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  created_at: string;
+  pending?: boolean;
+  failed?: boolean;
+}
+
+export interface ClubResourceRecord {
+  id: string;
+  club_id: string;
+  title: string;
+  description: string;
+  url: string;
+  is_file: boolean;
+  uploader_name: string;
+  created_at: string;
+}
+
+export interface ClubEventRecord {
+  id: string;
+  club_id: string;
+  title: string;
+  description: string;
+  start_at: string;
+  location: string;
+  creator_name: string;
+  rsvp_count: number;
+}
+
+export async function fetchClubById(clubId: string): Promise<ClubRecord | null> {
+  const { data } = await supabase
+    .from('clubs')
+    .select('*')
+    .eq('id', clubId)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    id: String(data.id),
+    name: String(data.name ?? 'Study Group'),
+    description: String(data.description ?? ''),
+    category: String(data.category ?? 'General'),
+    emoji: String(data.emoji ?? '🎓'),
+    member_count: Number(data.member_count ?? 1),
+    requires_approval: Boolean(data.requires_approval),
+    institution_id: data.institution_id ? String(data.institution_id) : null,
+  };
+}
+
+export async function fetchClubMembers(clubId: string): Promise<ClubMemberRecord[]> {
+  const { data } = await supabase
+    .from('club_members')
+    .select('*')
+    .eq('club_id', clubId)
+    .order('joined_at', { ascending: true })
+    .limit(200);
+  return (data ?? []).map((m) => ({
+    club_id: String(m.club_id),
+    user_id: String(m.user_id),
+    name: String(m.name ?? 'Member'),
+    photo_url: m.photo_url ? String(m.photo_url) : null,
+    role: String(m.role ?? 'member'),
+    joined_at: String(m.joined_at ?? ''),
+  }));
+}
+
+export async function fetchClubDiscussions(clubId: string): Promise<ClubDiscussionRecord[]> {
+  const { data } = await supabase
+    .from('club_discussions')
+    .select('*')
+    .eq('club_id', clubId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  return (data ?? []).map((d) => ({
+    id: String(d.id),
+    club_id: String(d.club_id),
+    author_id: d.author_id ? String(d.author_id) : null,
+    author_name: String(d.author_name ?? 'Member'),
+    author_photo_url: d.author_photo_url ? String(d.author_photo_url) : null,
+    title: String(d.title ?? ''),
+    body: String(d.body ?? ''),
+    reply_count: Number(d.reply_count ?? 0),
+    created_at: String(d.created_at ?? ''),
+  }));
+}
+
+export async function createClubDiscussion(input: {
+  clubId: string;
+  authorId: string;
+  authorName: string;
+  authorPhotoUrl: string | null;
+  title: string;
+  body: string;
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase.from('club_discussions').insert({
+    club_id: input.clubId,
+    author_id: input.authorId,
+    author_name: input.authorName,
+    author_photo_url: input.authorPhotoUrl,
+    title: input.title.trim(),
+    body: input.body.trim(),
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function fetchClubDiscussionReplies(
+  discussionId: string,
+): Promise<ClubDiscussionReplyRecord[]> {
+  const { data } = await supabase
+    .from('club_discussion_replies')
+    .select('*')
+    .eq('discussion_id', discussionId)
+    .order('created_at', { ascending: true })
+    .limit(150);
+  return (data ?? []).map((r) => ({
+    id: String(r.id),
+    discussion_id: String(r.discussion_id),
+    author_id: r.author_id ? String(r.author_id) : null,
+    author_name: String(r.author_name ?? 'Member'),
+    author_photo_url: r.author_photo_url ? String(r.author_photo_url) : null,
+    body: String(r.body ?? ''),
+    created_at: String(r.created_at ?? ''),
+  }));
+}
+
+export async function addClubDiscussionReply(input: {
+  discussionId: string;
+  authorName: string;
+  authorPhotoUrl: string | null;
+  isStaff: boolean;
+  body: string;
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('add_club_discussion_reply', {
+    p_discussion_id: input.discussionId,
+    p_author_name: input.authorName,
+    p_author_photo_url: input.authorPhotoUrl,
+    p_author_is_staff: input.isStaff,
+    p_body: input.body.trim(),
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function fetchClubMessages(clubId: string): Promise<ClubMessageRecord[]> {
+  const { data } = await supabase
+    .from('club_messages')
+    .select('*')
+    .eq('club_id', clubId)
+    .eq('deleted', false)
+    .order('created_at', { ascending: true })
+    .limit(150);
+  return (data ?? []).map((m) => ({
+    id: String(m.id),
+    club_id: String(m.club_id),
+    sender_id: String(m.sender_id ?? ''),
+    sender_name: String(m.sender_name ?? 'Member'),
+    sender_photo_url: m.sender_photo_url ? String(m.sender_photo_url) : null,
+    body: String(m.body ?? ''),
+    image_url: m.image_url ? String(m.image_url) : null,
+    video_url: m.video_url ? String(m.video_url) : null,
+    file_url: m.file_url ? String(m.file_url) : null,
+    file_name: m.file_name ? String(m.file_name) : null,
+    created_at: String(m.created_at ?? ''),
+  }));
+}
+
+export async function sendClubMessage(input: {
+  clubId: string;
+  senderId: string;
+  senderName: string;
+  senderPhotoUrl: string | null;
+  body: string;
+  imageUrl?: string | null;
+  videoUrl?: string | null;
+  fileUrl?: string | null;
+  fileName?: string | null;
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase.from('club_messages').insert({
+    club_id: input.clubId,
+    sender_id: input.senderId,
+    sender_name: input.senderName,
+    sender_photo_url: input.senderPhotoUrl,
+    body: input.body.trim(),
+    image_url: input.imageUrl ?? null,
+    video_url: input.videoUrl ?? null,
+    file_url: input.fileUrl ?? null,
+    file_name: input.fileName ?? null,
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function fetchClubResources(clubId: string): Promise<ClubResourceRecord[]> {
+  const { data } = await supabase
+    .from('club_resources')
+    .select('*')
+    .eq('club_id', clubId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  return (data ?? []).map((r) => ({
+    id: String(r.id),
+    club_id: String(r.club_id),
+    title: String(r.title ?? ''),
+    description: String(r.description ?? ''),
+    url: String(r.url ?? ''),
+    is_file: Boolean(r.is_file),
+    uploader_name: String(r.uploader_name ?? 'Member'),
+    created_at: String(r.created_at ?? ''),
+  }));
+}
+
+export async function createClubResource(input: {
+  clubId: string;
+  title: string;
+  description: string;
+  file?: File | null;
+  url?: string;
+  uploaderId: string;
+  uploaderName: string;
+  uploaderPhotoUrl: string | null;
+}): Promise<{ error: string | null }> {
+  let finalUrl = input.url?.trim() || '';
+  let isFile = false;
+  if (input.file) {
+    const up = await uploadStorageFile(input.file, `clubs/${input.clubId}`);
+    if (up.error || !up.url) return { error: up.error ?? 'Resource upload failed.' };
+    finalUrl = up.url;
+    isFile = true;
+  }
+  if (!finalUrl) return { error: 'Provide a file or link URL.' };
+  const { error } = await supabase.from('club_resources').insert({
+    club_id: input.clubId,
+    title: input.title.trim() || input.file?.name || 'Resource',
+    description: input.description.trim() || null,
+    url: finalUrl,
+    is_file: isFile,
+    uploader_id: input.uploaderId,
+    uploader_name: input.uploaderName,
+    uploader_photo_url: input.uploaderPhotoUrl,
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function fetchClubEvents(clubId: string): Promise<ClubEventRecord[]> {
+  const { data } = await supabase
+    .from('club_events')
+    .select('*')
+    .eq('club_id', clubId)
+    .order('start_at', { ascending: true })
+    .limit(60);
+  return (data ?? []).map((e) => ({
+    id: String(e.id),
+    club_id: String(e.club_id),
+    title: String(e.title ?? ''),
+    description: String(e.description ?? ''),
+    start_at: String(e.start_at ?? ''),
+    location: String(e.location ?? ''),
+    creator_name: String(e.creator_name ?? 'Coordinator'),
+    rsvp_count: Number(e.rsvp_count ?? 0),
+  }));
+}
+
+export async function createClubEvent(input: {
+  clubId: string;
+  title: string;
+  description: string;
+  startAt: string;
+  location: string;
+  creatorId: string;
+  creatorName: string;
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase.from('club_events').insert({
+    club_id: input.clubId,
+    title: input.title.trim(),
+    description: input.description.trim() || null,
+    start_at: input.startAt,
+    location: input.location.trim() || null,
+    creator_id: input.creatorId,
+    creator_name: input.creatorName,
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function toggleClubEventRsvp(
+  eventId: string,
+  going: boolean,
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('toggle_club_event_rsvp', {
+    p_event_id: eventId,
+    p_going: going,
+  });
+  return { error: error ? error.message : null };
+}
+
 // ─── Direct Messaging ───────────────────────────────────────────────────────
 
 export interface ConversationRecord {
@@ -449,7 +784,14 @@ export interface ConversationRecord {
   participant_photos: Record<string, string | null>;
   last_message_text: string | null;
   last_message_at: string | null;
+  last_message_sender_id: string | null;
   unread_count: Record<string, number>;
+  status: 'accepted' | 'pending' | 'declined';
+  requested_by: string | null;
+  is_group: boolean;
+  title: string | null;
+  active_at: Record<string, string>;
+  typing_at: Record<string, string>;
 }
 
 export interface DirectMessageRecord {
@@ -460,6 +802,17 @@ export interface DirectMessageRecord {
   body: string;
   deleted: boolean;
   sent_at: string;
+  image_url: string | null;
+  video_url: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  client_message_id: string | null;
+  reply_to_id: string | null;
+  reply_preview: { sender_name?: string; text?: string } | null;
+  reactions: Record<string, string[]>;
+  read_by: string[];
+  pending?: boolean;
+  failed?: boolean;
 }
 
 export interface PublicUserHit {
@@ -489,7 +842,14 @@ export async function fetchConversations(userId: string): Promise<{
       participant_photos: (c.participant_photos ?? {}) as Record<string, string | null>,
       last_message_text: c.last_message_text ? String(c.last_message_text) : null,
       last_message_at: c.last_message_at ? String(c.last_message_at) : null,
+      last_message_sender_id: c.last_message_sender_id ? String(c.last_message_sender_id) : null,
       unread_count: (c.unread_count ?? {}) as Record<string, number>,
+      status: (c.status || 'accepted') as ConversationRecord['status'],
+      requested_by: c.requested_by ? String(c.requested_by) : null,
+      is_group: Boolean(c.is_group),
+      title: c.title ? String(c.title) : null,
+      active_at: (c.active_at ?? {}) as Record<string, string>,
+      typing_at: (c.typing_at ?? {}) as Record<string, string>,
     })),
     error: null,
   };
@@ -511,7 +871,34 @@ export async function fetchDirectMessages(conversationId: string): Promise<Direc
     body: String(m.body ?? ''),
     deleted: Boolean(m.deleted),
     sent_at: String(m.sent_at ?? ''),
+    image_url: m.image_url ? String(m.image_url) : null,
+    video_url: m.video_url ? String(m.video_url) : null,
+    file_url: m.file_url ? String(m.file_url) : null,
+    file_name: m.file_name ? String(m.file_name) : null,
+    client_message_id: m.client_message_id ? String(m.client_message_id) : null,
+    reply_to_id: m.reply_to_id ? String(m.reply_to_id) : null,
+    reply_preview: (m.reply_preview ?? null) as { sender_name?: string; text?: string } | null,
+    reactions: (m.reactions ?? {}) as Record<string, string[]>,
+    read_by: Array.isArray(m.read_by) ? m.read_by.map(String) : [],
   }));
+}
+
+export async function uploadChatAttachment(
+  conversationId: string,
+  file: File,
+): Promise<{ url: string | null; kind: 'image' | 'video' | 'file'; error: string | null }> {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+  const kind: 'image' | 'video' | 'file' = isImage ? 'image' : isVideo ? 'video' : 'file';
+  const folder = isImage || isVideo ? 'chat_media' : 'chat_files';
+  const path = `${folder}/${conversationId}/${Date.now()}_${safeName}`;
+  const { error } = await supabase.storage
+    .from('app-content')
+    .upload(path, file, { upsert: true });
+  if (error) return { url: null, kind, error: error.message };
+  const { data } = supabase.storage.from('app-content').getPublicUrl(path);
+  return { url: data.publicUrl, kind, error: null };
 }
 
 export async function sendDirectMessage(input: {
@@ -519,23 +906,39 @@ export async function sendDirectMessage(input: {
   senderId: string;
   senderName: string;
   body: string;
+  imageUrl?: string | null;
+  videoUrl?: string | null;
+  fileUrl?: string | null;
+  fileName?: string | null;
+  clientMessageId?: string | null;
+  replyToId?: string | null;
+  replyPreview?: { sender_name?: string; text?: string } | null;
 }): Promise<{ error: string | null }> {
   const cleanBody = input.body.trim();
+  const preview =
+    cleanBody.slice(0, 120) ||
+    (input.imageUrl
+      ? '📷 Photo'
+      : input.videoUrl
+        ? '🎥 Video'
+        : input.fileName
+          ? `📎 ${input.fileName}`
+          : '');
   const { error: rpcErr } = await supabase.rpc('send_chat_message_v2', {
     p_conversation_id: input.conversationId,
     p_sender_id: input.senderId,
     p_sender_name: input.senderName,
     p_body: cleanBody,
-    p_image_url: null,
-    p_video_url: null,
-    p_file_url: null,
-    p_file_name: null,
+    p_image_url: input.imageUrl ?? null,
+    p_video_url: input.videoUrl ?? null,
+    p_file_url: input.fileUrl ?? null,
+    p_file_name: input.fileName ?? null,
     p_shared_type: null,
     p_shared_id: null,
     p_shared_title: null,
     p_shared_subtitle: null,
     p_shared_thumbnail_url: null,
-    p_preview: cleanBody.slice(0, 120),
+    p_preview: preview,
     p_recipient_id: null,
   });
   if (!rpcErr) return { error: null };
@@ -546,8 +949,55 @@ export async function sendDirectMessage(input: {
     sender_id: input.senderId,
     sender_name: input.senderName,
     body: cleanBody,
+    image_url: input.imageUrl ?? null,
+    video_url: input.videoUrl ?? null,
+    file_url: input.fileUrl ?? null,
+    file_name: input.fileName ?? null,
+    client_message_id: input.clientMessageId ?? null,
+    reply_to_id: input.replyToId ?? null,
+    reply_preview: input.replyPreview ?? null,
   });
   return { error: insErr ? insErr.message : null };
+}
+
+export async function deleteDirectMessage(messageId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('direct_messages')
+    .update({ deleted: true, body: '' })
+    .eq('id', messageId);
+  return { error: error ? error.message : null };
+}
+
+export async function toggleDirectMessageReaction(
+  messageId: string,
+  emoji: string,
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('toggle_message_reaction', {
+    p_message_id: messageId,
+    p_emoji: emoji,
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function pingConversationActive(
+  conversationId: string,
+  userId: string,
+): Promise<void> {
+  try {
+    const { data } = await supabase
+      .from('conversations')
+      .select('active_at')
+      .eq('id', conversationId)
+      .maybeSingle();
+    const active = { ...((data?.active_at ?? {}) as Record<string, string>) };
+    active[userId] = new Date().toISOString();
+    await supabase
+      .from('conversations')
+      .update({ active_at: active })
+      .eq('id', conversationId);
+  } catch {
+    // best-effort presence heartbeat
+  }
 }
 
 export async function searchPeople(query: string): Promise<PublicUserHit[]> {
@@ -578,6 +1028,24 @@ export async function searchPeople(query: string): Promise<PublicUserHit[]> {
   }));
 }
 
+export async function acceptConversationRequest(
+  conversationId: string,
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('accept_conversation_request', {
+    p_conversation_id: conversationId,
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function declineConversationRequest(
+  conversationId: string,
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('decline_conversation_request', {
+    p_conversation_id: conversationId,
+  });
+  return { error: error ? error.message : null };
+}
+
 export async function startDirectConversation(input: {
   myId: string;
   myName: string;
@@ -596,12 +1064,19 @@ export async function startDirectConversation(input: {
   );
   if (exact) return { conversationId: String(exact.id), error: null };
 
-  // Try RPC first
+  // Try canonical RPC signature (p_other), then legacy signature (p_other_user_id)
   const { data: rpcId, error: rpcErr } = await supabase.rpc('get_or_create_direct_conversation', {
-    p_other_user_id: input.other.id,
+    p_other: input.other.id,
   });
   if (!rpcErr && rpcId) {
     return { conversationId: String(rpcId), error: null };
+  }
+
+  const { data: rpcId2, error: rpcErr2 } = await supabase.rpc('get_or_create_direct_conversation', {
+    p_other_user_id: input.other.id,
+  });
+  if (!rpcErr2 && rpcId2) {
+    return { conversationId: String(rpcId2), error: null };
   }
 
   // Direct insert fallback
@@ -618,12 +1093,17 @@ export async function startDirectConversation(input: {
         [input.other.id]: input.other.photo_url,
       },
       unread_count: { [input.myId]: 0, [input.other.id]: 0 },
+      status: 'pending',
+      requested_by: input.myId,
     })
     .select('id')
     .single();
 
   if (error || !inserted) {
-    return { conversationId: null, error: error?.message ?? 'Could not start conversation.' };
+    return {
+      conversationId: null,
+      error: error?.message ?? rpcErr?.message ?? 'Could not start conversation.',
+    };
   }
   return { conversationId: String(inserted.id), error: null };
 }

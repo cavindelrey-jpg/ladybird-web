@@ -1069,6 +1069,7 @@ export interface SchoolMarkRecord {
   class_level: string;
   subject: string;
   teacher_name: string;
+  teacher_remark?: string;
   sequence: string;
   academic_year: string;
   score: number;
@@ -1103,6 +1104,7 @@ export async function fetchSchoolMarks(params: {
       class_level: String(m.class_level ?? ''),
       subject: String(m.subject ?? ''),
       teacher_name: String(m.teacher_name ?? ''),
+      teacher_remark: m.teacher_remark ? String(m.teacher_remark) : '',
       sequence: String(m.sequence ?? 't1s1'),
       academic_year: String(m.academic_year ?? ''),
       score: Number(m.score ?? 0),

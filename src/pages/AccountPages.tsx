@@ -6,58 +6,162 @@ import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { formatRoleLabel } from "../types/models";
+import {
+  applyThemePreference,
+  getThemePreference,
+  usePortalLocale,
+  type AppLanguage,
+  type ThemePreference,
+} from "../lib/i18n";
 
 export function SettingsPage() {
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof document === "undefined") return false;
-    return document.documentElement.getAttribute("data-theme") === "dark";
-  });
+  const { isAuthenticated, user, profile, openSignInModal, refreshProfile } = useAuth();
+  const { language, setLanguage, tr } = usePortalLocale();
+  const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
+  const [voucherCode, setVoucherCode] = useState("");
+  const [redeeming, setRedeeming] = useState(false);
+  const [redeemFeedback, setRedeemFeedback] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const handleRedeemVoucher = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAuthenticated || !user) {
+      openSignInModal();
+      return;
+    }
+    const clean = voucherCode.trim().toUpperCase();
+    if (!clean) {
+      setRedeemFeedback({ tone: "err", text: tr("Enter a voucher code.", "Saisissez un code.") });
+      return;
+    }
+    setRedeeming(true);
+    setRedeemFeedback(null);
+    let errMsg: string | null = null;
+    if (clean.startsWith("ACPR-")) {
+      const { error } = await supabase.rpc("redeem_academia_premium_voucher", { p_code: clean });
+      if (error) errMsg = error.message;
+    } else {
+      const primary = await supabase.rpc("redeem_academia_voucher", {
+        p_code: clean,
+        p_expected_prefix: BRAND.voucherPrefix,
+      });
+      if (primary.error) {
+        const fallback = await supabase.rpc("redeem_academia_premium_voucher", { p_code: clean });
+        if (fallback.error) errMsg = primary.error.message;
+      }
+    }
+    setRedeeming(false);
+    if (errMsg) {
+      setRedeemFeedback({ tone: "err", text: errMsg });
+      return;
+    }
+    setVoucherCode("");
+    await refreshProfile();
+    setRedeemFeedback({
+      tone: "ok",
+      text: tr("Account upgraded! Premium access is now active.", "Compte mis à niveau ! Accès Premium activé."),
+    });
+  };
 
   useEffect(() => {
-    const sync = () => {
-      setIsDark(document.documentElement.getAttribute("data-theme") === "dark");
-    };
+    const sync = () => setThemePref(getThemePreference());
     window.addEventListener("portal-theme-change", sync);
     return () => window.removeEventListener("portal-theme-change", sync);
   }, []);
 
-  const handleToggleTheme = () => {
-    const next = !isDark;
-    const val = next ? "dark" : "light";
-    setIsDark(next);
-    document.documentElement.setAttribute("data-theme", val);
-    try {
-      localStorage.setItem(BRAND.themeStorageKey, val);
-    } catch {
-      // ignore storage errors
-    }
-    window.dispatchEvent(new Event("portal-theme-change"));
+  const handleSelectTheme = (pref: ThemePreference) => {
+    setThemePref(pref);
+    applyThemePreference(pref);
   };
 
   return (
     <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-4 py-5 sm:px-7">
       <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
-          Account &amp; Portal Preferences
+          {tr("Account & Portal Preferences", "Préférences du compte et du portail")}
         </h2>
         <div className="mt-3 divide-y divide-[var(--color-border)]">
-          <div className="flex items-center justify-between gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div>
               <div className="text-[13px] font-medium text-[var(--color-txt)]">
-                Appearance
+                {tr("Appearance", "Apparence")}
               </div>
               <div className="text-[12px] text-[var(--color-txt-2)]">
-                Currently using {isDark ? "Dark" : "Light"} mode
+                {themePref === "dark"
+                  ? tr("Dark mode active", "Mode sombre activé")
+                  : themePref === "system"
+                    ? tr("Following system appearance", "Suit le thème du système")
+                    : tr("Light mode active", "Mode clair activé")}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleToggleTheme}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 text-[12px] font-medium text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf-3)]"
-            >
-              <AppIcon name={isDark ? "sun" : "moon"} size={14} />
-              <span>{isDark ? "Switch to Light" : "Switch to Dark"}</span>
-            </button>
+            <div className="inline-flex rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-1">
+              {(
+                [
+                  ["light", tr("Light", "Clair")],
+                  ["dark", tr("Dark", "Sombre")],
+                  ["system", tr("System", "Système")],
+                ] as Array<[ThemePreference, string]>
+              ).map(([pref, label]) => {
+                const active = themePref === pref;
+                return (
+                  <button
+                    key={pref}
+                    type="button"
+                    onClick={() => handleSelectTheme(pref)}
+                    className="rounded-[7px] px-3 py-1.5 text-[12px] font-semibold transition-colors"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: "var(--color-btn-primary)",
+                            color: "var(--color-btn-primary-ink)",
+                          }
+                        : { color: "var(--color-txt-2)" }
+                    }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                {tr("App Language", "Langue de l'application")}
+              </div>
+              <div className="text-[12px] text-[var(--color-txt-2)]">
+                {tr("Switch instantly between English and Français", "Passez instantanément de l'anglais au français")}
+              </div>
+            </div>
+            <div className="inline-flex rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-1">
+              {(
+                [
+                  ["system", tr("System", "Système")],
+                  ["en", "English"],
+                  ["fr", "Français"],
+                ] as Array<[AppLanguage, string]>
+              ).map(([lang, label]) => {
+                const active = language === lang;
+                return (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setLanguage(lang)}
+                    className="rounded-[7px] px-3 py-1.5 text-[12px] font-semibold transition-colors"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: "var(--color-btn-primary)",
+                            color: "var(--color-btn-primary-ink)",
+                          }
+                        : { color: "var(--color-txt-2)" }
+                    }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <Link
@@ -99,6 +203,60 @@ export function SettingsPage() {
           </Link>
         </div>
       </section>
+
+      {!profile?.is_premium && (
+        <section
+          id="upgrade"
+          className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
+                {tr("Upgrade Account", "Mettre à niveau le compte")}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-[var(--color-txt-2)]">
+                {tr(
+                  `Redeem an official voucher code (e.g. ${BRAND.voucherPrefix}-I-7K492X-G) to unlock full access immediately.`,
+                  `Utilisez un code officiel (ex. ${BRAND.voucherPrefix}-I-7K492X-G) pour débloquer l'accès complet.`,
+                )}
+              </p>
+            </div>
+          </div>
+          <form onSubmit={(e) => void handleRedeemVoucher(e)} className="mt-3 flex flex-wrap gap-2">
+            <input
+              value={voucherCode}
+              onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+              placeholder={`${BRAND.voucherPrefix}-I-7K492X-G`}
+              className="min-w-[200px] flex-1 rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 font-mono text-[13px] font-semibold uppercase tracking-wider text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
+            />
+            <button
+              type="submit"
+              disabled={redeeming}
+              className="rounded-[9px] px-4 py-2 text-[12.5px] font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+              style={{
+                backgroundColor: "var(--color-btn-primary)",
+                color: "var(--color-btn-primary-ink)",
+              }}
+            >
+              {redeeming
+                ? tr("Activating…", "Activation…")
+                : tr("Activate Upgrade", "Activer")}
+            </button>
+          </form>
+          {redeemFeedback && (
+            <div
+              className="mt-2.5 rounded-[8px] px-3 py-2 text-[12px] font-semibold"
+              style={
+                redeemFeedback.tone === "ok"
+                  ? { backgroundColor: "var(--color-green-bg)", color: "var(--color-green)" }
+                  : { backgroundColor: "var(--color-red-bg)", color: "var(--color-red)" }
+              }
+            >
+              {redeemFeedback.text}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
