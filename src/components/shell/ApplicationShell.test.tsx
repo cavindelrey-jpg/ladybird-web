@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../../context/AuthContext";
+import { SignInModal } from "../auth/SignInModal";
 import { AppRoutes } from "../../router";
 import type { AppUserProfile } from "../../types/models";
 import { DEFAULT_INSTITUTION_ID } from "../../lib/schoolId";
@@ -35,6 +36,7 @@ function renderAt(path: string, profile: AppUserProfile | null = null) {
     <AuthProvider initialProfileOverride={profile}>
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
+        <SignInModal />
       </MemoryRouter>
     </AuthProvider>,
   );
@@ -92,5 +94,25 @@ describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Bl
     expect(screen.getByText("Ladybird Website Administration")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Voucher Desk/i }));
     expect(screen.getByText("Mint Access Vouchers")).toBeInTheDocument();
+  });
+
+  it("opens guided Create Account onboarding modal for guests and moves from Step 1 to Step 2", () => {
+    renderAt("/");
+
+    const createButtons = screen.getAllByRole("button", {
+      name: /Create Account/i,
+    });
+    fireEvent.click(createButtons[0]);
+
+    expect(screen.getByText(/Join Ladybird/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/I have a Ladybird Access Code/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Join Free \(No Code Yet\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(/Join Free \(No Code Yet\)/i));
+    expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Create Password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Your Class/i)).toBeInTheDocument();
   });
 });

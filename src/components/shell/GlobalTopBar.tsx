@@ -33,7 +33,8 @@ export function GlobalTopBar({
   onGoBack,
   onGoForward,
 }: GlobalTopBarProps) {
-  const { isSignedIn, profile, openSignInModal, signOut } = useAuth();
+  const { isSignedIn, profile, openSignInModal, openSignUpModal, signOut } =
+    useAuth();
   const { isFrench, tr } = usePortalLocale();
   const {
     isOnline,
@@ -382,17 +383,29 @@ export function GlobalTopBar({
         </button>
 
         {!isSignedIn ? (
-          <button
-            type="button"
-            onClick={openSignInModal}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-opacity hover:opacity-90"
-            style={{
-              backgroundColor: "var(--color-shell-accent)",
-              color: "var(--color-shell-accent-ink)",
-            }}
-          >
-            <span>Sign In</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={openSignUpModal}
+              className="hidden h-9 shrink-0 items-center rounded-[8px] border px-3.5 text-[13px] font-medium text-[var(--color-shell-text)] transition-colors hover:bg-[var(--color-shell-raised)] sm:inline-flex"
+              style={{
+                borderColor: "var(--color-shell-input-border)",
+              }}
+            >
+              <span>Create Account</span>
+            </button>
+            <button
+              type="button"
+              onClick={openSignInModal}
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: "var(--color-shell-accent)",
+                color: "var(--color-shell-accent-ink)",
+              }}
+            >
+              <span>Sign In</span>
+            </button>
+          </div>
         ) : (
           <>
             <Link

@@ -24,6 +24,15 @@ import {
   type UserRole,
 } from "../types/models";
 
+export interface VerifiedVoucherInfo {
+  code: string;
+  type: "school" | "academia";
+  role: string;
+  schoolId: string | null;
+  schoolName: string | null;
+  premiumTier: string;
+}
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -48,12 +57,26 @@ interface AuthContextValue {
   canAccessAdmin: boolean;
   isSuperAdmin: boolean;
   signInModalOpen: boolean;
+  signInModalMode: "signin" | "signup";
   openSignInModal: () => void;
+  openSignUpModal: () => void;
   closeSignInModal: () => void;
   signInWithPassword: (
     email: string,
     password: string,
   ) => Promise<string | null>;
+  validateVoucherCode: (rawCode: string) => Promise<{
+    info: VerifiedVoucherInfo | null;
+    error: string | null;
+  }>;
+  signUpWithPassword: (payload: {
+    name: string;
+    email: string;
+    password: string;
+    classLevel?: string;
+    voucherCode?: string;
+    verifiedVoucher?: VerifiedVoucherInfo | null;
+  }) => Promise<{ error: string | null; requiresEmailConfirmation?: boolean }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfilePhoto: (
@@ -153,6 +176,9 @@ export function AuthProvider({
   });
   const [loading, setLoading] = useState(!hasTestOverride);
   const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [signInModalMode, setSignInModalMode] = useState<"signin" | "signup">(
+    "signin",
+  );
   const [selectedSchoolId, setSelectedSchoolIdState] = useState<string | null>(
     () => {
       try {
@@ -444,15 +470,249 @@ export function AuthProvider({
   const signInWithPassword = useCallback(
     async (email: string, password: string): Promise<string | null> => {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
       });
-      if (error) return error.message;
+      if (error) {
+        const msg = error.message.toLowerCase();
+        if (msg.includes("invalid login credentials")) {
+          return "Incorrect email or password. Please check your details and try again.";
+        }
+        if (msg.includes("email not confirmed")) {
+          return "Please confirm your email address using the link sent to your inbox, then sign in.";
+        }
+        return error.message;
+      }
       if (data.user) {
         await loadUserProfile(data.user);
       }
       setSignInModalOpen(false);
       return null;
+    },
+    [loadUserProfile],
+  );
+
+  const validateVoucherCode = useCallback(
+    async (
+      rawCode: string,
+    ): Promise<{
+      info: VerifiedVoucherInfo | null;
+      error: string | null;
+    }> => {
+      const clean = rawCode.trim().toUpperCase();
+      if (!clean) {
+        return { info: null, error: "Please enter your activation code." };
+      }
+      try {
+        const { data, error } = await supabase.rpc("validate_voucher_code", {
+          p_code: clean,
+          p_expected_prefix: BRAND.voucherPrefix,
+        });
+        if (error) {
+          return { info: null, error: error.message };
+        }
+        const rows = Array.isArray(data)
+          ? (data as Array<Record<string, unknown>>)
+          : [];
+        if (rows.length === 0) {
+          return {
+            info: null,
+            error: "No active voucher found for that code. Double-check and try again.",
+          };
+        }
+        const row = rows[0];
+        const valid = Boolean(row.out_valid);
+        const err = row.out_error ? String(row.out_error) : null;
+        if (!valid || err) {
+          return {
+            info: null,
+            error: err || "This code is invalid, revoked, or already used.",
+          };
+        }
+        const rawType = String(row.out_voucher_type ?? "school").toLowerCase();
+        return {
+          info: {
+            code: clean,
+            type: rawType === "academia" ? "academia" : "school",
+            role: String(row.out_role ?? "student"),
+            schoolId: row.out_school_id ? String(row.out_school_id) : null,
+            schoolName: row.out_school_name
+              ? String(row.out_school_name)
+              : BRAND.fullName,
+            premiumTier: String(row.out_premium_tier ?? "gold"),
+          },
+          error: null,
+        };
+      } catch {
+        return {
+          info: null,
+          error: "Could not verify the code right now. Check your internet connection.",
+        };
+      }
+    },
+    [],
+  );
+
+  const signUpWithPassword = useCallback(
+    async (payload: {
+      name: string;
+      email: string;
+      password: string;
+      classLevel?: string;
+      voucherCode?: string;
+      verifiedVoucher?: VerifiedVoucherInfo | null;
+    }): Promise<{
+      error: string | null;
+      requiresEmailConfirmation?: boolean;
+    }> => {
+      const cleanName = payload.name.trim();
+      const cleanEmail = payload.email.trim().toLowerCase();
+      const cleanClass = (payload.classLevel ?? "").trim();
+      const cleanVoucher = (
+        payload.verifiedVoucher?.code ??
+        payload.voucherCode ??
+        ""
+      )
+        .trim()
+        .toUpperCase();
+
+      let signedInUser: User | null = null;
+      let hasSession = false;
+
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: payload.password,
+        options: {
+          data: {
+            name: cleanName,
+            full_name: cleanName,
+            class_level: cleanClass || undefined,
+            school_id: DEFAULT_INSTITUTION_ID,
+          },
+        },
+      });
+
+      const isAlreadyExistsError =
+        Boolean(error) &&
+        (error!.message.toLowerCase().includes("already registered") ||
+          error!.message.toLowerCase().includes("already exists") ||
+          error!.status === 422);
+
+      const isEmptyIdentitiesDuplicate =
+        !error &&
+        Boolean(data.user) &&
+        Array.isArray(data.user?.identities) &&
+        data.user!.identities.length === 0;
+
+      if (isAlreadyExistsError || isEmptyIdentitiesDuplicate) {
+        // Self-healing resume (same pattern as the mobile app):
+        // If a previous signup dropped mid-network, verify ownership and resume activation.
+        const resume = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password: payload.password,
+        });
+        if (resume.error || !resume.data.user) {
+          return {
+            error:
+              "An account with this email already exists. Switch to Sign In with your password or use a different email.",
+          };
+        }
+        signedInUser = resume.data.user;
+        hasSession = Boolean(resume.data.session);
+      } else if (error) {
+        return { error: error.message };
+      } else {
+        signedInUser = data.user;
+        hasSession = Boolean(data.session);
+      }
+
+      if (!signedInUser) {
+        return { error: "Account creation failed. Please try again." };
+      }
+
+      if (!hasSession) {
+        return { error: null, requiresEmailConfirmation: true };
+      }
+
+      // Self-heal profile row via atomic RPC (safe on retries)
+      try {
+        await supabase.rpc("ensure_user_profile", { p_name: cleanName });
+      } catch {
+        // Ignore if RPC is unavailable
+      }
+
+      // Redeem school or platform voucher (folding class level into school redemption)
+      let voucherWarning: string | null = null;
+      if (cleanVoucher) {
+        const isSchoolCode =
+          payload.verifiedVoucher?.type === "school" ||
+          cleanVoucher.startsWith(`${BRAND.voucherPrefix}-`);
+
+        if (isSchoolCode) {
+          const schoolRes = await supabase.rpc("redeem_school_voucher", {
+            p_code: cleanVoucher,
+            p_expected_prefix: BRAND.voucherPrefix,
+            p_class_level: cleanClass || null,
+          });
+          if (schoolRes.error) {
+            const fallback = await supabase.rpc("redeem_academia_voucher", {
+              p_code: cleanVoucher,
+              p_expected_prefix: BRAND.voucherPrefix,
+            });
+            if (fallback.error) voucherWarning = schoolRes.error.message;
+          }
+        } else if (cleanVoucher.startsWith("ACPR-")) {
+          const { error: vErr } = await supabase.rpc(
+            "redeem_academia_premium_voucher",
+            { p_code: cleanVoucher },
+          );
+          if (vErr) voucherWarning = vErr.message;
+        } else {
+          const primary = await supabase.rpc("redeem_academia_voucher", {
+            p_code: cleanVoucher,
+            p_expected_prefix: BRAND.voucherPrefix,
+          });
+          if (primary.error) {
+            const fallback = await supabase.rpc(
+              "redeem_academia_premium_voucher",
+              { p_code: cleanVoucher },
+            );
+            if (fallback.error) voucherWarning = primary.error.message;
+          }
+        }
+      }
+
+      // Persist friendly name, optional class level, and default school association
+      try {
+        const patch: Record<string, unknown> = { name: cleanName };
+        if (cleanClass) patch.class_level = cleanClass;
+        if (!cleanVoucher) {
+          patch.institution_id = DEFAULT_INSTITUTION_ID;
+          patch.school_name = BRAND.fullName;
+        }
+        await supabase.from("users").update(patch).eq("id", signedInUser.id);
+      } catch {
+        // Non-blocking if RLS restricts direct institution updates
+      }
+
+      try {
+        localStorage.setItem(
+          `ladybird_welcome_pending_${signedInUser.id}`,
+          "1",
+        );
+      } catch {
+        // ignore storage errors
+      }
+
+      await loadUserProfile(signedInUser);
+      if (voucherWarning) {
+        return {
+          error: `Account created and signed in, but the voucher could not be applied: ${voucherWarning}`,
+        };
+      }
+
+      setSignInModalOpen(false);
+      return { error: null };
     },
     [loadUserProfile],
   );
@@ -614,9 +874,19 @@ export function AuthProvider({
         BRAND.id === "academia" ? can("platform_admin") : can("school_admin"),
       isSuperAdmin,
       signInModalOpen,
-      openSignInModal: () => setSignInModalOpen(true),
+      signInModalMode,
+      openSignInModal: () => {
+        setSignInModalMode("signin");
+        setSignInModalOpen(true);
+      },
+      openSignUpModal: () => {
+        setSignInModalMode("signup");
+        setSignInModalOpen(true);
+      },
       closeSignInModal: () => setSignInModalOpen(false),
       signInWithPassword,
+      validateVoucherCode,
+      signUpWithPassword,
       signOut,
       refreshProfile,
       updateProfilePhoto,
@@ -632,7 +902,10 @@ export function AuthProvider({
     setActiveChildId,
     loading,
     signInModalOpen,
+    signInModalMode,
     signInWithPassword,
+    validateVoucherCode,
+    signUpWithPassword,
     signOut,
     refreshProfile,
     updateProfilePhoto,
@@ -669,9 +942,16 @@ export function useAuth(): AuthContextValue {
       canAccessAdmin: false,
       isSuperAdmin: false,
       signInModalOpen: false,
+      signInModalMode: "signin",
       openSignInModal: () => {},
+      openSignUpModal: () => {},
       closeSignInModal: () => {},
       signInWithPassword: async () => "AuthProvider not mounted",
+      validateVoucherCode: async () => ({
+        info: null,
+        error: "AuthProvider not mounted",
+      }),
+      signUpWithPassword: async () => ({ error: "AuthProvider not mounted" }),
       signOut: async () => {},
       refreshProfile: async () => {},
       updateProfilePhoto: async () => ({

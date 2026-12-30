@@ -37,6 +37,7 @@ export function HomePage() {
     activeChild,
     effectiveSchoolId,
     openSignInModal,
+    openSignUpModal,
   } = useAuth();
 
   const [recentMaterials, setRecentMaterials] = useState<AcademicContent[]>([]);
@@ -53,6 +54,135 @@ export function HomePage() {
   const [marks, setMarks] = useState<SchoolMarkRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [previewItem, setPreviewItem] = useState<AcademicContent | null>(null);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+
+  const welcomeKey = user?.id
+    ? `ladybird_welcome_dismissed_${user.id}`
+    : null;
+
+  useEffect(() => {
+    if (!welcomeKey) {
+      setWelcomeDismissed(false);
+      return;
+    }
+    try {
+      setWelcomeDismissed(localStorage.getItem(welcomeKey) === "1");
+    } catch {
+      setWelcomeDismissed(false);
+    }
+  }, [welcomeKey]);
+
+  const dismissWelcome = () => {
+    setWelcomeDismissed(true);
+    if (!welcomeKey) return;
+    try {
+      localStorage.setItem(welcomeKey, "1");
+      if (user?.id) {
+        localStorage.removeItem(`ladybird_welcome_pending_${user.id}`);
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+  };
+
+  const firstName =
+    (profile?.name || "").trim().split(/\s+/)[0] || "there";
+
+  const quickStartSteps: Array<{
+    title: string;
+    detail: string;
+    to: string;
+    icon: IconName;
+  }> = isParent
+    ? [
+        {
+          title: "Open My Child's Report Cards",
+          detail: "Check official term averages and teacher remarks",
+          to: "/report-cards",
+          icon: "award",
+        },
+        {
+          title: "Review Marks & Attendance",
+          detail: "Follow class progress across the session",
+          to: "/marks",
+          icon: "marks",
+        },
+        {
+          title: "Read Campus Notices",
+          detail: "Stay updated on school announcements",
+          to: "/announcements",
+          icon: "announcements",
+        },
+      ]
+    : role === "school_admin" || role === "super_admin"
+      ? [
+          {
+            title: "Manage School Connect",
+            detail: "Review classes, student rosters, and calendar events",
+            to: "/school-connect",
+            icon: "schoolConnect",
+          },
+          {
+            title: "Mint Access Vouchers",
+            detail: "Issue student, teacher, and parent onboarding codes",
+            to: "/admin",
+            icon: "key",
+          },
+          {
+            title: "Publish Report Cards",
+            detail: "Review class broadsheets and official PDFs",
+            to: "/report-cards",
+            icon: "award",
+          },
+        ]
+      : role === "lecturer" || role === "department_admin"
+        ? [
+            {
+              title: "Enter Class Marks",
+              detail: "Record grades manually or upload an Excel sheet",
+              to: "/marks",
+              icon: "marks",
+            },
+            {
+              title: "Prepare Exam Papers",
+              detail: "Compose printable papers from past questions",
+              to: "/exam-papers",
+              icon: "fileText",
+            },
+            {
+              title: "View Class Lists",
+              detail: "Inspect student rosters for your assigned classes",
+              to: "/class-lists",
+              icon: "clubs",
+            },
+          ]
+        : [
+            {
+              title: "Browse the Study Library",
+              detail: "Open textbooks, lecture notes, and past papers",
+              to: "/library",
+              icon: "library",
+            },
+            {
+              title: "Try a Practice Quiz",
+              detail: "Test yourself with instant grading and earn XP",
+              to: "/tests",
+              icon: "tests",
+            },
+            profile?.is_premium
+              ? {
+                  title: "Check Your Marks",
+                  detail: "Track sequence grades and official report cards",
+                  to: "/marks",
+                  icon: "marks",
+                }
+              : {
+                  title: "Have a School Access Code?",
+                  detail: "Enter your Ladybird code in Settings anytime",
+                  to: "/settings",
+                  icon: "key",
+                },
+          ];
 
   useEffect(() => {
     let active = true;
@@ -164,19 +294,28 @@ export function HomePage() {
                 </ArrowRelay>
               </Link>
             ) : (
-              <button
-                type="button"
-                onClick={openSignInModal}
-                className="inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
-                style={{
-                  backgroundColor: "var(--color-btn-primary)",
-                  color: "var(--color-btn-primary-ink)",
-                }}
-              >
-                <ArrowRelay size={13}>
-                  <span>Sign In to Portal</span>
-                </ArrowRelay>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={openSignUpModal}
+                  className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-white/20 bg-white/10 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-white/15"
+                >
+                  <span>Create Account</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={openSignInModal}
+                  className="inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--color-btn-primary)",
+                    color: "var(--color-btn-primary-ink)",
+                  }}
+                >
+                  <ArrowRelay size={13}>
+                    <span>Sign In to Portal</span>
+                  </ArrowRelay>
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -218,6 +357,51 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* 1b. Guided Role-Tailored First-Run Checklist (dismissible, immediate time-to-value) */}
+      {isAuthenticated && !welcomeDismissed && (
+        <section className="rounded-[12px] border border-[var(--color-primary)]/25 bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <div className="mb-3.5 flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--color-txt)]">
+                Welcome to {BRAND.appName}, {firstName} — quick start
+              </h3>
+              <p className="mt-0.5 text-[12.5px] text-[var(--color-muted)]">
+                Pick where you want to start. You can dismiss this card anytime.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={dismissWelcome}
+              aria-label="Dismiss quick start"
+              className="rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--color-muted)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)]"
+            >
+              Dismiss
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {quickStartSteps.map((step, index) => (
+              <Link
+                key={step.title}
+                to={step.to}
+                className="group flex items-start gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/45 p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-primary-bg)]/45"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[12px] font-bold text-white">
+                  {index + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-[var(--color-txt)] group-hover:text-[var(--color-primary)]">
+                    {step.title}
+                  </div>
+                  <div className="mt-0.5 text-[12px] leading-snug text-[var(--color-muted)]">
+                    {step.detail}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 2. Signature Ladybird Split: My Marks + Academic Library */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">

@@ -2,7 +2,7 @@
 // Caches ONLY non-sensitive application shell & static assets (HTML, JS, CSS, icons, dictionary).
 // NEVER caches Supabase REST, Auth, or Storage API responses containing student marks, fees, or PII.
 
-const CACHE_VERSION = 'ladybird-shell-v3.1.0';
+const CACHE_VERSION = 'ladybird-shell-v3.2.0';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
