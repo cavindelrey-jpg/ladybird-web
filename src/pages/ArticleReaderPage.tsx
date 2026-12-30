@@ -116,7 +116,7 @@ function ArticleBodyRenderer({ blocks }: { blocks: ArticleBlock[] }) {
             return (
               <blockquote
                 key={key}
-                className="my-7 rounded-r-[8px] border-l-2 border-[var(--color-shell-accent)] bg-[var(--color-surf-2)]/70 py-4 pl-5 pr-5 text-[16.5px] leading-[1.75] text-[var(--color-txt-2)] sm:text-[18px]"
+                className="my-7 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/70 px-5 py-4 text-[16.5px] leading-[1.75] text-[var(--color-txt-2)] sm:text-[18px]"
               >
                 {renderInlineRuns(block.runs, key)}
               </blockquote>
@@ -147,7 +147,7 @@ function ArticleBodyRenderer({ blocks }: { blocks: ArticleBlock[] }) {
             return (
               <pre
                 key={key}
-                className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[#0F172A] p-4 font-mono text-[13.5px] leading-relaxed text-[#F1F5F9]"
+                className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-shell)] p-4 font-mono text-[13.5px] leading-relaxed text-[var(--color-shell-text)]"
               >
                 <code>{block.code}</code>
               </pre>
@@ -160,7 +160,7 @@ function ArticleBodyRenderer({ blocks }: { blocks: ArticleBlock[] }) {
                   src={block.url}
                   alt={block.caption ?? "Article illustration"}
                   loading="lazy"
-                  className="w-full rounded-[16px] border border-[var(--color-border)] object-cover shadow-[var(--shadow-sm)]"
+                  className="w-full rounded-[12px] border border-[var(--color-border)] object-cover shadow-[var(--shadow-sm)]"
                 />
                 {block.caption && (
                   <figcaption className="mt-2.5 text-center text-[13px] text-[var(--color-muted)]">
@@ -665,7 +665,7 @@ export function ArticleReaderPage() {
             <img
               src={article.thumbnail_url}
               alt={article.title}
-              className="max-h-[500px] w-full rounded-[18px] border border-[var(--color-border)] object-cover shadow-[var(--shadow-md)]"
+              className="max-h-[500px] w-full rounded-[12px] border border-[var(--color-border)] object-cover shadow-[var(--shadow-sm)]"
             />
           </figure>
         )}
@@ -1019,7 +1019,7 @@ export function ArticleReaderPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[420px] rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[420px] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Delete this article permanently?

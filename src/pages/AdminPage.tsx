@@ -604,7 +604,7 @@ export function AdminPage() {
       />
 
       {/* Desktop Admin Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-4 text-white shadow-[var(--shadow-md)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-4 text-white shadow-[var(--shadow-md)]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
@@ -619,7 +619,7 @@ export function AdminPage() {
             <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
               {BRAND.appName} Website Administration
             </h2>
-            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--color-brand-bar-accent)]">
+            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-brand-bar-accent)]">
               Desktop Console
             </span>
           </div>
@@ -680,7 +680,7 @@ export function AdminPage() {
             <AppIcon
               name="alertCircle"
               size={18}
-              className="shrink-0 text-[#B45309]"
+              className="shrink-0 text-[var(--color-orange)]"
             />
             <div className="text-[var(--color-txt)]">
               <strong>
@@ -793,7 +793,7 @@ export function AdminPage() {
               <span>{tab.label}</span>
               {badgeCount !== null && (
                 <span
-                  className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                  className="rounded-full px-1.5 py-0.5 text-[11px] font-semibold"
                   style={
                     active
                       ? { backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }
@@ -876,7 +876,7 @@ export function AdminPage() {
                   >
                     <AppIcon name={kpi.icon} size={16} />
                   </span>
-                  <span className="text-[10px] font-semibold text-[var(--color-muted)]">
+                  <span className="text-[11px] font-semibold text-[var(--color-muted)]">
                     LIVE
                   </span>
                 </div>
@@ -886,7 +886,7 @@ export function AdminPage() {
                 <div className="mt-0.5 text-[11.5px] font-bold text-[var(--color-txt-2)]">
                   {kpi.label}
                 </div>
-                <div className="mt-0.5 text-[10.5px] text-[var(--color-muted)]">
+                <div className="mt-0.5 text-[11px] text-[var(--color-muted)]">
                   {kpi.hint}
                 </div>
               </div>
@@ -895,7 +895,7 @@ export function AdminPage() {
 
           {/* Desktop Action Workbench */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)] lg:col-span-2">
+            <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)] lg:col-span-2">
               <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
                   Administrative Operations
@@ -929,7 +929,7 @@ export function AdminPage() {
                   onClick={() => setActiveTab("audit")}
                   className="flex items-start gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3.5 text-left transition-colors hover:border-[var(--color-primary)]/50"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-gold-bg)] text-[#B45309]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-gold-bg)] text-[var(--color-orange)]">
                     <AppIcon name="layers" size={18} />
                   </span>
                   <div className="min-w-0">
@@ -984,7 +984,7 @@ export function AdminPage() {
             </div>
 
             {/* System & Session Telemetry */}
-            <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+            <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
               <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
                 Session &amp; Backend Status
               </h3>
@@ -1031,7 +1031,7 @@ export function AdminPage() {
 
       {/* ==================== TAB 2: LIBRARY AUDIT ==================== */}
       {activeTab === "audit" && (
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
@@ -1145,7 +1145,7 @@ export function AdminPage() {
                               "Assigned Folder"}
                           </span>
                         ) : (
-                          <span className="rounded-full bg-[var(--color-orange-bg)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-orange)]">
+                          <span className="rounded-full bg-[var(--color-orange-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-orange)]">
                             Unfiled
                           </span>
                         )}
@@ -1221,7 +1221,7 @@ export function AdminPage() {
 
       {/* ==================== TAB 3: USERS & ROLES ==================== */}
       {activeTab === "users" && (
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5">
@@ -1315,7 +1315,7 @@ export function AdminPage() {
                       <td className="px-4 py-3">
                         {u.is_premium || u.entitlement_tier === "gold" ? (
                           <span
-                            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase"
+                            className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase"
                             style={{
                               backgroundColor: "var(--color-shell-accent)",
                               color: "var(--color-shell-accent-ink)",
@@ -1350,9 +1350,9 @@ export function AdminPage() {
       {activeTab === "vouchers" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
           {/* Left: Voucher Minting Studio */}
-          <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
             <div className="flex items-center gap-2">
-              <AppIcon name="key" size={18} className="text-[#B45309]" />
+              <AppIcon name="key" size={18} className="text-[var(--color-orange)]" />
               <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
                 Mint Access Vouchers
               </h3>
@@ -1540,7 +1540,7 @@ export function AdminPage() {
                           "BATCH",
                         )
                       }
-                      className="rounded-[7px] border border-[var(--color-primary)]/35 bg-[var(--color-primary-bg)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--color-primary)] hover:opacity-85"
+                      className="rounded-[7px] border border-[var(--color-primary)]/35 bg-[var(--color-primary-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)] hover:opacity-85"
                     >
                       {copiedCode === "BATCH" ? "Copied!" : "Copy All"}
                     </button>
@@ -1560,7 +1560,7 @@ export function AdminPage() {
                           ]),
                         )
                       }
-                      className="rounded-[7px] bg-[var(--color-btn-primary)] px-2 py-1 text-[10.5px] font-bold text-[var(--color-btn-primary-ink)]"
+                      className="rounded-[7px] bg-[var(--color-btn-primary)] px-2 py-1 text-[11px] font-bold text-[var(--color-btn-primary-ink)]"
                     >
                       CSV
                     </button>
@@ -1574,7 +1574,7 @@ export function AdminPage() {
           </section>
 
           {/* Right: Voucher Ledger */}
-          <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+          <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--color-border)] px-5 py-3.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
@@ -1665,13 +1665,13 @@ export function AdminPage() {
                         </td>
                         <td className="px-4 py-2.5 capitalize text-[var(--color-txt)]">
                           {v.role} •{" "}
-                          <span className="font-bold text-[#B45309]">
+                          <span className="font-bold text-[var(--color-orange)]">
                             {v.premium_tier}
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
                           <span
-                            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold capitalize"
+                            className="rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize"
                             style={
                               v.status === "unused"
                                 ? {
@@ -1730,7 +1730,7 @@ export function AdminPage() {
       {/* ==================== TAB 5: ANNOUNCEMENTS ==================== */}
       {activeTab === "announcements" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
             <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
               Publish Official Announcement
             </h3>
@@ -1802,7 +1802,7 @@ export function AdminPage() {
             </form>
           </section>
 
-          <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
                 Published Bulletin Board ({announcements.length})
@@ -1856,7 +1856,7 @@ export function AdminPage() {
 
       {/* ==================== TAB 6: INSTITUTIONS (SUPER ADMIN ONLY) ==================== */}
       {activeTab === "institutions" && isSuperAdmin && (
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-3.5">
             <div className="flex items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5">
               <AppIcon

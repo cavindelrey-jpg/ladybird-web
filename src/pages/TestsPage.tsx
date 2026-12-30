@@ -316,7 +316,7 @@ export function TestsPage() {
         : 0;
 
     return (
-      <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-4 py-5 sm:px-7">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -331,7 +331,7 @@ export function TestsPage() {
           </span>
         </div>
 
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-md)]">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
           <h2 className="text-[17px] font-semibold text-[var(--color-txt)]">
             {activeQuiz.title}
           </h2>
@@ -369,7 +369,7 @@ export function TestsPage() {
                           {idx + 1}. {q.prompt}
                         </div>
                         <span
-                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                           style={
                             isCorrect
                               ? {
@@ -552,7 +552,7 @@ export function TestsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {/* Top Bar: Search + Create Quiz */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-[240px] flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2.5 shadow-xs focus-within:border-[var(--color-primary)]">
@@ -592,11 +592,11 @@ export function TestsPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-txt-2)]">
           Loading quizzes from Supabase…
         </div>
       ) : tests.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
             No quizzes found
           </h2>
@@ -693,18 +693,18 @@ export function TestsPage() {
               return (
                 <article
                   key={t.id}
-                  className="flex flex-col justify-between rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+                  className="flex flex-col justify-between rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+                      <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                         {t.subject}
                       </span>
-                      <span className="rounded bg-[var(--color-surf-2)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-txt-2)]">
+                      <span className="rounded bg-[var(--color-surf-2)] px-2 py-0.5 text-[11px] font-semibold uppercase text-[var(--color-txt-2)]">
                         {t.difficulty}
                       </span>
                       {myDone && (
-                        <span className="rounded bg-[var(--color-green-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-green)]">
+                        <span className="rounded bg-[var(--color-green-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-green)]">
                           Completed
                         </span>
                       )}
@@ -754,7 +754,7 @@ export function TestsPage() {
           <form
             onSubmit={(e) => void handleCreateQuiz(e)}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] w-full max-w-[640px] space-y-3 overflow-y-auto rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="max-h-[88vh] w-full max-w-[640px] space-y-3 overflow-y-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">

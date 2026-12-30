@@ -394,9 +394,9 @@ export function ExamPapersPage() {
         </div>
 
         {/* Printable Exam Sheet */}
-        <article className="rounded-[16px] border border-[var(--color-border)] bg-white p-8 text-slate-900 shadow-sm print:border-0 print:p-0 print:shadow-none">
+        <article className="rounded-[12px] border border-[var(--color-border)] bg-white p-8 text-slate-900 shadow-sm print:border-0 print:p-0 print:shadow-none">
           {includeLetterhead && (
-            <header className="mb-5 flex items-center gap-4 border-b-2 border-[#0B1F3A] pb-4">
+            <header className="mb-5 flex items-center gap-4 border-b-2 border-[var(--color-navy)] pb-4">
               {letterhead.logoUrl && (
                 <img
                   src={letterhead.logoUrl}
@@ -405,7 +405,7 @@ export function ExamPapersPage() {
                 />
               )}
               <div className="flex-1 text-center">
-                <div className="text-lg font-extrabold uppercase tracking-wide text-[#0B1F3A]">
+                <div className="text-lg font-bold uppercase tracking-wide text-[var(--color-navy)]">
                   {letterhead.schoolName}
                 </div>
                 {letterhead.motto && (
@@ -414,7 +414,7 @@ export function ExamPapersPage() {
                   </div>
                 )}
                 {letterhead.department && (
-                  <div className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[#087F5B]">
+                  <div className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
                     {letterhead.department}
                   </div>
                 )}
@@ -423,7 +423,7 @@ export function ExamPapersPage() {
           )}
 
           <div className="mb-6 text-center">
-            <h1 className="text-xl font-extrabold uppercase text-slate-950">
+            <h1 className="text-xl font-bold uppercase text-slate-950">
               {draft.title || "Examination Paper"}
             </h1>
             <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs font-semibold text-slate-700">
@@ -487,7 +487,7 @@ export function ExamPapersPage() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+              className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
             >
               <h3 className="text-[15px] font-bold text-[var(--color-txt)]">
                 School Letterhead &amp; Logo
@@ -586,7 +586,7 @@ export function ExamPapersPage() {
               <span>All Exam Papers</span>
             </button>
             <div>
-              <h1 className="text-[16px] font-extrabold text-[var(--color-txt)]">
+              <h1 className="text-[16px] font-bold text-[var(--color-txt)]">
                 Set Exam Paper
               </h1>
               <div className="text-[11.5px] text-[var(--color-muted)]">
@@ -642,7 +642,7 @@ export function ExamPapersPage() {
         )}
 
         {/* Exam Metadata & Instructions Section */}
-        <section className="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+        <section className="space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
           <h2 className="text-[13.5px] font-bold text-[var(--color-txt)]">
             Examination Details &amp; Instructions
           </h2>
@@ -732,7 +732,7 @@ export function ExamPapersPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-[var(--color-primary-bg)] px-2.5 py-1 text-[12px] font-extrabold text-[var(--color-primary)]">
+                  <span className="rounded-md bg-[var(--color-primary-bg)] px-2.5 py-1 text-[12px] font-bold text-[var(--color-primary)]">
                     Question {idx + 1}
                   </span>
                   <input
@@ -878,7 +878,7 @@ export function ExamPapersPage() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[85vh] w-full max-w-[820px] space-y-3 overflow-y-auto rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+              className="max-h-[85vh] w-full max-w-[820px] space-y-3 overflow-y-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-[15px] font-bold text-[var(--color-txt)]">
@@ -995,7 +995,7 @@ export function ExamPapersPage() {
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[var(--color-txt)]">
+          <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-txt)]">
             Exam Papers
           </h1>
           <p className="text-[12.5px] text-[var(--color-txt-2)]">
@@ -1023,11 +1023,11 @@ export function ExamPapersPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[13px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[13px] text-[var(--color-txt-2)]">
           Loading examination papers…
         </div>
       ) : exams.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <div className="text-[15px] font-bold text-[var(--color-txt)]">
             No exam papers set yet
           </div>

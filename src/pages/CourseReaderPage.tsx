@@ -169,7 +169,7 @@ export function CourseReaderPage() {
       </div>
 
       {/* Full Editorial Course Reading Surface (matches ArticleReaderPage) */}
-      <article className="overflow-hidden rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+      <article className="overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
         {course.cover_image_url && (
           <div className="h-56 w-full overflow-hidden border-b border-[var(--color-border)] sm:h-72">
             <img
@@ -189,7 +189,7 @@ export function CourseReaderPage() {
             <span>{course.difficulty}</span>
           </div>
 
-          <h1 className="mt-2.5 text-[26px] font-extrabold leading-tight tracking-tight text-[var(--color-txt)] sm:text-[32px]">
+          <h1 className="mt-2.5 text-[26px] font-semibold leading-tight tracking-tight text-[var(--color-txt)] sm:text-[32px]">
             {course.title}
           </h1>
 
@@ -284,7 +284,7 @@ export function CourseReaderPage() {
                       return (
                         <blockquote
                           key={bi}
-                          className="border-l-4 border-[var(--color-primary)] pl-4 italic text-[var(--color-txt-2)]"
+                          className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-5 py-3.5 italic text-[var(--color-txt-2)]"
                         >
                           {renderRuns(blk.runs)}
                         </blockquote>

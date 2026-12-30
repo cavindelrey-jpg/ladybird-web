@@ -389,7 +389,7 @@ export function ClassroomPage() {
       : false;
 
     return (
-      <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-4 px-4 py-5 sm:px-7">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
         <ToastBanner toast={toast} onClear={() => setToast(null)} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -441,7 +441,7 @@ export function ClassroomPage() {
         </div>
 
         <section
-          className="overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] text-white shadow-lg select-none"
+          className="overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] text-white shadow-[var(--shadow-sm)] select-none"
           onContextMenu={(e) => e.preventDefault()}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
@@ -487,7 +487,7 @@ export function ClassroomPage() {
             )}
           </div>
 
-          <div className="flex min-h-[340px] items-center justify-center bg-[#0F172A] p-4">
+          <div className="flex min-h-[340px] items-center justify-center bg-[var(--color-shell)] p-4">
             {!activeSlideUrl ? (
               <div className="text-center text-[13px] text-white/70">
                 No slide deck uploaded for this session yet.
@@ -514,7 +514,7 @@ export function ClassroomPage() {
         </section>
 
         {/* Session Resources */}
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
               Session Resources ({visibleResources.length})
@@ -555,7 +555,7 @@ export function ClassroomPage() {
                     <div className="text-[12.5px] font-bold text-[var(--color-txt)]">
                       {r.title}
                     </div>
-                    <div className="text-[10.5px] uppercase text-[var(--color-txt-2)]">
+                    <div className="text-[11px] uppercase text-[var(--color-txt-2)]">
                       {r.kind} • {r.visibility}
                     </div>
                   </div>
@@ -592,7 +592,7 @@ export function ClassroomPage() {
   const liveSessions = sessions.filter((s) => s.status === "live");
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -600,7 +600,7 @@ export function ClassroomPage() {
         isAuthenticated={isAuthenticated}
       />
 
-      <div className="relative overflow-hidden rounded-[16px] border border-white/10 bg-[var(--color-brand-bar)] p-6 text-white">
+      <div className="relative overflow-hidden rounded-[12px] border border-white/10 bg-[var(--color-brand-bar)] p-6 text-white">
         <span
           aria-hidden="true"
           className="absolute top-6 bottom-6 left-0 w-[2px] bg-[var(--color-brand-bar-accent)]"
@@ -644,11 +644,11 @@ export function ClassroomPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading classroom sessions…
         </div>
       ) : sessions.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <h3 className="text-[14.5px] font-bold text-[var(--color-txt)]">
             No classroom sessions yet
           </h3>
@@ -663,7 +663,7 @@ export function ClassroomPage() {
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="flex flex-col justify-between rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+              className="flex flex-col justify-between rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -671,7 +671,7 @@ export function ClassroomPage() {
                     {s.class_level} • {s.subject}
                   </span>
                   <span
-                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                    className="rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase"
                     style={
                       s.status === "live"
                         ? {
@@ -740,7 +740,7 @@ export function ClassroomPage() {
           <form
             onSubmit={(e) => void handleCreateSession(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Create Live Classroom Session
@@ -1201,7 +1201,7 @@ export function MarksPage() {
   }, [marks]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[980px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -1210,7 +1210,7 @@ export function MarksPage() {
       />
 
       {/* Filters & Excel Toolbar */}
-      <div className="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+      <div className="space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <div>
             <label className="mb-1 block text-[11px] font-bold text-[var(--color-txt-2)]">
@@ -1318,7 +1318,7 @@ export function MarksPage() {
       </div>
 
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
             Sign in to access Marks &amp; Grades
           </h2>
@@ -1332,14 +1332,14 @@ export function MarksPage() {
           </button>
         </div>
       ) : loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading marks…
         </div>
       ) : (
         <>
           {/* Staff Direct Marks Entry Grid */}
           {canRecordMarks && (
-            <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
+            <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
@@ -1418,7 +1418,7 @@ export function MarksPage() {
           )}
 
           {/* Recorded Marks / Report Card Table */}
-          <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
+          <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
                 {canRecordMarks
@@ -1555,7 +1555,7 @@ export function MarksPage() {
                   });
                 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[400px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+                className="w-full max-w-[400px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
               >
                 <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
                   Edit Mark —{" "}
@@ -1892,7 +1892,7 @@ export function HomeworkPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -1988,11 +1988,11 @@ export function HomeworkPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading homework…
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No homework items in this tab yet.
         </div>
       ) : (
@@ -2000,16 +2000,16 @@ export function HomeworkPage() {
           {visible.map((hw) => (
             <div
               key={hw.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
             >
               <div className="flex items-start gap-3">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--color-orange)]" />
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+                    <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                       {hw.class_level}
                     </span>
-                    <span className="rounded bg-[var(--color-surf-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-txt-2)]">
+                    <span className="rounded bg-[var(--color-surf-2)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-txt-2)]">
                       {hw.subject}
                     </span>
                   </div>
@@ -2074,7 +2074,7 @@ export function HomeworkPage() {
           <form
             onSubmit={(e) => void handleCreate(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[500px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[500px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               {editingHwId ? "Edit Homework" : "Assign Homework"}
@@ -2430,7 +2430,7 @@ export function TimetablePage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -2531,11 +2531,11 @@ export function TimetablePage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading timetable…
         </div>
       ) : daySlots.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No periods scheduled for{" "}
           {SCHOOL_DAYS.find((d) => d.num === selectedDay)?.name}.
         </div>
@@ -2544,7 +2544,7 @@ export function TimetablePage() {
           {daySlots.map((slot) => (
             <div
               key={slot.id}
-              className="flex items-center justify-between gap-3.5 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+              className="flex items-center justify-between gap-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
             >
               <div className="flex items-center gap-3.5">
                 <span
@@ -2613,7 +2613,7 @@ export function TimetablePage() {
           <form
             onSubmit={(e) => void handleAdd(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               {editingSlotId ? "Edit Timetable Period" : "Add Timetable Period"}
@@ -2987,7 +2987,7 @@ export function AttendancePage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -3024,7 +3024,7 @@ export function AttendancePage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
+            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
           >
             <span
               className="inline-block rounded-md px-2 py-0.5 text-[11px] font-bold"
@@ -3040,7 +3040,7 @@ export function AttendancePage() {
       </div>
 
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
           <h2 className="text-[14.5px] font-bold text-[var(--color-txt)]">
             Sign in to view or mark attendance
           </h2>
@@ -3054,7 +3054,7 @@ export function AttendancePage() {
           </button>
         </div>
       ) : canTeach ? (
-        <section className="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
+        <section className="space-y-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               list="att-cls-list"
@@ -3195,7 +3195,7 @@ export function AttendancePage() {
           )}
         </section>
       ) : (
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
           <h3 className="mb-3 text-[14px] font-semibold text-[var(--color-txt)]">
             My Attendance History ({records.length})
           </h3>
@@ -3558,7 +3558,7 @@ export function FeesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
       <ParentChildBanner />
       <SchoolRequiredNotice
@@ -3583,7 +3583,7 @@ export function FeesPage() {
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
+            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
           >
             <div className="text-[11px] font-semibold text-[var(--color-txt-2)]">
               {item.label}
@@ -3596,7 +3596,7 @@ export function FeesPage() {
       </div>
 
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
           <h2 className="text-[14.5px] font-bold text-[var(--color-txt)]">
             Sign in to view or record Tuition &amp; Fees
           </h2>
@@ -3676,15 +3676,15 @@ export function FeesPage() {
           )}
 
           {loading ? (
-            <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+            <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
               Loading fee ledger…
             </div>
           ) : entries.length === 0 ? (
-            <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+            <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
               No fee ledger entries recorded yet.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)]">
+            <div className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)]">
               <table className="w-full border-collapse text-left text-[12.5px]">
                 <thead className="bg-[var(--color-surf-2)] text-[11px] font-bold text-[var(--color-txt-2)]">
                   <tr>
@@ -3713,7 +3713,7 @@ export function FeesPage() {
                       </td>
                       <td className="px-3.5 py-2.5">
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase"
+                          className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase"
                           style={
                             entry.entry_type === "payment"
                               ? {
@@ -3791,7 +3791,7 @@ export function FeesPage() {
           <form
             onSubmit={(e) => void handleRecordEntry(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               {editingFeeId
@@ -3965,13 +3965,13 @@ export function AnnouncementsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-4 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
       <ToastBanner toast={toast} onClear={() => setToast(null)} />
 
       {canTeach && (
         <form
           onSubmit={(e) => void handlePublish(e)}
-          className="space-y-2.5 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+          className="space-y-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
         >
           <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
             {editingAnnId
@@ -4024,11 +4024,11 @@ export function AnnouncementsPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading announcements…
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No announcements published yet.
         </div>
       ) : (
@@ -4036,11 +4036,11 @@ export function AnnouncementsPage() {
           {items.map((item) => (
             <article
               key={item.id}
-              className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+              className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[var(--color-purple-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-purple)]">
+                  <span className="rounded-md bg-[var(--color-purple-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-purple)]">
                     NOTICE
                   </span>
                   <span className="text-[11px] font-semibold text-[var(--color-txt-2)]">

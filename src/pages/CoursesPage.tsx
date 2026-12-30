@@ -144,7 +144,7 @@ export function CoursesPage() {
   }, [courses, recentIds]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6">
       {/* Breadcrumb Navigation: Level 1 -> Level 2 -> Level 3 */}
       <nav
         aria-label="Course hierarchy"
@@ -353,11 +353,11 @@ export function CoursesPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+          <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
             Loading courses from Supabase…
           </div>
         ) : filteredCourses.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+          <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
             {isAuthenticated
               ? "No published courses match your filter yet."
               : "Sign in to browse and read live courses from the database."}
@@ -389,7 +389,7 @@ export function CoursesPage() {
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-3.5">
-                  <span className="w-fit rounded-md bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-primary)]">
+                  <span className="w-fit rounded-md bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">
                     {course.level}
                   </span>
                   <h3 className="mt-2 line-clamp-2 text-[13.5px] font-bold leading-snug text-[var(--color-txt)]">
@@ -459,7 +459,7 @@ export function CoursesPage() {
           <form
             onSubmit={(e) => void handleCreateCourse(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[560px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[560px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Create &amp; Publish Course

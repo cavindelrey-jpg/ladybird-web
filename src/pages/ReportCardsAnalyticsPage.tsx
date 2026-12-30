@@ -991,7 +991,7 @@ export function ReportCardsAnalyticsPage() {
           : s,
       );
     return (
-      <div className="mx-auto max-w-[1000px] space-y-6 px-4 py-5">
+      <div className="mx-auto max-w-[1040px] space-y-6 px-4 py-5 sm:px-6 sm:py-6">
         <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4">
           <div>
             <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
@@ -1044,7 +1044,7 @@ export function ReportCardsAnalyticsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-5 px-4 py-5 sm:px-6">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {/* Toast Notification */}
       {toast && (
         <div
@@ -1083,7 +1083,7 @@ export function ReportCardsAnalyticsPage() {
       )}
 
       {/* Header */}
-      <div className="no-print flex flex-wrap items-start justify-between gap-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+      <div className="no-print flex flex-wrap items-start justify-between gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
@@ -1191,7 +1191,7 @@ export function ReportCardsAnalyticsPage() {
                     <div className="text-[12.5px] font-semibold leading-tight">
                       {child.student_name}
                     </div>
-                    <div className="text-[10.5px] text-[var(--color-muted)]">
+                    <div className="text-[11px] text-[var(--color-muted)]">
                       {child.class_level || 'Student'}
                     </div>
                   </div>
@@ -1493,7 +1493,7 @@ export function ReportCardsAnalyticsPage() {
 
       {/* Main Content */}
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
             Sign in to access Report Cards &amp; Academic Analytics
           </h2>
@@ -1510,17 +1510,17 @@ export function ReportCardsAnalyticsPage() {
           </button>
         </div>
       ) : loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-muted)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-muted)]">
           Loading academic records, weighting profiles &amp; performance analytics…
         </div>
       ) : isParent && !activeChild ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-muted)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-muted)]">
           No linked child profile found. Contact your school administrator to link
           your parent account.
         </div>
       ) : activeTab === 'analytics' ? (
         !isStaff && !publishedPersonalReport ? (
-          <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+          <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
             <h3 className="text-[15px] font-bold text-[var(--color-txt)]">
               Performance Analytics Pending Official Publication
             </h3>
@@ -1742,7 +1742,7 @@ export function ReportCardsAnalyticsPage() {
               />
             </div>
           ) : (
-            <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+            <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
               <h3 className="text-[15px] font-bold text-[var(--color-txt)]">
                 {isStaff
                   ? 'No Student Records Found for This Class'
@@ -1783,7 +1783,7 @@ export function ReportCardsAnalyticsPage() {
           <form
             onSubmit={(e) => void handleSaveWeightingConfiguration(e)}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-[680px] flex-col rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="flex max-h-[88vh] w-full max-w-[680px] flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
@@ -1951,7 +1951,7 @@ export function ReportCardsAnalyticsPage() {
                         </select>
                       </div>
                       <div className="col-span-3 flex items-center gap-1">
-                        <span className="text-[10.5px] text-[var(--color-muted)]">
+                        <span className="text-[11px] text-[var(--color-muted)]">
                           Wt
                         </span>
                         <input
@@ -2075,7 +2075,7 @@ export function ReportCardsAnalyticsPage() {
             <form
               onSubmit={(e) => void handleConfirmAmendment(e)}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[520px] space-y-3.5 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+              className="w-full max-w-[520px] space-y-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
             >
               <div>
                 <h3 className="text-[15px] font-bold text-[var(--color-txt)]">
@@ -2093,7 +2093,7 @@ export function ReportCardsAnalyticsPage() {
 
               <div className="grid grid-cols-2 gap-2.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3 text-[12px]">
                 <div>
-                  <div className="text-[10.5px] font-semibold text-[var(--color-muted)]">
+                  <div className="text-[11px] font-semibold text-[var(--color-muted)]">
                     Issued Snapshot (v{activeLiveReport.record.version_number})
                   </div>
                   <div className="mt-0.5 font-mono-num text-[15px] font-bold text-[var(--color-txt)]">
@@ -2104,7 +2104,7 @@ export function ReportCardsAnalyticsPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10.5px] font-semibold text-[var(--color-muted)]">
+                  <div className="text-[11px] font-semibold text-[var(--color-muted)]">
                     Recalculated Live Average (v
                     {activeLiveReport.record.version_number + 1})
                   </div>

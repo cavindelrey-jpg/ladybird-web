@@ -1803,7 +1803,7 @@ export function LibraryPage({
       {!isSignedIn && !loading && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-shell-accent)]/40 bg-[var(--color-gold-bg)] px-4 py-2 text-[12px]">
           <div className="flex items-center gap-2 text-[var(--color-txt)]">
-            <AppIcon name="shield" size={15} className="text-[#B45309]" />
+            <AppIcon name="shield" size={15} className="text-[var(--color-orange)]" />
             <span>
               Sign in with your {BRAND.appName} account to browse live library
               files, past papers, and paired solutions.
@@ -2000,7 +2000,7 @@ export function LibraryPage({
             {/* Quick Access / Pinned Folders */}
             {pinnedFolders.length > 0 && (
               <div>
-                <div className="mb-1 px-2 text-[10px] font-semibold text-[var(--color-muted)]">
+                <div className="mb-1 px-2 text-[11px] font-semibold text-[var(--color-muted)]">
                   Quick Access
                 </div>
                 <div className="space-y-0.5">
@@ -2027,7 +2027,7 @@ export function LibraryPage({
                           <span>⭐</span>
                           <span className="truncate">{folder.name}</span>
                         </span>
-                        <span className="text-[10px] opacity-75">
+                        <span className="text-[11px] opacity-75">
                           {folderCounts.get(folder.id) ?? 0}
                         </span>
                       </button>
@@ -2040,7 +2040,7 @@ export function LibraryPage({
             {/* Inline New Folder Input */}
             {creatingFolderParent !== undefined && (
               <div className="rounded-[9px] border border-[var(--color-primary)] bg-[var(--color-surf-2)] p-2">
-                <div className="mb-1 text-[10.5px] font-bold text-[var(--color-primary)]">
+                <div className="mb-1 text-[11px] font-bold text-[var(--color-primary)]">
                   {creatingFolderParent
                     ? `Subfolder in ${folderMap.get(creatingFolderParent)?.name ?? "Folder"}`
                     : "New Root Folder"}
@@ -2079,7 +2079,7 @@ export function LibraryPage({
             {/* Inline Rename Folder */}
             {renamingFolder && (
               <div className="rounded-[9px] border border-[var(--color-shell-accent)] bg-[var(--color-surf-2)] p-2">
-                <div className="mb-1 text-[10.5px] font-bold text-[#B45309]">
+                <div className="mb-1 text-[11px] font-bold text-[var(--color-orange)]">
                   Rename Folder
                 </div>
                 <input
@@ -2114,7 +2114,7 @@ export function LibraryPage({
 
             {/* Recursive Tree */}
             <div>
-              <div className="mb-1 flex items-center justify-between px-2 text-[10px] font-semibold text-[var(--color-muted)]">
+              <div className="mb-1 flex items-center justify-between px-2 text-[11px] font-semibold text-[var(--color-muted)]">
                 <span>Folders ({folders.length})</span>
                 <span className="font-normal normal-case">Drop files here</span>
               </div>
@@ -2163,7 +2163,7 @@ export function LibraryPage({
         >
           {/* OS File Drag-and-Drop Overlay */}
           {canvasDragActive && (
-            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-[16px] border-2 border-dashed border-[var(--color-brand-bar-accent)] bg-[var(--color-brand-bar)]/92 text-white backdrop-blur-[2px]">
+            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-[var(--color-brand-bar-accent)] bg-[var(--color-brand-bar)]/92 text-white backdrop-blur-[2px]">
               <AppIcon name="upload" size={38} className="text-[var(--color-brand-bar-accent)]" />
               <div className="mt-2 text-[16px] font-semibold">
                 Drop files to upload immediately (4x parallel)
@@ -2646,7 +2646,7 @@ export function LibraryPage({
                     <button
                       type="button"
                       onClick={() => void handleMoveToTrash(selectedItems)}
-                      className="rounded-[7px] bg-white/15 px-2.5 py-1 text-[11.5px] font-bold text-[#FCA5A5] hover:bg-white/25"
+                      className="rounded-[7px] bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold text-rose-200 hover:bg-white/25"
                     >
                       Trash (Del)
                     </button>
@@ -2727,7 +2727,7 @@ export function LibraryPage({
               if (subFolders.length === 0) return null;
               return (
                 <div className="mb-3">
-                  <div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
+                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
                     Folders ({subFolders.length}) — double-click to open, drag to move
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -2777,7 +2777,7 @@ export function LibraryPage({
                             <div className="truncate text-[12.5px] font-semibold text-[var(--color-txt)]">
                               {folder.name}
                             </div>
-                            <div className="text-[10.5px] text-[var(--color-muted)]">
+                            <div className="text-[11px] text-[var(--color-muted)]">
                               {count} {count === 1 ? "item" : "items"}
                             </div>
                           </div>
@@ -2815,7 +2815,7 @@ export function LibraryPage({
               <div className="overflow-x-auto rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)]">
                 <table className="w-full min-w-[700px] border-collapse text-left text-[12px]">
                   <thead>
-                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-surf-2)] text-[10.5px] font-semibold text-[var(--color-txt-2)]">
+                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-surf-2)] text-[11px] font-semibold text-[var(--color-txt-2)]">
                       <th className="w-9 px-3 py-2">
                         <input
                           type="checkbox"
@@ -2951,7 +2951,7 @@ export function LibraryPage({
                                 <div className="truncate font-bold text-[var(--color-txt)]">
                                   {item.title}
                                 </div>
-                                <div className="truncate text-[10.5px] text-[var(--color-muted)]">
+                                <div className="truncate text-[11px] text-[var(--color-muted)]">
                                   {item.folder_id
                                     ? (folderMap.get(item.folder_id)?.name ??
                                       "Folder")
@@ -2979,7 +2979,7 @@ export function LibraryPage({
                                   e.stopPropagation();
                                   setPreviewState({ item, mode: "solution" });
                                 }}
-                                className="inline-flex items-center gap-1 rounded-full bg-[var(--color-green-bg)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-green)]"
+                                className="inline-flex items-center gap-1 rounded-full bg-[var(--color-green-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-green)]"
                               >
                                 <AppIcon name="check" size={11} />
                                 Paired
@@ -2994,7 +2994,7 @@ export function LibraryPage({
                                   setPairingTargetId(item.id);
                                   quickSolutionInputRef.current?.click();
                                 }}
-                                className="inline-flex items-center gap-1 rounded-full bg-[var(--color-gold-bg)] px-2 py-0.5 text-[10.5px] font-bold text-[#B45309] hover:opacity-85"
+                                className="inline-flex items-center gap-1 rounded-full bg-[var(--color-gold-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-orange)] hover:opacity-85"
                               >
                                 <AppIcon name="link" size={11} />
                                 Pair Answer
@@ -3042,7 +3042,7 @@ export function LibraryPage({
                                   onClick={() =>
                                     void handleRestoreFromTrash([item])
                                   }
-                                  className="rounded bg-[var(--color-green-bg)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-green)]"
+                                  className="rounded bg-[var(--color-green-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-green)]"
                                 >
                                   Restore
                                 </button>
@@ -3192,7 +3192,7 @@ export function LibraryPage({
                 Resource Inspector
               </span>
               {selectedIds.size > 1 && (
-                <span className="rounded-full bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+                <span className="rounded-full bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                   {selectedIds.size} selected
                 </span>
               )}
@@ -3280,7 +3280,7 @@ export function LibraryPage({
               ) : inspectedItem ? (
                 <>
                   <div>
-                    <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-primary)]">
+                    <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                       {CONTENT_TYPE_LABELS[inspectedItem.content_type]}
                     </span>
                     <h3 className="mt-2 text-[14.5px] font-semibold leading-snug text-[var(--color-txt)]">
@@ -3358,7 +3358,7 @@ export function LibraryPage({
                         Paired Solution / Guide
                       </span>
                       {inspectedItem.solution_file_url && (
-                        <span className="text-[10.5px] font-bold text-[var(--color-green)]">
+                        <span className="text-[11px] font-bold text-[var(--color-green)]">
                           Attached
                         </span>
                       )}
@@ -3498,7 +3498,7 @@ export function LibraryPage({
           role="menu"
           style={{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-50 w-[225px] overflow-hidden rounded-[11px] border border-[var(--color-border)] bg-[var(--color-surf)] py-1 text-[12px] shadow-2xl"
+          className="fixed z-50 w-[225px] overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] py-1 text-[12px] shadow-[var(--shadow-lg)]"
         >
           {contextMenu.kind === "item" && contextMenu.item && (
             <>
@@ -3512,7 +3512,7 @@ export function LibraryPage({
                 className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
               >
                 <span>Open / Preview</span>
-                <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                <span className="font-mono text-[11px] text-[var(--color-muted)]">
                   Enter
                 </span>
               </button>
@@ -3575,7 +3575,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
                   >
                     <span>Rename</span>
-                    <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--color-muted)]">
                       F2
                     </span>
                   </button>
@@ -3591,7 +3591,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
                   >
                     <span>Copy</span>
-                    <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--color-muted)]">
                       Ctrl+C
                     </span>
                   </button>
@@ -3607,7 +3607,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
                   >
                     <span>Cut</span>
-                    <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--color-muted)]">
                       Ctrl+X
                     </span>
                   </button>
@@ -3622,7 +3622,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)] disabled:opacity-40"
                   >
                     <span>Paste Here</span>
-                    <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--color-muted)]">
                       Ctrl+V
                     </span>
                   </button>
@@ -3650,7 +3650,7 @@ export function LibraryPage({
                           setPairingTargetId(id);
                           quickSolutionInputRef.current?.click();
                         }}
-                        className="flex w-full items-center justify-between px-3 py-1.5 text-left font-bold text-[#B45309] hover:bg-[var(--color-gold-bg)]"
+                        className="flex w-full items-center justify-between px-3 py-1.5 text-left font-bold text-[var(--color-orange)] hover:bg-[var(--color-gold-bg)]"
                       >
                         <span>Pair Solution PDF…</span>
                       </button>
@@ -3672,7 +3672,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-red)] hover:bg-[var(--color-red-bg)]"
                   >
                     <span>Move to Trash</span>
-                    <span className="font-mono text-[10px]">Del</span>
+                    <span className="font-mono text-[11px]">Del</span>
                   </button>
                   <button
                     type="button"
@@ -3827,7 +3827,7 @@ export function LibraryPage({
                     className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)] disabled:opacity-40"
                   >
                     <span>Paste Here</span>
-                    <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--color-muted)]">
                       Ctrl+V
                     </span>
                   </button>
@@ -3856,7 +3856,7 @@ export function LibraryPage({
                 className="flex w-full items-center justify-between px-3 py-1.5 text-left font-semibold text-[var(--color-txt)] hover:bg-[var(--color-surf-2)]"
               >
                 <span>Select All</span>
-                <span className="font-mono text-[10px] text-[var(--color-muted)]">
+                <span className="font-mono text-[11px] text-[var(--color-muted)]">
                   Ctrl+A
                 </span>
               </button>

@@ -39,3 +39,25 @@ body {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Impeccable browser surfaces & balanced line breaks */
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  color: var(--color-txt);
+}
+
+:where(input, textarea) {
+  caret-color: var(--color-primary);
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:where(p) {
+  text-wrap: pretty;
+}
+
+:where(a) {
+  text-underline-offset: 2px;
+}

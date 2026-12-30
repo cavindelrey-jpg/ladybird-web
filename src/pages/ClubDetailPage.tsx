@@ -328,7 +328,7 @@ export function ClubDetailPage() {
       )}
 
       {/* Group Header */}
-      <header className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+      <header className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Link
@@ -491,7 +491,7 @@ export function ClubDetailPage() {
 
       {/* TAB 2: MEMBERS */}
       {tab === "members" && (
-        <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5">
+        <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5">
           <h3 className="mb-3 text-[14px] font-bold text-[var(--color-txt)]">
             Group Members ({members.length})
           </h3>
@@ -525,7 +525,7 @@ export function ClubDetailPage() {
       {/* TAB 3: DISCUSSIONS (Continuous chronological conversation stream) */}
       {tab === "discussions" && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 md:col-span-5">
+          <div className="space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 md:col-span-5">
             <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
               Topics ({discussions.length})
             </h3>
@@ -604,7 +604,7 @@ export function ClubDetailPage() {
             </div>
           </div>
 
-          <div className="flex min-h-[420px] flex-col rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] md:col-span-7">
+          <div className="flex min-h-[420px] flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] md:col-span-7">
             {!activeDiscussion ? (
               <div className="my-auto p-8 text-center text-[13px] text-[var(--color-txt-2)]">
                 Select a discussion topic on the left to join the live conversation.
@@ -640,7 +640,7 @@ export function ClubDetailPage() {
                             <span className="text-[12px] font-bold text-[var(--color-txt)]">
                               {r.author_name}
                             </span>
-                            <span className="text-[10px] text-[var(--color-muted)]">
+                            <span className="text-[11px] text-[var(--color-muted)]">
                               {new Date(r.created_at).toLocaleTimeString([], {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -705,7 +705,7 @@ export function ClubDetailPage() {
 
       {/* TAB 4: LIVE CHAT */}
       {tab === "chat" && (
-        <section className="flex h-[500px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)]">
+        <section className="flex h-[500px] flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)]">
           <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
             {chatMessages.length === 0 ? (
               <p className="py-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
@@ -734,7 +734,7 @@ export function ClubDetailPage() {
                       }
                     >
                       {!mine && (
-                        <div className="mb-0.5 text-[10.5px] font-bold opacity-80">
+                        <div className="mb-0.5 text-[11px] font-bold opacity-80">
                           {m.sender_name}
                         </div>
                       )}
@@ -770,7 +770,7 @@ export function ClubDetailPage() {
                         </a>
                       )}
                       {m.body && <div className="whitespace-pre-wrap">{m.body}</div>}
-                      <div className="mt-1 flex items-center justify-end gap-1.5 text-[9.5px] opacity-75">
+                      <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] opacity-75">
                         <span>
                           {new Date(m.created_at).toLocaleTimeString([], {
                             hour: "2-digit",

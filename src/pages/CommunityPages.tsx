@@ -149,12 +149,12 @@ export function MagazinePage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {/* Auto-sliding Trending Articles Banner */}
       {!loading && activeTrending && (
         <section
           aria-label={tr("Trending Articles", "Articles Tendances")}
-          className="relative overflow-hidden rounded-[18px] border border-[var(--color-border)] shadow-[var(--shadow-md)]"
+          className="relative overflow-hidden rounded-[12px] border border-[var(--color-border)] shadow-[var(--shadow-sm)]"
           style={
             activeTrending.thumbnail_url
               ? {
@@ -309,11 +309,11 @@ export function MagazinePage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading magazine articles…
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
             <AppIcon name="magazine" size={22} />
           </span>
@@ -330,7 +330,7 @@ export function MagazinePage() {
             <Link
               key={art.id}
               to={`/magazine/${art.id}`}
-              className="group flex flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] no-underline shadow-[var(--shadow-md)] transition-colors hover:border-[var(--color-primary)]/40"
+              className="group flex flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] no-underline shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40"
             >
               <div
                 className="flex h-[144px] items-end justify-between p-4 text-white"
@@ -690,7 +690,7 @@ export function ClubsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-[11px] border border-[var(--color-border)] bg-[var(--color-surf)] p-1">
           <button
@@ -795,11 +795,11 @@ export function ClubsPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           {tr("Loading clubs & study groups…", "Chargement des groupes…")}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
             <AppIcon name="clubs" size={22} />
           </span>
@@ -840,7 +840,7 @@ export function ClubsPage() {
             return (
               <article
                 key={club.id}
-                className="flex flex-col rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-md)]"
+                className="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <button
@@ -918,7 +918,7 @@ export function ClubsPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[82vh] max-h-[680px] w-full max-w-[720px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
+            className="flex h-[82vh] max-h-[680px] w-full max-w-[720px] flex-col overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-lg)]"
           >
             <div className="flex items-center justify-between bg-[var(--color-brand-bar)] px-5 py-3 text-white">
               <div>
@@ -990,7 +990,7 @@ export function ClubsPage() {
                             }
                           >
                             {!mine && (
-                              <div className="mb-0.5 text-[10.5px] font-bold opacity-80">
+                              <div className="mb-0.5 text-[11px] font-bold opacity-80">
                                 {m.sender_name}
                               </div>
                             )}
@@ -1026,7 +1026,7 @@ export function ClubsPage() {
                               </a>
                             )}
                             {m.body && <div className="whitespace-pre-wrap">{m.body}</div>}
-                            <div className="mt-1 flex items-center justify-end gap-1.5 text-[9.5px] opacity-75">
+                            <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] opacity-75">
                               <span>
                                 {new Date(m.created_at).toLocaleTimeString([], {
                                   hour: "2-digit",
@@ -1123,7 +1123,7 @@ export function ClubsPage() {
                           <span className="text-[12px] font-bold text-[var(--color-txt)]">
                             {p.author_name}
                           </span>
-                          <span className="text-[10.5px] text-[var(--color-muted)]">
+                          <span className="text-[11px] text-[var(--color-muted)]">
                             {new Date(p.created_at).toLocaleString()}
                           </span>
                         </div>
@@ -1188,7 +1188,7 @@ export function ClubsPage() {
           <form
             onSubmit={(e) => void handleCreateClub(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Create Campus Club / Study Group
@@ -1651,7 +1651,7 @@ export function MessagesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
       {msgError && (
         <div className="flex items-center justify-between rounded-[12px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-4 py-2.5 text-[12px] font-semibold text-[var(--color-red)]">
           <span>{msgError}</span>
@@ -1709,7 +1709,7 @@ export function MessagesPage() {
         </div>
       </div>
 
-      <div className="grid min-h-[520px] max-h-[72vh] grid-cols-1 overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-md)] md:grid-cols-12">
+      <div className="grid min-h-[520px] max-h-[72vh] grid-cols-1 overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)] md:grid-cols-12">
         <div className="flex flex-col border-b border-[var(--color-border)] p-4 md:col-span-5 md:border-r md:border-b-0">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex rounded-[8px] bg-[var(--color-surf-2)] p-0.5">
@@ -1811,7 +1811,7 @@ export function MessagesPage() {
                           {peer.name}
                         </span>
                         {c.last_message_at && (
-                          <span className="shrink-0 text-[10px] text-[var(--color-muted)]">
+                          <span className="shrink-0 text-[11px] text-[var(--color-muted)]">
                             {new Date(c.last_message_at).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -1827,7 +1827,7 @@ export function MessagesPage() {
                           {c.last_message_text || tr("No messages yet", "Aucun message")}
                         </span>
                         {unread > 0 && (
-                          <span className="flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[10px] font-bold text-white">
+                          <span className="flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[11px] font-bold text-white">
                             {unread}
                           </span>
                         )}
@@ -1884,7 +1884,7 @@ export function MessagesPage() {
                       {getPeer(activeConv).name}
                     </div>
                     {getPeer(activeConv).online && (
-                      <div className="text-[10.5px] font-medium text-emerald-600">
+                      <div className="text-[11px] font-medium text-emerald-600">
                         {tr("Online", "En ligne")}
                       </div>
                     )}
@@ -1996,7 +1996,7 @@ export function MessagesPage() {
                       <div key={m.id} className="space-y-2">
                         {showDateDivider && (
                           <div className="my-2 flex items-center justify-center">
-                            <span className="rounded-full bg-[var(--color-surf-2)] px-3 py-0.5 text-[10.5px] font-semibold text-[var(--color-muted)]">
+                            <span className="rounded-full bg-[var(--color-surf-2)] px-3 py-0.5 text-[11px] font-semibold text-[var(--color-muted)]">
                               {dayLabel}
                             </span>
                           </div>
@@ -2041,7 +2041,7 @@ export function MessagesPage() {
                               }
                             >
                               {m.reply_preview && !m.deleted && (
-                                <div className="mb-1.5 rounded-[8px] border-l-2 border-current/50 bg-black/10 px-2 py-1 text-[11px] opacity-85">
+                                <div className="mb-1.5 rounded-[8px] border border-current/25 bg-black/10 px-2.5 py-1 text-[11px] opacity-90">
                                   <div className="font-bold">
                                     {m.reply_preview.sender_name || tr("Reply", "Réponse")}
                                   </div>
@@ -2086,7 +2086,7 @@ export function MessagesPage() {
                                     : m.body}
                                 </div>
                               )}
-                              <div className="mt-1 flex items-center justify-end gap-1.5 text-[9.5px] opacity-75">
+                              <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] opacity-75">
                                 <span>
                                   {new Date(m.sent_at).toLocaleTimeString([], {
                                     hour: "2-digit",
@@ -2119,7 +2119,7 @@ export function MessagesPage() {
                                     key={emoji}
                                     type="button"
                                     onClick={() => void handleReactMsg(m, emoji)}
-                                    className="rounded-full border border-[var(--color-border)] bg-[var(--color-surf)] px-1.5 py-0.5 text-[10.5px]"
+                                    className="rounded-full border border-[var(--color-border)] bg-[var(--color-surf)] px-1.5 py-0.5 text-[11px]"
                                   >
                                     {emoji} {ids.length}
                                   </button>
@@ -2158,7 +2158,7 @@ export function MessagesPage() {
 
               {replyTarget && (
                 <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)] px-4 py-1.5 text-[11.5px]">
-                  <div className="min-w-0 flex-1 border-l-2 border-[var(--color-primary)] pl-2">
+                  <div className="min-w-0 flex-1 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-2.5 py-1">
                     <div className="font-bold text-[var(--color-primary)]">
                       {tr("Replying to", "Réponse à")} {replyTarget.sender_name}
                     </div>
@@ -2244,7 +2244,7 @@ export function MessagesPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[440px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[440px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Find People to Message
@@ -2280,7 +2280,7 @@ export function MessagesPage() {
                       <div className="text-[12.5px] font-bold text-[var(--color-txt)]">
                         {p.name}
                       </div>
-                      <div className="text-[10.5px] text-[var(--color-txt-2)]">
+                      <div className="text-[11px] text-[var(--color-txt-2)]">
                         {p.role}
                       </div>
                     </div>
@@ -2364,7 +2364,7 @@ export function DictionaryPage() {
   const displayed = filtered.slice(0, limit);
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-4 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-[16px] font-semibold text-[var(--color-txt)]">
@@ -2474,11 +2474,11 @@ export function DictionaryPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[13px] text-[var(--color-txt-2)]">
           Loading Academia Dictionary…
         </div>
       ) : displayed.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No dictionary entries match &ldquo;{query}&rdquo;.
         </div>
       ) : (
@@ -2488,7 +2488,7 @@ export function DictionaryPage() {
             return (
               <article
                 key={entry.word}
-                className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
+                className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
@@ -2501,7 +2501,7 @@ export function DictionaryPage() {
                       </span>
                     )}
                     {entry.difficulty && (
-                      <span className="rounded-full bg-[var(--color-surf-2)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-txt-2)]">
+                      <span className="rounded-full bg-[var(--color-surf-2)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-txt-2)]">
                         {entry.difficulty}
                       </span>
                     )}
@@ -2589,7 +2589,7 @@ export function BookmarksPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="inline-flex w-fit rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-1">
         {[
           {
@@ -2622,7 +2622,7 @@ export function BookmarksPage() {
       </div>
 
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
             Sign in to access your saved bookmarks
           </h2>
@@ -2636,12 +2636,12 @@ export function BookmarksPage() {
           </button>
         </div>
       ) : loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading saved bookmarks…
         </div>
       ) : tab === "library" ? (
         libraryItems.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+          <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
             No saved library files yet. Open any document in{" "}
             <Link
               to="/library"
@@ -2659,7 +2659,7 @@ export function BookmarksPage() {
                 className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
               >
                 <div className="min-w-0">
-                  <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+                  <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                     {CONTENT_TYPE_LABELS[item.content_type]}
                   </span>
                   <div className="mt-1 truncate text-[13.5px] font-bold text-[var(--color-txt)]">
@@ -2693,7 +2693,7 @@ export function BookmarksPage() {
         )
       ) : tab === "articles" ? (
         articles.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+          <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
             No bookmarked articles yet.
           </div>
         ) : (
@@ -2722,7 +2722,7 @@ export function BookmarksPage() {
           </div>
         )
       ) : courses.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No enrolled courses yet. Open any course in{" "}
           <Link to="/courses" className="font-bold text-[var(--color-primary)]">
             Courses
@@ -2947,7 +2947,7 @@ export function StudyPlanPage() {
       )}
 
       {!isAuthenticated ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-10 text-center">
           <h2 className="text-[15px] font-bold text-[var(--color-txt)]">
             Sign in to view and edit your Weekly Study Timetable
           </h2>
@@ -2961,7 +2961,7 @@ export function StudyPlanPage() {
           </button>
         </div>
       ) : loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading your study timetable…
         </div>
       ) : (
@@ -2989,7 +2989,7 @@ export function StudyPlanPage() {
           <form
             onSubmit={(e) => void handleSave(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[460px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               {editingSlot ? "Edit Study Block" : "Add Study Block"}

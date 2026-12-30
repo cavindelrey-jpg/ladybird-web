@@ -75,7 +75,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[920px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
       <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
           {tr("Account & Portal Preferences", "Préférences du compte et du portail")}
@@ -303,8 +303,8 @@ export function SettingsPage() {
 
 export function HelpSupportPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 px-4 py-5 sm:px-7">
-      <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+    <div className="mx-auto flex w-full max-w-[920px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
+      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <h2 className="text-[15px] font-semibold text-[var(--color-txt)]">
           {BRAND.appName} Help &amp; Support
         </h2>
@@ -431,7 +431,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[920px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {statusMsg && (
         <div
           className="rounded-[12px] border px-4 py-2.5 text-[12.5px] font-semibold"
@@ -453,7 +453,7 @@ export function ProfilePage() {
         </div>
       )}
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-md)]">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div className="flex items-center gap-4">
           <div className="relative">
             <UserAvatar
@@ -562,7 +562,7 @@ export function ProfilePage() {
       {editing && isAuthenticated && (
         <form
           onSubmit={(e) => void handleSaveProfile(e)}
-          className="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]"
+          className="space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]"
         >
           <h3 className="text-[14px] font-semibold text-[var(--color-txt)]">
             Edit Account Profile
@@ -650,7 +650,7 @@ export function ProfilePage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-center"
+            className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-center"
           >
             <div className="text-[20px] font-semibold text-[var(--color-txt)]">
               {stat.value}
@@ -793,7 +793,7 @@ export function SearchPage() {
     filter === "All" ? hits : hits.filter((h) => h.kind === filter);
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[920px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex items-center gap-2.5 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-2.5 shadow-xs focus-within:border-[var(--color-primary)]">
         <AppIcon
           name="search"
@@ -839,7 +839,7 @@ export function SearchPage() {
       </div>
 
       {query.trim().length < 2 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Type at least 2 characters to search live records across{" "}
           {BRAND.appName}. For definitions, open the{" "}
           <Link
@@ -851,11 +851,11 @@ export function SearchPage() {
           .
         </div>
       ) : loading ? (
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Searching database…
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf)] p-8 text-center text-[12.5px] text-[var(--color-txt-2)]">
           No matching records found for &ldquo;{query}&rdquo;.
         </div>
       ) : (
@@ -867,7 +867,7 @@ export function SearchPage() {
               className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-3 no-underline shadow-[var(--shadow-sm)] hover:border-[var(--color-primary)]/40"
             >
               <div className="min-w-0">
-                <span className="inline-block rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+                <span className="inline-block rounded bg-[var(--color-primary-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
                   {hit.kind}
                 </span>
                 <div className="mt-1 truncate text-[13.5px] font-bold text-[var(--color-txt)]">

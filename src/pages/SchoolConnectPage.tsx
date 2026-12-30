@@ -245,7 +245,7 @@ export function SchoolConnectPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {toast && (
         <div
           className="flex items-center justify-between rounded-[12px] border px-4 py-2.5 text-[12.5px] font-semibold"
@@ -275,10 +275,10 @@ export function SchoolConnectPage() {
       )}
 
       {/* Real School Information Card */}
-      <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-md)]">
+      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)] bg-white">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-white p-1.5">
               <img
                 src={schoolInfo?.logo_url || BRAND.logoPath}
                 alt={schoolInfo?.school_name || BRAND.appName}
@@ -290,7 +290,7 @@ export function SchoolConnectPage() {
                 <h2 className="text-[17px] font-semibold text-[var(--color-txt)]">
                   {schoolInfo?.school_name || BRAND.appName}
                 </h2>
-                <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--color-primary)]">
+                <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--color-primary)]">
                   Code: {schoolInfo?.school_code || BRAND.voucherPrefix}
                 </span>
               </div>
@@ -406,7 +406,7 @@ export function SchoolConnectPage() {
 
       {/* Side-by-Side Live Announcements & Live School Calendar Events */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
               School Announcements
@@ -445,7 +445,7 @@ export function SchoolConnectPage() {
           )}
         </div>
 
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
               Academic Calendar &amp; Events
@@ -478,7 +478,7 @@ export function SchoolConnectPage() {
                   className="flex items-start justify-between gap-2 rounded-xl bg-[var(--color-surf-2)] p-3"
                 >
                   <div className="flex items-start gap-2.5">
-                    <span className="rounded-lg bg-[var(--color-gold-bg)] px-2 py-1 text-[10px] font-semibold text-[var(--color-gold-ink)]">
+                    <span className="rounded-lg bg-[var(--color-gold-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--color-gold-ink)]">
                       {ev.start_date}
                     </span>
                     <div>
@@ -529,7 +529,7 @@ export function SchoolConnectPage() {
           <form
             onSubmit={(e) => void handleSaveInfo(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[480px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Edit School Information
@@ -602,7 +602,7 @@ export function SchoolConnectPage() {
           <form
             onSubmit={(e) => void handleAddEvent(e)}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
+            className="w-full max-w-[460px] space-y-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-lg)]"
           >
             <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
               Add Academic Calendar Event
