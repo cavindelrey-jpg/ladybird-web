@@ -15,7 +15,8 @@ import {
 } from "../lib/i18n";
 
 export function SettingsPage() {
-  const { isAuthenticated, user, profile, openSignInModal, refreshProfile } = useAuth();
+  const { can, isAuthenticated, user, profile, openSignInModal, refreshProfile } = useAuth();
+  const canOpenSchoolConnect = can("view_assigned_students");
   const { language, setLanguage, tr } = usePortalLocale();
   const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
   const [voucherCode, setVoucherCode] = useState("");
@@ -183,24 +184,37 @@ export function SettingsPage() {
             />
           </Link>
 
-          <Link
-            to="/school-connect"
-            className="flex items-center justify-between gap-3 py-3 no-underline transition-colors hover:opacity-85"
-          >
-            <div>
-              <div className="text-[13px] font-medium text-[var(--color-txt)]">
-                Institution Code
+          {canOpenSchoolConnect ? (
+            <Link
+              to="/school-connect"
+              className="flex items-center justify-between gap-3 py-3 no-underline transition-colors hover:opacity-85"
+            >
+              <div>
+                <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                  Institution Code
+                </div>
+                <div className="font-mono-num text-[12px] text-[var(--color-txt-2)]">
+                  {BRAND.appName} ({BRAND.voucherPrefix} voucher prefix)
+                </div>
               </div>
-              <div className="font-mono-num text-[12px] text-[var(--color-txt-2)]">
-                {BRAND.appName} ({BRAND.voucherPrefix} voucher prefix)
+              <AppIcon
+                name="chevronRight"
+                size={16}
+                className="text-[var(--color-muted)]"
+              />
+            </Link>
+          ) : (
+            <div className="flex items-center justify-between gap-3 py-3">
+              <div>
+                <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                  Institution Code
+                </div>
+                <div className="font-mono-num text-[12px] text-[var(--color-txt-2)]">
+                  {BRAND.appName} ({BRAND.voucherPrefix} voucher prefix)
+                </div>
               </div>
             </div>
-            <AppIcon
-              name="chevronRight"
-              size={16}
-              className="text-[var(--color-muted)]"
-            />
-          </Link>
+          )}
         </div>
       </section>
 

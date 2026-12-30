@@ -212,6 +212,9 @@ export function ArticleReaderPage() {
   // Comment composer
   const [commentDraft, setCommentDraft] = useState("");
   const [commentBusy, setCommentBusy] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [replyBusy, setReplyBusy] = useState(false);
 
   // Edit & delete
   const [editOpen, setEditOpen] = useState(false);
@@ -271,7 +274,8 @@ export function ArticleReaderPage() {
     [article],
   );
 
-  const canManage = Boolean(
+  const canEdit = Boolean(article && user && user.id === article.author_id);
+  const canModerate = Boolean(
     article && ((user && user.id === article.author_id) || isSuperAdmin),
   );
 
@@ -363,6 +367,40 @@ export function ArticleReaderPage() {
     );
   };
 
+  const handleReplySubmit = async (
+    e: React.FormEvent,
+    parentCommentId: string,
+  ) => {
+    e.preventDefault();
+    if (!article || !replyDraft.trim()) return;
+    if (!user || !profile) {
+      openSignInModal();
+      return;
+    }
+    setReplyBusy(true);
+    setFeedback(null);
+    const res = await postArticleComment({
+      articleId: article.id,
+      authorId: user.id,
+      authorName: profile.name,
+      authorPhotoUrl: profile.photo_url,
+      body: replyDraft,
+      parentCommentId,
+    });
+    setReplyBusy(false);
+    if (res.error) {
+      setFeedback({ kind: "error", text: res.error });
+      return;
+    }
+    setReplyDraft("");
+    setReplyingTo(null);
+    const list = await fetchArticleComments(article.id);
+    setComments(list);
+    setArticle((prev) =>
+      prev ? { ...prev, comment_count: list.length } : prev,
+    );
+  };
+
   const handleEditSubmit = async (values: ArticleEditorValues) => {
     if (!article) return;
     setEditSaving(true);
@@ -442,7 +480,7 @@ export function ArticleReaderPage() {
           className="mt-6 inline-flex items-center gap-2 rounded-[10px] bg-[var(--color-btn-primary)] px-5 py-2.5 text-[13px] font-bold text-[var(--color-btn-primary-ink)] no-underline hover:opacity-90"
         >
           <AppIcon name="chevronLeft" size={16} />
-          <span>Back to Academia Magazine</span>
+          <span>Back to Magazine</span>
         </Link>
       </div>
     );
@@ -591,27 +629,31 @@ export function ArticleReaderPage() {
               </div>
             </div>
 
-            {canManage && (
+            {(canEdit || canModerate) && (
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditError(null);
-                    setEditOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-txt)] hover:border-[var(--color-primary)]/40"
-                >
-                  <AppIcon name="edit" size={13} />
-                  <span>Edit Article</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 rounded-[9px] bg-[var(--color-red-bg)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-red)]"
-                >
-                  <AppIcon name="trash" size={13} />
-                  <span>Delete</span>
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditError(null);
+                      setEditOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-txt)] hover:border-[var(--color-primary)]/40"
+                  >
+                    <AppIcon name="edit" size={13} />
+                    <span>Edit Article</span>
+                  </button>
+                )}
+                {canModerate && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="inline-flex items-center gap-1.5 rounded-[9px] bg-[var(--color-red-bg)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-red)]"
+                  >
+                    <AppIcon name="trash" size={13} />
+                    <span>Delete</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -763,34 +805,127 @@ export function ArticleReaderPage() {
             </p>
           ) : (
             <div className="space-y-3">
-              {comments.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
-                >
-                  <UserAvatar
-                    name={c.author_name}
-                    photoUrl={c.author_photo_url}
-                    size={36}
-                    className="shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-bold text-[var(--color-txt)]">
-                        {c.author_name}
-                      </span>
-                      <span className="text-[11.5px] text-[var(--color-muted)]">
-                        {c.created_at
-                          ? new Date(c.created_at).toLocaleDateString()
-                          : ""}
-                      </span>
+              {comments
+                .filter((c) => !c.parent_comment_id)
+                .map((c) => {
+                  const replies = comments.filter(
+                    (r) => r.parent_comment_id === c.id,
+                  );
+                  return (
+                    <div
+                      key={c.id}
+                      className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4"
+                    >
+                      <div className="flex gap-3">
+                        <UserAvatar
+                          name={c.author_name}
+                          photoUrl={c.author_photo_url}
+                          size={36}
+                          className="shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[13px] font-bold text-[var(--color-txt)]">
+                                {c.author_name}
+                              </span>
+                              <span className="text-[11.5px] text-[var(--color-muted)]">
+                                {c.created_at
+                                  ? new Date(c.created_at).toLocaleDateString()
+                                  : ""}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!user) {
+                                  openSignInModal();
+                                  return;
+                                }
+                                setReplyingTo((prev) =>
+                                  prev === c.id ? null : c.id,
+                                );
+                                setReplyDraft("");
+                              }}
+                              className="text-[11.5px] font-semibold text-[var(--color-primary)] hover:underline"
+                            >
+                              {replyingTo === c.id ? "Cancel" : "Reply"}
+                            </button>
+                          </div>
+                          <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-[var(--color-txt-2)]">
+                            {c.body}
+                          </p>
+
+                          {replyingTo === c.id && (
+                            <form
+                              onSubmit={(e) => handleReplySubmit(e, c.id)}
+                              className="mt-3 flex flex-col gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-alt)] p-3"
+                            >
+                              <textarea
+                                value={replyDraft}
+                                onChange={(e) => setReplyDraft(e.target.value)}
+                                rows={2}
+                                placeholder={`Reply to ${c.author_name}...`}
+                                className="w-full resize-none rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[13px] text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
+                              />
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setReplyingTo(null)}
+                                  className="rounded-[8px] px-3 py-1.5 text-[12px] font-semibold text-[var(--color-muted)] hover:text-[var(--color-txt)]"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={replyBusy || !replyDraft.trim()}
+                                  className="rounded-[8px] bg-[var(--color-primary)] px-3.5 py-1.5 text-[12px] font-bold text-white disabled:opacity-50"
+                                >
+                                  {replyBusy ? "Posting..." : "Post Reply"}
+                                </button>
+                              </div>
+                            </form>
+                          )}
+
+                          {replies.length > 0 && (
+                            <div className="mt-3 space-y-2.5 border-l-2 border-[var(--color-border)] pl-4">
+                              {replies.map((reply) => (
+                                <div
+                                  key={reply.id}
+                                  className="flex gap-2.5 rounded-[10px] bg-[var(--color-surf-2)] p-3"
+                                >
+                                  <UserAvatar
+                                    name={reply.author_name}
+                                    photoUrl={reply.author_photo_url}
+                                    size={28}
+                                    className="shrink-0"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="text-[12.5px] font-bold text-[var(--color-txt)]">
+                                        {reply.author_name}
+                                      </span>
+                                      <span className="text-[11px] text-[var(--color-muted)]">
+                                        {reply.created_at
+                                          ? new Date(
+                                              reply.created_at,
+                                            ).toLocaleDateString()
+                                          : ""}
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-txt-2)]">
+                                      {reply.body}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-[var(--color-txt-2)]">
-                      {c.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
             </div>
           )}
         </section>
@@ -798,12 +933,12 @@ export function ArticleReaderPage() {
         {/* Related Articles */}
         {related.length > 0 && (
           <section
-            aria-label="More from Academia Magazine"
+            aria-label="More from Magazine"
             className="mx-auto mt-14 max-w-[920px] border-t border-[var(--color-border)] pt-10"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] font-semibold text-[var(--color-txt)]">
-                More from Academia Magazine
+                More from Magazine
               </h2>
               <Link
                 to="/magazine"
@@ -891,7 +1026,7 @@ export function ArticleReaderPage() {
             </h3>
             <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--color-txt-2)]">
               &ldquo;{article.title}&rdquo; and its comments will be permanently
-              removed from Academia Magazine.
+              removed from Magazine.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

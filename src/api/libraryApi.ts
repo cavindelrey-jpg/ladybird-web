@@ -160,6 +160,11 @@ function normalizeContentRow(row: Record<string, unknown>): AcademicContent {
       row.solution_file_size_bytes != null
         ? Number(row.solution_file_size_bytes)
         : null,
+    extracted_text: row.extracted_text ? String(row.extracted_text) : null,
+    extracted_pages: Array.isArray(row.extracted_pages)
+      ? (row.extracted_pages as { page: number; text: string }[])
+      : null,
+    extracted_at: row.extracted_at ? String(row.extracted_at) : null,
   };
 }
 
@@ -256,21 +261,33 @@ export async function deleteLibraryFolder(
   return { error: null };
 }
 
-export async function fetchAcademicContent(limit = 2000): Promise<{
+export async function fetchAcademicContent(limit = 5000): Promise<{
   data: AcademicContent[];
   error: string | null;
 }> {
-  const { data, error } = await supabase
-    .from('academic_content')
-    .select('*')
-    .order('upload_date', { ascending: false })
-    .limit(limit);
+  // Paginate in 1000-row chunks because PostgREST caps single responses at 1000 rows.
+  const pageSize = 1000;
+  const allRows: AcademicContent[] = [];
+  let from = 0;
 
-  if (error) return { data: [], error: error.message };
-  const rows = (data ?? []).map((row) =>
-    normalizeContentRow(row as Record<string, unknown>),
-  );
-  return { data: rows, error: null };
+  while (from < limit) {
+    const to = Math.min(from + pageSize - 1, limit - 1);
+    const { data, error } = await supabase
+      .from('academic_content')
+      .select('*')
+      .order('upload_date', { ascending: false })
+      .range(from, to);
+
+    if (error) return { data: [], error: error.message };
+    const batch = (data ?? []).map((row) =>
+      normalizeContentRow(row as Record<string, unknown>),
+    );
+    allRows.push(...batch);
+    if (batch.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return { data: allRows, error: null };
 }
 
 export async function fetchLibraryData(): Promise<{
@@ -358,33 +375,58 @@ export interface CreateContentPayload {
   solution_file_size_bytes?: number | null;
 }
 
+function isMissingSolutionColumnError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  const code = String(err.code ?? '');
+  const msg = String(err.message ?? '').toLowerCase();
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    (msg.includes('solution_') && (msg.includes('does not exist') || msg.includes('schema cache')))
+  );
+}
+
 export async function createAcademicContent(
   payload: CreateContentPayload,
 ): Promise<{ data: AcademicContent | null; error: string | null }> {
-  const { data, error } = await supabase
+  const baseRow = {
+    title: payload.title.trim() || 'Untitled',
+    description: payload.description.trim(),
+    content_type: payload.content_type,
+    subject: payload.subject.trim(),
+    level: payload.level.trim(),
+    exam_board: payload.exam_board.trim(),
+    year: payload.year,
+    folder_id: payload.folder_id,
+    institution_id: payload.institution_id,
+    uploaded_by: payload.uploaded_by,
+    uploader_name: payload.uploader_name || 'Staff',
+    file_url: payload.file_url,
+    file_size_bytes: payload.file_size_bytes,
+    thumbnail_url: payload.thumbnail_url ?? null,
+    tags: payload.tags,
+  };
+
+  let { data, error } = await supabase
     .from('academic_content')
     .insert({
-      title: payload.title.trim() || 'Untitled',
-      description: payload.description.trim(),
-      content_type: payload.content_type,
-      subject: payload.subject.trim(),
-      level: payload.level.trim(),
-      exam_board: payload.exam_board.trim(),
-      year: payload.year,
-      folder_id: payload.folder_id,
-      institution_id: payload.institution_id,
-      uploaded_by: payload.uploaded_by,
-      uploader_name: payload.uploader_name || 'Staff',
-      file_url: payload.file_url,
-      file_size_bytes: payload.file_size_bytes,
-      thumbnail_url: payload.thumbnail_url ?? null,
-      tags: payload.tags,
+      ...baseRow,
       solution_file_url: payload.solution_file_url ?? null,
       solution_title: payload.solution_title ?? null,
       solution_file_size_bytes: payload.solution_file_size_bytes ?? null,
     })
     .select('*')
     .single();
+
+  if (error && isMissingSolutionColumnError(error)) {
+    const retry = await supabase
+      .from('academic_content')
+      .insert(baseRow)
+      .select('*')
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) return { data: null, error: error.message };
   return {
@@ -519,10 +561,23 @@ export async function copyAcademicContentBatch(
     };
   });
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('academic_content')
     .insert(rows)
     .select('*');
+
+  if (error && isMissingSolutionColumnError(error)) {
+    const stripped = rows.map(
+      ({ solution_file_url: _a, solution_title: _b, solution_file_size_bytes: _c, ...rest }) =>
+        rest,
+    );
+    const retry = await supabase
+      .from('academic_content')
+      .insert(stripped)
+      .select('*');
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) return { data: [], error: error.message };
   return {
@@ -590,14 +645,23 @@ export async function restoreFromTrashBatch(
 
 function extractBucketPath(url: string | null | undefined): string | null {
   if (!url) return null;
-  const marker = `/object/public/${APP_CONTENT_BUCKET}/`;
-  if (!url.includes(marker)) return null;
-  const idx = url.indexOf(marker) + marker.length;
-  try {
-    return decodeURIComponent(url.slice(idx)) || null;
-  } catch {
-    return url.slice(idx) || null;
+  const cleanUrl = url.split('?')[0];
+  const markers = [
+    `/object/public/${APP_CONTENT_BUCKET}/`,
+    `/object/sign/${APP_CONTENT_BUCKET}/`,
+    `/object/authenticated/${APP_CONTENT_BUCKET}/`,
+  ];
+  for (const marker of markers) {
+    if (cleanUrl.includes(marker)) {
+      const idx = cleanUrl.indexOf(marker) + marker.length;
+      try {
+        return decodeURIComponent(cleanUrl.slice(idx)) || null;
+      } catch {
+        return cleanUrl.slice(idx) || null;
+      }
+    }
   }
+  return null;
 }
 
 /**
@@ -616,12 +680,19 @@ export async function deleteAcademicContentBatch(
 }> {
   if (ids.length === 0) return { error: null, deletedIds: [] };
 
+  // Use '*' so deletion works even when optional solution_file_url column is absent
   const { data: rows, error: fetchErr } = await supabase
     .from('academic_content')
-    .select('id, file_url, thumbnail_url, solution_file_url')
+    .select('*')
     .in('id', ids);
 
   if (fetchErr) return { error: fetchErr.message, deletedIds: [] };
+
+  // Best-effort cleanup of related saves/recent-views before deleting primary rows
+  await Promise.allSettled([
+    supabase.from('content_saves').delete().in('content_id', ids),
+    supabase.from('content_recent_views').delete().in('content_id', ids),
+  ]);
 
   // Delete database rows first AND return deleted IDs so RLS denials are caught!
   const { data: deletedRows, error: delErr } = await supabase
@@ -655,17 +726,17 @@ export async function deleteAcademicContentBatch(
   }
 
   const candidatePaths = new Set<string>();
-  for (const r of rows ?? []) {
+  for (const r of (rows ?? []) as Array<Record<string, unknown>>) {
     if (!deletedSet.has(String(r.id))) continue;
     for (const url of [r.file_url, r.thumbnail_url, r.solution_file_url]) {
-      if (typeof url === 'string' && !stillReferencedUrls.has(url)) {
+      if (typeof url === 'string' && url.trim() && !stillReferencedUrls.has(url)) {
         const p = extractBucketPath(url);
         if (p) candidatePaths.add(p);
       }
     }
   }
 
-  // Best-effort single batch storage removal
+  // Best-effort single batch storage removal (missing optional solution files never block primary deletion)
   let storageWarning: string | null = null;
   if (candidatePaths.size > 0) {
     const { error: storageErr } = await supabase.storage
@@ -784,4 +855,73 @@ export async function unpairSolutionFromContent(
     .eq('id', contentId);
 
   return { error: error ? error.message : null };
+}
+
+export async function saveExtractedContentText(
+  contentId: string,
+  extractedText: string,
+  extractedPages: { page: number; text: string }[],
+): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('academic_content')
+    .update({
+      extracted_text: extractedText,
+      extracted_pages: extractedPages,
+      extracted_at: new Date().toISOString(),
+    })
+    .eq('id', contentId);
+  return { error: error ? error.message : null };
+}
+
+export interface PastQuestionSearchFilters {
+  examBoard?: string;
+  level?: string;
+  subject?: string;
+  year?: number | null;
+}
+
+export async function searchPastQuestionsInDatabase(
+  query: string,
+  filters: PastQuestionSearchFilters = {},
+): Promise<{ data: AcademicContent[]; error: string | null }> {
+  const clean = query.trim();
+  let q = supabase
+    .from('academic_content')
+    .select('*')
+    .eq('content_type', 'pastPaper');
+
+  if (filters.examBoard) q = q.eq('exam_board', filters.examBoard);
+  if (filters.level) q = q.eq('level', filters.level);
+  if (filters.subject) q = q.eq('subject', filters.subject);
+  if (filters.year) q = q.eq('year', filters.year);
+
+  if (clean) {
+    q = q.ilike('extracted_text', `%${clean}%`);
+  }
+
+  const { data, error } = await q.order('year', { ascending: false }).limit(80);
+  if (error) {
+    let fallbackQ = supabase
+      .from('academic_content')
+      .select('*')
+      .eq('content_type', 'pastPaper');
+    if (filters.examBoard) fallbackQ = fallbackQ.eq('exam_board', filters.examBoard);
+    if (filters.level) fallbackQ = fallbackQ.eq('level', filters.level);
+    if (filters.subject) fallbackQ = fallbackQ.eq('subject', filters.subject);
+    if (filters.year) fallbackQ = fallbackQ.eq('year', filters.year);
+    const fb = await fallbackQ.order('year', { ascending: false }).limit(200);
+    return {
+      data: (fb.data ?? [])
+        .map((r) => normalizeContentRow(r as Record<string, unknown>))
+        .filter((it) => !isTrashedItem(it)),
+      error: fb.error ? fb.error.message : null,
+    };
+  }
+
+  return {
+    data: (data ?? [])
+      .map((r) => normalizeContentRow(r as Record<string, unknown>))
+      .filter((it) => !isTrashedItem(it)),
+    error: null,
+  };
 }

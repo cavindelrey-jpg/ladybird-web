@@ -98,6 +98,9 @@ export interface AcademicContent {
   solution_file_url: string | null;
   solution_title: string | null;
   solution_file_size_bytes: number | null;
+  extracted_text?: string | null;
+  extracted_pages?: { page: number; text: string }[] | null;
+  extracted_at?: string | null;
 }
 
 export interface InstitutionRecord {

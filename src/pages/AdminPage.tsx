@@ -642,7 +642,7 @@ export function AdminPage() {
             <span>Academia Admin</span>
           </a>
           <Link
-            to="/library"
+            to="/admin/library"
             className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/20 bg-white/10 px-3 py-2 text-[12px] font-bold text-white no-underline transition-colors hover:bg-white/15"
           >
             <AppIcon name="library" size={15} />
@@ -722,7 +722,7 @@ export function AdminPage() {
           </div>
           {canManageLibrary && (
             <Link
-              to="/library"
+              to="/admin/library"
               className="rounded-[8px] bg-[var(--color-primary-bg)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-primary)] no-underline"
             >
               Go to Library Uploads
@@ -907,7 +907,7 @@ export function AdminPage() {
 
               <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Link
-                  to="/library"
+                  to="/admin/library"
                   className="flex items-start gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/50"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
@@ -1088,7 +1088,7 @@ export function AdminPage() {
                 />
               </div>
               <Link
-                to="/library"
+                to="/admin/library"
                 className="rounded-[10px] bg-[var(--color-primary-bg)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-primary)] no-underline"
               >
                 Open Explorer

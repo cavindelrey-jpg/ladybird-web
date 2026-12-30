@@ -236,6 +236,7 @@ export function canAccessNavDestination(
     case 'admin':
       return hasPermission(role, 'school_admin');
     case 'schoolConnect':
+    case 'classLists':
       // School Administration & Staff Classes hub — NEVER shown to Guests, Parents, or Students!
       return hasPermission(role, 'view_assigned_students');
     case 'myChild':
@@ -246,6 +247,8 @@ export function canAccessNavDestination(
       return hasPermission(role, 'view_marks');
     case 'reportCards':
       return hasPermission(role, 'view_report_cards');
+    case 'examPapers':
+      return hasPermission(role, 'record_marks');
     case 'homework':
       return hasPermission(role, 'view_homework');
     case 'timetable':

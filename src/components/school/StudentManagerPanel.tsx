@@ -70,7 +70,7 @@ export function StudentManagerPanel({
   onNotify,
 }: StudentManagerPanelProps) {
   const [search, setSearch] = useState("");
-  const [classFilter, setClassFilter] = useState("All");
+  const [classFilter, setClassFilter] = useState("");
 
   // Class quick-add state
   const [newClassName, setNewClassName] = useState("");
@@ -111,6 +111,7 @@ export function StudentManagerPanel({
   }, [classes, students]);
 
   const filteredStudents = useMemo(() => {
+    if (!classFilter) return [];
     const q = search.trim().toLowerCase();
     return students.filter((s) => {
       if (classFilter !== "All" && s.class_level !== classFilter) return false;
@@ -132,7 +133,9 @@ export function StudentManagerPanel({
     setEditingStudent(null);
     setFormName("");
     setFormClass(
-      classFilter !== "All" ? classFilter : (availableClassNames[0] ?? ""),
+      classFilter && classFilter !== "All"
+        ? classFilter
+        : (availableClassNames[0] ?? ""),
     );
     setFormMatricule("");
     setFormEmail("");
@@ -538,40 +541,111 @@ export function StudentManagerPanel({
         )}
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 focus-within:border-[var(--color-primary)]">
-          <AppIcon
-            name="search"
-            size={15}
-            className="text-[var(--color-muted)]"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search students by name, matricule, email, or contact…"
-            className="w-full bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
-          />
+      {/* Class-First Selector */}
+      <div className="space-y-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-[12px] font-bold text-[var(--color-txt)]">
+              Select a Class
+            </div>
+            <div className="text-[11px] text-[var(--color-txt-2)]">
+              Choose a class or division to view and manage its students.
+            </div>
+          </div>
+          {canManageStudents && (
+            <button
+              type="button"
+              onClick={() =>
+                setClassFilter((prev) => (prev === "All" ? "" : "All"))
+              }
+              className={`rounded-[9px] border px-3 py-1.5 text-[11.5px] font-bold transition ${
+                classFilter === "All"
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                  : "border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt-2)] hover:border-[var(--color-primary)]/40"
+              }`}
+            >
+              All Classes ({students.length})
+            </button>
+          )}
         </div>
-        <select
-          value={classFilter}
-          onChange={(e) => setClassFilter(e.target.value)}
-          className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[12px] font-bold text-[var(--color-txt)] outline-none"
-        >
-          <option value="All">All Classes ({students.length})</option>
-          {availableClassNames.map((name) => (
-            <option key={name} value={name}>
-              {name} ({students.filter((s) => s.class_level === name).length})
-            </option>
-          ))}
-        </select>
+
+        <div className="flex flex-wrap gap-1.5">
+          {availableClassNames.map((name) => {
+            const count = students.filter((s) => s.class_level === name).length;
+            const active = classFilter === name;
+            return (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setClassFilter(name)}
+                className={`rounded-[9px] border px-3 py-1.5 text-[12px] font-bold transition ${
+                  active
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-xs"
+                    : "border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt)] hover:border-[var(--color-primary)]/50"
+                }`}
+              >
+                {name}{" "}
+                <span
+                  className={
+                    active ? "text-white/80" : "text-[var(--color-muted)]"
+                  }
+                >
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {classFilter && (
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 focus-within:border-[var(--color-primary)]">
+              <AppIcon
+                name="search"
+                size={15}
+                className="text-[var(--color-muted)]"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={`Search within ${classFilter === "All" ? "all classes" : classFilter} by name, matricule, email, or contact…`}
+                className="w-full bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
+              />
+            </div>
+            <select
+              value={classFilter}
+              onChange={(e) => setClassFilter(e.target.value)}
+              className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-2 text-[12px] font-bold text-[var(--color-txt)] outline-none"
+            >
+              <option value="">Select Class…</option>
+              {canManageStudents && (
+                <option value="All">All Classes ({students.length})</option>
+              )}
+              {availableClassNames.map((name) => (
+                <option key={name} value={name}>
+                  {name} ({students.filter((s) => s.class_level === name).length})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Students Table */}
       {loading ? (
         <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-6 text-center text-[12.5px] text-[var(--color-txt-2)]">
           Loading student records from database…
+        </div>
+      ) : !classFilter ? (
+        <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf-2)] p-8 text-center">
+          <div className="text-[13.5px] font-bold text-[var(--color-txt)]">
+            Select a class above to view its students
+          </div>
+          <p className="mt-1 text-[12px] text-[var(--color-txt-2)]">
+            Choose a class or division (for example Form 1A, Form 1B) to inspect
+            its class roster, or add a new class division above.
+          </p>
         </div>
       ) : filteredStudents.length === 0 ? (
         <div className="rounded-[12px] border border-dashed border-[var(--color-border)] bg-[var(--color-surf-2)] p-8 text-center">

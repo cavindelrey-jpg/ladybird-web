@@ -23,6 +23,8 @@ import {
   StudyPlanPage,
 } from "./pages/CommunityPages";
 import { ArticleReaderPage } from "./pages/ArticleReaderPage";
+import { ClassListsPage } from "./pages/ClassListsPage";
+import { ExamPapersPage } from "./pages/ExamPapersPage";
 import { ParentPortalPage } from "./pages/ParentPortalPage";
 import { SchoolConnectPage } from "./pages/SchoolConnectPage";
 import {
@@ -133,8 +135,16 @@ export function AppRoutes() {
         <Route path="courses/:courseId" element={<CourseReaderPage />} />
         <Route path="courses/*" element={<CoursesPage />} />
         <Route
+          path="library/:itemId"
+          element={<LibraryPage isPastQuestions={false} />}
+        />
+        <Route
           path="library/*"
           element={<LibraryPage isPastQuestions={false} />}
+        />
+        <Route
+          path="past-questions/:itemId"
+          element={<LibraryPage isPastQuestions={true} />}
         />
         <Route
           path="past-questions/*"
@@ -203,6 +213,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path="class-lists/*"
+          element={
+            <RequireRouteAccess destId="classLists">
+              <ClassListsPage />
+            </RequireRouteAccess>
+          }
+        />
+        <Route
           path="marks/*"
           element={
             <RequireRouteAccess destId="marks">
@@ -221,6 +239,14 @@ export function AppRoutes() {
         <Route
           path="analytics/*"
           element={<Navigate to="/report-cards" replace />}
+        />
+        <Route
+          path="exam-papers/*"
+          element={
+            <RequireRouteAccess destId="examPapers">
+              <ExamPapersPage />
+            </RequireRouteAccess>
+          }
         />
         <Route
           path="homework/*"
@@ -264,6 +290,14 @@ export function AppRoutes() {
         />
 
         {/* Section 3: Administration (School Admin / Super Admin ONLY) */}
+        <Route
+          path="admin/library/*"
+          element={
+            <RequireRouteAccess destId="admin">
+              <LibraryPage adminMode />
+            </RequireRouteAccess>
+          }
+        />
         <Route
           path="admin/*"
           element={

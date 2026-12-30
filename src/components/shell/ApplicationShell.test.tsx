@@ -58,6 +58,8 @@ describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Bl
     renderAt("/school-connect", SCHOOL_ADMIN_PROFILE);
 
     expect(screen.getByText("School & campus")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Class Lists$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Exam Papers$/i })).toBeInTheDocument();
     expect(screen.getByText("Administration")).toBeInTheDocument();
     expect(screen.getByText("School Announcements")).toBeInTheDocument();
     expect(screen.getByText("Academic Calendar & Events")).toBeInTheDocument();
@@ -65,8 +67,18 @@ describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Bl
     expect(screen.queryByRole("link", { name: /^Classroom$/i })).not.toBeInTheDocument();
   });
 
-  it("renders the 3-pane Library Management workspace", () => {
+  it("renders public hierarchical Library Browse view for guests without Admin Library Manager link", () => {
     renderAt("/library");
+
+    expect(
+      screen.getByText(/Browsing public library resources/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Admin Library Manager")).not.toBeInTheDocument();
+    expect(screen.queryByText("Folder Tree")).not.toBeInTheDocument();
+  });
+
+  it("renders the 3-pane Administrative Library Manager at /admin/library for School Admin", () => {
+    renderAt("/admin/library", SCHOOL_ADMIN_PROFILE);
 
     expect(screen.getByText("Folder Tree")).toBeInTheDocument();
     expect(screen.getByText("All Resources")).toBeInTheDocument();

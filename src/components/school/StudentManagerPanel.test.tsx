@@ -181,6 +181,7 @@ describe("StudentManagerPanel (Manual Entry + Inline Edit + Excel Bulk)", () => 
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: /^Form 5 Science \(1\)$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^Edit$/i }));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeInTheDocument();

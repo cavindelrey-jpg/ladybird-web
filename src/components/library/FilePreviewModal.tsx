@@ -4,6 +4,10 @@ import { useAuth } from "../../context/AuthContext";
 import { BRAND } from "../../config/brand";
 import { recordContentView } from "../../api/libraryApi";
 import {
+  extractEpubChapters,
+  type EpubChapter,
+} from "../../lib/documentSearch";
+import {
   CONTENT_TYPE_LABELS,
   formatBytes,
   type AcademicContent,
@@ -53,6 +57,7 @@ function loadPdfJs(): Promise<PdfJsModule> {
         return mod;
       })
       .catch((err) => {
+        // Clear cached rejected promise so subsequent retries succeed when connectivity returns
         pdfjsPromise = null;
         throw err;
       });
@@ -62,10 +67,11 @@ function loadPdfJs(): Promise<PdfJsModule> {
 
 function detectPreviewKind(
   url: string | null | undefined,
-): "pdf" | "image" | "video" | "other" {
+): "pdf" | "epub" | "image" | "video" | "other" {
   if (!url || url.startsWith("#")) return "other";
   const clean = url.split("?")[0].toLowerCase();
   if (clean.endsWith(".pdf")) return "pdf";
+  if (clean.endsWith(".epub")) return "epub";
   if (/\.(png|jpe?g|gif|webp|svg|bmp)$/.test(clean)) return "image";
   if (/\.(mp4|webm|mov|ogg)$/.test(clean)) return "video";
   return "pdf";
@@ -92,6 +98,8 @@ export function FilePreviewModal({
   const [scale, setScale] = useState(1.25);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [epubChapters, setEpubChapters] = useState<EpubChapter[]>([]);
+  const [epubChapterIdx, setEpubChapterIdx] = useState(0);
 
   const activeUrl =
     item && mode === "solution" && item.solution_file_url
@@ -113,10 +121,42 @@ export function FilePreviewModal({
     setOverrideMode(null);
     setPageNumber(1);
     setScale(1.25);
+    setEpubChapters([]);
+    setEpubChapterIdx(0);
     if (item?.id) {
       void recordContentView(item.id, user?.id ?? null);
     }
   }, [item?.id, user?.id]);
+
+  // Load EPUB chapters when kind === "epub"
+  useEffect(() => {
+    if (!item || !hasRealUrl || kind !== "epub" || !activeUrl) return;
+    let cancelled = false;
+    setPdfLoading(true);
+    setPdfError(null);
+    fetch(activeUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Could not load EPUB (HTTP ${res.status}).`);
+        return res.arrayBuffer();
+      })
+      .then((buf) => extractEpubChapters(buf))
+      .then((chapters) => {
+        if (cancelled) return;
+        setEpubChapters(chapters);
+        setEpubChapterIdx(0);
+        setPdfLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPdfError(
+          err instanceof Error ? err.message : "Could not parse EPUB book.",
+        );
+        setPdfLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [item, hasRealUrl, kind, activeUrl]);
 
   // Keyboard shortcuts: Escape closes; block Ctrl/Cmd+S and Ctrl/Cmd+P inside reader
   useEffect(() => {
@@ -253,12 +293,12 @@ export function FilePreviewModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Protected Reader: ${activeTitle}`}
-      className="cfpmi-protected-viewer fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-[2px] select-none sm:p-4"
+      className="ladybird-protected-viewer fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-[2px] select-none sm:p-4"
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
       onClick={onClose}
     >
-      <style>{`@media print { .cfpmi-protected-viewer { display: none !important; } }`}</style>
+      <style>{`@media print { .ladybird-protected-viewer { display: none !important; } }`}</style>
       <div
         className="flex h-[90vh] w-full max-w-[1120px] flex-col overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -502,6 +542,46 @@ export function FilePreviewModal({
               <p className="mt-1.5 text-[12px] text-[var(--color-txt-2)]">
                 {pdfError}
               </p>
+            </div>
+          ) : kind === "epub" && epubChapters.length > 0 ? (
+            <div className="mx-auto my-2 w-full max-w-[760px] rounded-2xl bg-[var(--color-surf)] p-6 text-[var(--color-txt)] shadow-xl">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
+                <div className="text-[13px] font-extrabold text-[var(--color-txt)]">
+                  {epubChapters[epubChapterIdx]?.title}
+                </div>
+                <div className="flex items-center gap-2 text-[12px]">
+                  <button
+                    type="button"
+                    disabled={epubChapterIdx <= 0}
+                    onClick={() =>
+                      setEpubChapterIdx((i) => Math.max(0, i - 1))
+                    }
+                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-2.5 py-1 font-bold disabled:opacity-40"
+                  >
+                    Prev
+                  </button>
+                  <span className="font-bold text-[var(--color-txt-2)]">
+                    {epubChapterIdx + 1} / {epubChapters.length}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={epubChapterIdx >= epubChapters.length - 1}
+                    onClick={() =>
+                      setEpubChapterIdx((i) =>
+                        Math.min(epubChapters.length - 1, i + 1),
+                      )
+                    }
+                    className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-2.5 py-1 font-bold disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-3 text-[14.5px] leading-relaxed text-[var(--color-txt-2)]">
+                {epubChapters[epubChapterIdx]?.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="relative inline-block shadow-2xl">

@@ -15,8 +15,10 @@ export type AppNavDestination =
   | 'studyPlan'
   | 'myChild'
   | 'schoolConnect'
+  | 'classLists'
   | 'marks'
   | 'reportCards'
+  | 'examPapers'
   | 'homework'
   | 'timetable'
   | 'attendance'
@@ -181,6 +183,16 @@ export const NAV_ITEMS: NavItemConfig[] = [
     rightPanel: 'school',
   },
   {
+    id: 'classLists',
+    label: 'Class Lists',
+    pageTitle: 'Class Lists & Student Directory',
+    subtitle: 'Class-first student rosters, admissions, and parent contacts',
+    path: '/class-lists',
+    icon: 'clubs',
+    section: 'school',
+    rightPanel: 'school',
+  },
+  {
     id: 'marks',
     label: 'Marks & Grades',
     pageTitle: 'Marks & Grades',
@@ -199,6 +211,16 @@ export const NAV_ITEMS: NavItemConfig[] = [
     icon: 'award',
     section: 'school',
     rightPanel: 'none',
+  },
+  {
+    id: 'examPapers',
+    label: 'Exam Papers',
+    pageTitle: 'Exam Papers & Set Exam',
+    subtitle: 'Build formatted exam papers with school letterhead and full-text past-question search',
+    path: '/exam-papers',
+    icon: 'pastQuestions',
+    section: 'school',
+    rightPanel: 'school',
   },
   {
     id: 'homework',

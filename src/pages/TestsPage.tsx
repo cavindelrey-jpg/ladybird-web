@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppIcon } from "../components/icons/NavIcons";
 import { useAuth } from "../context/AuthContext";
+import { fetchLibraryData, runWithConcurrency } from "../api/libraryApi";
+import {
+  extractDocumentTextFromUrl,
+  extractQuestionsFromText,
+  rankPastQuestionResults,
+  type RankedSearchResult,
+} from "../lib/documentSearch";
+import type { AcademicContent } from "../types/models";
 import {
   createTestQuiz,
   fetchMyTestAttempts,
@@ -58,6 +66,97 @@ export function TestsPage() {
       explanation: "",
     },
   ]);
+
+  // Past-Question Library Search & Question Extractor (inside Create Quiz Modal)
+  const [extractorOpen, setExtractorOpen] = useState(false);
+  const [pqQuery, setPqQuery] = useState("");
+  const [pqLoading, setPqLoading] = useState(false);
+  const [pqLibraryItems, setPqLibraryItems] = useState<AcademicContent[] | null>(null);
+  const [pqTextCache, setPqTextCache] = useState<Record<string, string>>({});
+  const [pqResults, setPqResults] = useState<RankedSearchResult[]>([]);
+  const [openedPaper, setOpenedPaper] = useState<{
+    item: AcademicContent;
+    text: string;
+    extracted: QuizQuestion[];
+    selectedIds: Set<string>;
+  } | null>(null);
+
+  const renderHighlighted = (text: string, terms: string[]): ReactNode => {
+    const clean = terms.filter((t) => t.trim().length >= 2);
+    if (clean.length === 0) return text;
+    const escaped = clean.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+    const parts = text.split(regex);
+    return parts.map((part, i) =>
+      regex.test(part) ? (
+        <mark
+          key={i}
+          className="rounded bg-amber-300/60 px-0.5 font-semibold text-slate-950"
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      ),
+    );
+  };
+
+  const handleSearchPastQuestions = async () => {
+    const q = pqQuery.trim();
+    if (!q) return;
+    setPqLoading(true);
+    setOpenedPaper(null);
+    let sourceItems = pqLibraryItems;
+    if (!sourceItems) {
+      const res = await fetchLibraryData();
+      sourceItems = res.content;
+      setPqLibraryItems(sourceItems);
+    }
+    const candidates = sourceItems.filter(
+      (it) =>
+        !(it.tags ?? []).includes("__trashed__") &&
+        (it.content_type === "pastPaper" ||
+          it.file_url?.toLowerCase().endsWith(".pdf") ||
+          it.file_url?.toLowerCase().endsWith(".docx")),
+    );
+    // Instant metadata + .docx search (avoid downloading dozens of PDFs on search)
+    const nextCache = { ...pqTextCache };
+    const docxDocs = candidates
+      .filter(
+        (c) =>
+          c.file_url?.toLowerCase().split("?")[0].endsWith(".docx") &&
+          !(c.id in nextCache),
+      )
+      .slice(0, 8);
+    if (docxDocs.length > 0) {
+      await runWithConcurrency(docxDocs, 4, async (doc) => {
+        nextCache[doc.id] = await extractDocumentTextFromUrl(doc.file_url);
+      });
+      setPqTextCache(nextCache);
+    }
+    setPqResults(rankPastQuestionResults(candidates, q, nextCache));
+    setPqLoading(false);
+  };
+
+  const handleOpenPaperForExtraction = async (res: RankedSearchResult) => {
+    setPqLoading(true);
+    let fullText = res.extractedText || pqTextCache[res.item.id] || "";
+    if (!fullText && res.item.file_url) {
+      fullText = await extractDocumentTextFromUrl(res.item.file_url);
+      setPqTextCache((prev) => ({ ...prev, [res.item.id]: fullText }));
+    }
+    const fallbackText =
+      fullText ||
+      [res.item.title, res.item.description].filter(Boolean).join("\n");
+    const extracted = extractQuestionsFromText(fallbackText);
+    setOpenedPaper({
+      item: res.item,
+      text: fallbackText,
+      extracted,
+      selectedIds: new Set(extracted.map((q) => q.id)),
+    });
+    setPqLoading(false);
+  };
 
   const loadTests = useCallback(async () => {
     setLoading(true);
@@ -657,9 +756,174 @@ export function TestsPage() {
             onClick={(e) => e.stopPropagation()}
             className="max-h-[88vh] w-full max-w-[640px] space-y-3 overflow-y-auto rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-2xl"
           >
-            <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
-              Create &amp; Publish Quiz
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[15px] font-semibold text-[var(--color-txt)]">
+                Create &amp; Publish Quiz
+              </h3>
+              <button
+                type="button"
+                onClick={() => setExtractorOpen((v) => !v)}
+                className="rounded-[9px] border border-[var(--color-primary)]/40 bg-[var(--color-primary-bg)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--color-primary)]"
+              >
+                {extractorOpen
+                  ? "Hide Past-Question Search"
+                  : "Search & Extract from Past Questions"}
+              </button>
+            </div>
+            {extractorOpen && (
+              <div className="space-y-2.5 rounded-[12px] border border-[var(--color-primary)]/30 bg-[var(--color-surf-2)] p-3.5">
+                <div className="text-[12px] font-bold text-[var(--color-txt)]">
+                  Search Past-Question Library (PDFs, Word .docx &amp; topics)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    value={pqQuery}
+                    onChange={(e) => setPqQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void handleSearchPastQuestions();
+                      }
+                    }}
+                    placeholder="e.g. angular velocity, Simple harmonic motion, Newton's laws…"
+                    className="min-w-[220px] flex-1 rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-1.5 text-[12px] text-[var(--color-txt)] outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={pqLoading || !pqQuery.trim()}
+                    onClick={() => void handleSearchPastQuestions()}
+                    className="rounded-[9px] px-3.5 py-1.5 text-[12px] font-bold disabled:opacity-50"
+                    style={{
+                      backgroundColor: "var(--color-btn-primary)",
+                      color: "var(--color-btn-primary-ink)",
+                    }}
+                  >
+                    {pqLoading ? "Searching…" : "Search Papers"}
+                  </button>
+                </div>
+
+                {openedPaper ? (
+                  <div className="space-y-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[12px] font-bold text-[var(--color-txt)]">
+                        {openedPaper.item.title}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenedPaper(null)}
+                        className="text-[11px] font-bold text-[var(--color-primary)]"
+                      >
+                        ← Back to Results
+                      </button>
+                    </div>
+                    <textarea
+                      rows={4}
+                      value={openedPaper.text}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const parsed = extractQuestionsFromText(val);
+                        setOpenedPaper((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                text: val,
+                                extracted: parsed,
+                                selectedIds: new Set(parsed.map((x) => x.id)),
+                              }
+                            : null,
+                        );
+                      }}
+                      placeholder="Extracted document text (editable — paste or refine questions to re-parse)…"
+                      className="w-full rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-2 text-[11.5px] text-[var(--color-txt)] outline-none"
+                    />
+                    <div className="max-h-40 space-y-1.5 overflow-y-auto">
+                      {openedPaper.extracted.map((eq) => {
+                        const checked = openedPaper.selectedIds.has(eq.id);
+                        return (
+                          <label
+                            key={eq.id}
+                            className="flex cursor-pointer items-start gap-2 rounded-lg border border-[var(--color-border)] p-2 text-[11.5px]"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setOpenedPaper((prev) => {
+                                  if (!prev) return null;
+                                  const next = new Set(prev.selectedIds);
+                                  if (next.has(eq.id)) next.delete(eq.id);
+                                  else next.add(eq.id);
+                                  return { ...prev, selectedIds: next };
+                                })
+                              }
+                            />
+                            <span className="text-[var(--color-txt)]">
+                              {eq.prompt}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const chosen = openedPaper.extracted.filter((q) =>
+                            openedPaper.selectedIds.has(q.id),
+                          );
+                          if (chosen.length === 0) return;
+                          setNewQuestions((prev) => {
+                            const nonEmpty = prev.filter((q) => q.prompt.trim());
+                            return [...nonEmpty, ...chosen];
+                          });
+                          if (!newSubject && openedPaper.item.subject) {
+                            setNewSubject(openedPaper.item.subject);
+                          }
+                          setOpenedPaper(null);
+                          setExtractorOpen(false);
+                        }}
+                        className="rounded-lg px-3 py-1.5 text-[11.5px] font-bold"
+                        style={{
+                          backgroundColor: "var(--color-shell-accent)",
+                          color: "var(--color-shell-accent-ink)",
+                        }}
+                      >
+                        Import Selected ({openedPaper.selectedIds.size})
+                      </button>
+                    </div>
+                  </div>
+                ) : pqResults.length > 0 ? (
+                  <div className="max-h-52 space-y-2 overflow-y-auto">
+                    {pqResults.map((r) => (
+                      <div
+                        key={r.item.id}
+                        className="flex items-start justify-between gap-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] p-2.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[12px] font-bold text-[var(--color-txt)]">
+                            {renderHighlighted(r.item.title, r.matchedTerms)}
+                          </div>
+                          <div className="mt-0.5 line-clamp-2 text-[11px] text-[var(--color-txt-2)]">
+                            {renderHighlighted(r.snippet, r.matchedTerms)}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenPaperForExtraction(r)}
+                          className="shrink-0 rounded-lg bg-[var(--color-primary-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)]"
+                        >
+                          Open &amp; Extract
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : pqQuery.trim() && !pqLoading ? (
+                  <div className="text-[11.5px] text-[var(--color-muted)]">
+                    No matching past-question documents found for &ldquo;{pqQuery.trim()}&rdquo;.
+                  </div>
+                ) : null}
+              </div>
+            )}
             {createErr && (
               <div className="rounded-lg bg-[var(--color-red-bg)] px-3 py-2 text-[12px] font-semibold text-[var(--color-red)]">
                 {createErr}

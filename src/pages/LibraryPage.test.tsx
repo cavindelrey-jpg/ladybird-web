@@ -3,10 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 import { LibraryPage } from "./LibraryPage";
+import { LibraryBrowseView } from "../components/library/LibraryBrowseView";
 import { PermanentDeleteModal } from "../components/library/PermanentDeleteModal";
 import { FilePreviewModal } from "../components/library/FilePreviewModal";
 import { runWithConcurrency } from "../api/libraryApi";
-import type { AcademicContent } from "../types/models";
+import type { AcademicContent, LibraryFolder } from "../types/models";
 
 const dummyItem = (id: string): AcademicContent => ({
   id,
@@ -52,7 +53,7 @@ describe("CFPMI Library & Protected Viewer", () => {
   it("does NOT hijack keyboard shortcuts while typing inside the search input", () => {
     renderLibrary();
     const searchInput = screen.getByPlaceholderText(
-      /Search title, subject, year/i,
+      /Search folders, subjects, papers/i,
     );
     searchInput.focus();
     fireEvent.keyDown(searchInput, { key: "a", ctrlKey: true });
@@ -133,5 +134,53 @@ describe("CFPMI Library & Protected Viewer", () => {
     expect(out).toEqual([10, 20, 30, 40, 50, 60, 70, 80]);
     expect(peak).toBeLessThanOrEqual(3);
     expect(peak).toBeGreaterThanOrEqual(2);
+  });
+
+  it("navigates exact Supabase folder hierarchy progressively (GCE -> IGCSE -> Physics -> Past Papers)", () => {
+    const folders: LibraryFolder[] = [
+      { id: "f-gce", parent_id: null, name: "GCE", emoji: "📁", image_url: "", sort_order: 1, created_by: null, created_at: "", updated_at: "" },
+      { id: "f-igcse", parent_id: "f-gce", name: "IGCSE", emoji: "📁", image_url: "", sort_order: 1, created_by: null, created_at: "", updated_at: "" },
+      { id: "f-phy", parent_id: "f-igcse", name: "Physics", emoji: "⚛️", image_url: "", sort_order: 1, created_by: null, created_at: "", updated_at: "" },
+      { id: "f-pp", parent_id: "f-phy", name: "Past Papers", emoji: "📄", image_url: "", sort_order: 1, created_by: null, created_at: "", updated_at: "" },
+    ];
+    const items: AcademicContent[] = [
+      { ...dummyItem("p1"), title: "IGCSE Physics June 2024 P2", folder_id: "f-pp" },
+    ];
+
+    render(
+      <MemoryRouter>
+        <LibraryBrowseView
+          items={items}
+          folders={folders}
+          isPastQuestions={false}
+          loading={false}
+          isSignedIn={false}
+          canAccessAdmin={false}
+          onOpenPreview={() => {}}
+          onSignIn={() => {}}
+        />
+      </MemoryRouter>,
+    );
+
+    // Root shows GCE, NOT deep items directly
+    expect(screen.getByText("GCE")).toBeInTheDocument();
+    expect(screen.queryByText("IGCSE Physics June 2024 P2")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("GCE"));
+    expect(screen.getByText("IGCSE")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("IGCSE"));
+    expect(screen.getByText("Physics")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Physics"));
+    expect(screen.getByText("Past Papers")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Past Papers"));
+    expect(screen.getByText("IGCSE Physics June 2024 P2")).toBeInTheDocument();
+
+    // Back button returns to Physics
+    fireEvent.click(screen.getByRole("button", { name: /← Back/i }));
+    expect(screen.getByText("Past Papers")).toBeInTheDocument();
+    expect(screen.queryByText("IGCSE Physics June 2024 P2")).not.toBeInTheDocument();
   });
 });

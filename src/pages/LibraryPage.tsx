@@ -7,7 +7,8 @@ import {
   type DragEvent,
   type MouseEvent,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 import { AppIcon } from "../components/icons/NavIcons";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
@@ -22,6 +23,7 @@ import {
   fetchSavedContentIds,
   isTrashedItem,
   moveAcademicContentBatch,
+  moveLibraryFolder,
   moveToTrashBatch,
   pairSolutionToContent,
   parseFilenameMetadata,
@@ -45,6 +47,7 @@ import {
 import { BulkUploadModal } from "../components/library/BulkUploadModal";
 import { ContentEditorModal } from "../components/library/ContentEditorModal";
 import { FilePreviewModal } from "../components/library/FilePreviewModal";
+import { LibraryBrowseView } from "../components/library/LibraryBrowseView";
 import {
   UploadQueueTray,
   type BackgroundUploadJob,
@@ -57,6 +60,7 @@ import {
 
 interface LibraryPageProps {
   isPastQuestions?: boolean;
+  adminMode?: boolean;
 }
 
 type SortKey = "newest" | "title" | "size" | "type" | "views";
@@ -76,7 +80,8 @@ interface ContextMenuState {
 }
 
 const PINNED_STORAGE_KEY = `${BRAND.id}_library_pinned_folders`;
-const INTERNAL_DRAG_MIME = "application/x-cfpmi-library-ids";
+const INTERNAL_DRAG_MIME = "application/x-ladybird-library-ids";
+const INTERNAL_FOLDER_DRAG_MIME = "application/x-ladybird-folder-id";
 
 function isEditableElement(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -96,7 +101,12 @@ function loadPinnedFolders(): string[] {
   }
 }
 
-export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
+export function LibraryPage({
+  isPastQuestions = false,
+  adminMode = false,
+}: LibraryPageProps) {
+  const { itemId: routeItemId } = useParams<{ itemId?: string }>();
+  const navigate = useNavigate();
   const {
     isSignedIn,
     profile,
@@ -110,7 +120,15 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
   const [items, setItems] = useState<AcademicContent[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
-  const [liveMode, setLiveMode] = useState(false);
+  const canvasListRef = useRef<HTMLDivElement>(null);
+  const [marquee, setMarquee] = useState<{
+    startX: number;
+    startY: number;
+    currentX: number;
+    currentY: number;
+    additive: boolean;
+    baseIds: Set<string>;
+  } | null>(null);
 
   // Toast / Undo feedback
   const [feedback, setFeedback] = useState<{
@@ -207,64 +225,51 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
     [],
   );
 
-  // Load live data once signed in (zero placeholder/static fallback data)
+  // Load live data for both guests (public/permitted items) and signed-in members
   const refreshLibrary = useCallback(async () => {
-    if (!isSignedIn) {
-      setFolders([]);
-      setItems([]);
-      setSavedIds(new Set());
-      setLiveMode(false);
-      return;
-    }
     setLoading(true);
     const [res, saved] = await Promise.all([
       fetchLibraryData(),
-      profile?.id
+      isSignedIn && profile?.id
         ? fetchSavedContentIds(profile.id)
         : Promise.resolve(new Set<string>()),
     ]);
     if (res.error) {
       notify("err", res.error);
-      setLiveMode(false);
     } else {
       setFolders(res.folders);
       setItems(res.content);
       setSavedIds(saved);
-      setLiveMode(true);
     }
     setLoading(false);
   }, [isSignedIn, profile?.id, notify]);
 
   useEffect(() => {
-    if (!isSignedIn) {
-      setFolders([]);
-      setItems([]);
-      setSavedIds(new Set());
-      setLiveMode(false);
-      return;
-    }
     let active = true;
     setLoading(true);
     void (async () => {
       const [res, saved] = await Promise.all([
         fetchLibraryData(),
-        profile?.id
+        isSignedIn && profile?.id
           ? fetchSavedContentIds(profile.id)
           : Promise.resolve(new Set<string>()),
       ]);
       if (!active) return;
       if (res.error) {
         setFeedback({ tone: "err", msg: res.error });
-        setLiveMode(false);
         setLoading(false);
         return;
       }
       setFolders(res.folders);
       setItems(res.content);
       setSavedIds(saved);
-      setLiveMode(true);
       setLoading(false);
-      if (isPastQuestions) {
+      if (routeItemId) {
+        const target = res.content.find((i) => i.id === routeItemId);
+        if (target) {
+          setPreviewState({ item: target, mode: "primary" });
+        }
+      } else if (isPastQuestions) {
         const pp = res.folders.find(
           (f) => f.parent_id === null && f.name.toLowerCase().includes("past"),
         );
@@ -274,7 +279,80 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
     return () => {
       active = false;
     };
-  }, [isSignedIn, isPastQuestions, profile?.id]);
+  }, [isSignedIn, isPastQuestions, profile?.id, routeItemId]);
+
+  // Realtime sync across tabs/sessions for uploads, moves, renames, and deletions
+  useEffect(() => {
+    const channel = supabase
+      .channel("ladybird-library-live-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "academic_content" },
+        () => {
+          void refreshLibrary();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "library_folders" },
+        () => {
+          void refreshLibrary();
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [refreshLibrary]);
+
+  // Left-mouse click-and-drag marquee / rubber-band selection
+  useEffect(() => {
+    if (!marquee) return;
+
+    const onMouseMove = (e: globalThis.MouseEvent) => {
+      setMarquee((prev) =>
+        prev ? { ...prev, currentX: e.clientX, currentY: e.clientY } : null,
+      );
+      const dx = Math.abs(e.clientX - marquee.startX);
+      const dy = Math.abs(e.clientY - marquee.startY);
+      if (dx < 5 && dy < 5) return;
+
+      const left = Math.min(marquee.startX, e.clientX);
+      const right = Math.max(marquee.startX, e.clientX);
+      const top = Math.min(marquee.startY, e.clientY);
+      const bottom = Math.max(marquee.startY, e.clientY);
+
+      const container = canvasListRef.current;
+      if (!container) return;
+      const next = new Set(marquee.additive ? marquee.baseIds : []);
+      const els = container.querySelectorAll<HTMLElement>("[data-selectable-id]");
+      els.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const intersects =
+          rect.right >= left &&
+          rect.left <= right &&
+          rect.bottom >= top &&
+          rect.top <= bottom;
+        if (intersects) {
+          const id = el.getAttribute("data-selectable-id");
+          if (id) next.add(id);
+        }
+      });
+      setSelectedIds(next);
+    };
+
+    const onMouseUp = () => {
+      setMarquee(null);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    };
+  }, [marquee]);
 
   const handleToggleBookmark = useCallback(
     async (item: AcademicContent) => {
@@ -915,6 +993,50 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
     );
   }, [permDeleteItems, guardWrite, items, notify]);
 
+  const handleBulkDownload = useCallback(
+    async (targetItems: AcademicContent[]) => {
+      if (!canManageLibrary) return;
+      const downloadable = targetItems.filter(
+        (i) => i.file_url && !i.file_url.startsWith("#"),
+      );
+      if (downloadable.length === 0) {
+        notify("err", "None of the selected items have downloadable files.");
+        return;
+      }
+      notify(
+        "info",
+        `Downloading ${downloadable.length} file${downloadable.length === 1 ? "" : "s"}…`,
+      );
+      let okCount = 0;
+      for (const item of downloadable) {
+        try {
+          const resp = await fetch(item.file_url!);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const extMatch = item.file_url!.split("?")[0].match(/\.[a-z0-9]+$/i);
+          const ext = extMatch ? extMatch[0] : ".pdf";
+          a.href = url;
+          a.download = `${item.title.replace(/[^a-z0-9._-]+/gi, "_")}${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          okCount += 1;
+        } catch {
+          window.open(item.file_url!, "_blank", "noopener,noreferrer");
+          okCount += 1;
+        }
+      }
+      notify(
+        "ok",
+        `Triggered download for ${okCount} file${okCount === 1 ? "" : "s"}.`,
+      );
+    },
+    [canManageLibrary, notify],
+  );
+
   const handleBulkCategorize = useCallback(
     async (patch: BulkCategorizePatch) => {
       const ids = Array.from(selectedIds);
@@ -1239,6 +1361,67 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
   ]);
 
   // ==================== DRAG & DROP HANDLERS ====================
+  const isDescendantFolder = (
+    ancestorId: string,
+    candidateChildId: string | null,
+  ): boolean => {
+    let cur = candidateChildId;
+    const seen = new Set<string>();
+    while (cur && !seen.has(cur)) {
+      if (cur === ancestorId) return true;
+      seen.add(cur);
+      const node = folders.find((f) => f.id === cur);
+      cur = node?.parent_id ?? null;
+    }
+    return false;
+  };
+
+  const handleMoveFolder = async (
+    folderId: string,
+    targetParentId: string | null,
+  ) => {
+    if (!guardWrite()) return;
+    const folder = folders.find((f) => f.id === folderId);
+    if (!folder) return;
+    if ((folder.parent_id ?? null) === targetParentId) return;
+    if (isDescendantFolder(folderId, targetParentId)) {
+      notify("err", "Cannot move a folder into itself or one of its subfolders.");
+      return;
+    }
+    const prevParent = folder.parent_id;
+    setFolders((prev) =>
+      prev.map((f) =>
+        f.id === folderId ? { ...f, parent_id: targetParentId } : f,
+      ),
+    );
+    const { error } = await moveLibraryFolder(folderId, targetParentId);
+    if (error) {
+      setFolders((prev) =>
+        prev.map((f) =>
+          f.id === folderId ? { ...f, parent_id: prevParent } : f,
+        ),
+      );
+      notify("err", error);
+      return;
+    }
+    if (targetParentId) {
+      setExpandedIds((prev) => new Set([...prev, targetParentId]));
+    }
+    const targetName = targetParentId
+      ? folders.find((f) => f.id === targetParentId)?.name ?? "folder"
+      : "Library Root";
+    notify("ok", `Moved folder "${folder.name}" to ${targetName}.`);
+  };
+
+  const handleFolderDragStart = (
+    e: DragEvent<HTMLElement>,
+    folder: LibraryFolder,
+  ) => {
+    e.stopPropagation();
+    e.dataTransfer.setData(INTERNAL_FOLDER_DRAG_MIME, folder.id);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
   const handleItemDragStart = (
     e: DragEvent<HTMLElement>,
     item: AcademicContent,
@@ -1264,6 +1447,12 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
     setDragOverFolderId(null);
     setCanvasDragActive(false);
     setDraggingCount(0);
+
+    const draggedFolderId = e.dataTransfer.getData(INTERNAL_FOLDER_DRAG_MIME);
+    if (draggedFolderId) {
+      void handleMoveFolder(draggedFolderId, targetFolderId);
+      return;
+    }
 
     const internalRaw = e.dataTransfer.getData(INTERNAL_DRAG_MIME);
     if (internalRaw) {
@@ -1457,6 +1646,8 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
       return (
         <div key={folder.id}>
           <div
+            draggable
+            onDragStart={(e) => handleFolderDragStart(e, folder)}
             onDragOver={(e) => {
               e.preventDefault();
               e.dataTransfer.dropEffect = e.dataTransfer.types.includes("Files")
@@ -1548,6 +1739,42 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
     }
   };
 
+  if (!adminMode || !canAccessAdmin) {
+    return (
+      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--color-bg)]">
+        <LibraryBrowseView
+          items={items}
+          folders={folders}
+          isPastQuestions={isPastQuestions}
+          loading={loading}
+          isSignedIn={isSignedIn}
+          canAccessAdmin={canAccessAdmin}
+          onOpenPreview={(item, mode = "primary") => {
+            setPreviewState({ item, mode });
+            const base = isPastQuestions ? "/past-questions" : "/library";
+            navigate(`${base}/${item.id}`, { replace: true });
+          }}
+          onSignIn={openSignInModal}
+        />
+        <FilePreviewModal
+          key={`${previewState.item?.id ?? "closed"}-${previewState.mode}`}
+          item={previewState.item}
+          initialMode={previewState.mode}
+          isSaved={previewState.item ? savedIds.has(previewState.item.id) : false}
+          onToggleSave={(it) => void handleToggleBookmark(it)}
+          onClose={() => {
+            setPreviewState({ item: null, mode: "primary" });
+            if (routeItemId) {
+              navigate(isPastQuestions ? "/past-questions" : "/library", {
+                replace: true,
+              });
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--color-bg)]">
       {/* Hidden native inputs for instant Upload & 1-click Solution Pairing */}
@@ -1572,15 +1799,14 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
         onChange={handleQuickSolutionChange}
       />
 
-      {/* Guest / Preview Info Strip */}
-      {!liveMode && (
+      {/* Guest Sign-In Strip (never shown while loading or to signed-in users) */}
+      {!isSignedIn && !loading && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-shell-accent)]/40 bg-[var(--color-gold-bg)] px-4 py-2 text-[12px]">
           <div className="flex items-center gap-2 text-[var(--color-txt)]">
             <AppIcon name="shield" size={15} className="text-[#B45309]" />
             <span>
-              <strong>Desktop File Manager Preview.</strong> Sign in with your
-              Supabase Lecturer or Admin account to manage live files,
-              drag-and-drop uploads, and paired past-paper solutions.
+              Sign in with your {BRAND.appName} account to browse live library
+              files, past papers, and paired solutions.
             </span>
           </div>
           <button
@@ -1589,7 +1815,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
             className="rounded-[8px] px-3 py-1 text-[11.5px] font-bold"
             style={{ backgroundColor: "var(--color-btn-primary)", color: "var(--color-btn-primary-ink)" }}
           >
-            Sign In to Live Library
+            Sign In
           </button>
         </div>
       )}
@@ -1897,7 +2123,14 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
           </div>
 
           {canAccessAdmin && (
-            <div className="border-t border-[var(--color-border)] p-2.5">
+            <div className="space-y-1.5 border-t border-[var(--color-border)] p-2.5">
+              <Link
+                to="/library"
+                className="flex w-full items-center justify-center gap-1.5 rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3 py-2 text-[11.5px] font-bold text-[var(--color-txt)] no-underline hover:bg-[var(--color-primary-bg)] hover:text-[var(--color-primary)]"
+              >
+                <AppIcon name="library" size={14} />
+                <span>Public Browse View</span>
+              </Link>
               <Link
                 to="/admin"
                 className="flex items-center justify-center gap-1.5 rounded-[9px] bg-[var(--color-surf-2)] px-3 py-2 text-[11.5px] font-bold text-[var(--color-txt)] no-underline hover:bg-[var(--color-primary-bg)] hover:text-[var(--color-primary)]"
@@ -2392,6 +2625,15 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                     >
                       Copy
                     </button>
+                    {canManageLibrary && (
+                      <button
+                        type="button"
+                        onClick={() => void handleBulkDownload(selectedItems)}
+                        className="rounded-[7px] bg-white/15 px-2.5 py-1 text-[11.5px] font-bold hover:bg-white/25"
+                      >
+                        Download
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -2430,8 +2672,123 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
             </div>
           )}
 
-          {/* Scrollable File Listing (Dense Table OR Grid View) */}
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          {/* Scrollable File Listing (Dense Table OR Grid View) with Left-Mouse Marquee Selection */}
+          <div
+            ref={canvasListRef}
+            onMouseDown={(e) => {
+              if (e.button !== 0 || inTrashView) return;
+              const target = e.target as HTMLElement | null;
+              if (
+                target?.closest(
+                  "button, input, a, select, textarea, [data-no-marquee]",
+                )
+              ) {
+                return;
+              }
+              const additive = e.ctrlKey || e.metaKey || e.shiftKey;
+              setMarquee({
+                startX: e.clientX,
+                startY: e.clientY,
+                currentX: e.clientX,
+                currentY: e.clientY,
+                additive,
+                baseIds: selectedIds,
+              });
+            }}
+            className="relative min-h-0 flex-1 overflow-y-auto p-3"
+          >
+            {/* Marquee / Rubber-Band Selection Overlay */}
+            {marquee &&
+              (Math.abs(marquee.currentX - marquee.startX) >= 5 ||
+                Math.abs(marquee.currentY - marquee.startY) >= 5) && (
+                <div
+                  className="pointer-events-none fixed z-40 rounded border border-[var(--color-primary)] bg-[var(--color-primary)]/15"
+                  style={{
+                    left: Math.min(marquee.startX, marquee.currentX),
+                    top: Math.min(marquee.startY, marquee.currentY),
+                    width: Math.abs(marquee.currentX - marquee.startX),
+                    height: Math.abs(marquee.currentY - marquee.startY),
+                  }}
+                />
+              )}
+
+            {/* Interactive Subfolders in Current Directory (Draggable & Drop Targets) */}
+            {!inTrashView && !search.trim() && (() => {
+              const parentKey =
+                activeFolderId === "all" || activeFolderId === "unfiled"
+                  ? null
+                  : activeFolderId === "past-papers-filter"
+                    ? "__none__"
+                    : activeFolderId;
+              const subFolders =
+                parentKey === "__none__"
+                  ? []
+                  : folders.filter((f) => (f.parent_id ?? null) === parentKey);
+              if (subFolders.length === 0) return null;
+              return (
+                <div className="mb-3">
+                  <div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
+                    Folders ({subFolders.length}) — double-click to open, drag to move
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    {subFolders.map((folder) => {
+                      const isDragOver = dragOverFolderId === folder.id;
+                      const count = folderCounts.get(folder.id) ?? 0;
+                      return (
+                        <div
+                          key={folder.id}
+                          draggable
+                          data-no-marquee
+                          onDragStart={(e) => handleFolderDragStart(e, folder)}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (dragOverFolderId !== folder.id) {
+                              setDragOverFolderId(folder.id);
+                            }
+                          }}
+                          onDragLeave={() => {
+                            if (dragOverFolderId === folder.id) {
+                              setDragOverFolderId(null);
+                            }
+                          }}
+                          onDrop={(e) => handleDropOnFolder(e, folder.id)}
+                          onDoubleClick={() => {
+                            setActiveFolderId(folder.id);
+                            setSelectedIds(new Set());
+                          }}
+                          onContextMenu={(e) =>
+                            openContextMenu(e, "folder", { folder })
+                          }
+                          className={`flex cursor-pointer select-none items-center gap-2.5 rounded-[10px] border px-3 py-2.5 transition-colors ${
+                            isDragOver
+                              ? "border-[var(--color-shell-accent)] bg-[var(--color-shell-accent)]/20 ring-1 ring-[var(--color-shell-accent)]"
+                              : "border-[var(--color-border)] bg-[var(--color-surf)] hover:border-[var(--color-primary)]/50"
+                          }`}
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
+                            {folder.emoji && folder.emoji !== "📁" ? (
+                              <span className="text-base">{folder.emoji}</span>
+                            ) : (
+                              <AppIcon name="folder" size={16} />
+                            )}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[12.5px] font-semibold text-[var(--color-txt)]">
+                              {folder.name}
+                            </div>
+                            <div className="text-[10.5px] text-[var(--color-muted)]">
+                              {count} {count === 1 ? "item" : "items"}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+
             {loading ? (
               <div className="p-8 text-center text-[13px] text-[var(--color-txt-2)]">
                 Syncing live library…
@@ -2536,6 +2893,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                       return (
                         <tr
                           key={item.id}
+                          data-selectable-id={item.id}
                           draggable={!isRenaming && !inTrashView}
                           onDragStart={(e) => handleItemDragStart(e, item)}
                           onDragEnd={() => {
@@ -2708,6 +3066,7 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                   return (
                     <div
                       key={item.id}
+                      data-selectable-id={item.id}
                       draggable={!inTrashView}
                       onDragStart={(e) => handleItemDragStart(e, item)}
                       onDragEnd={() => {
@@ -2740,6 +3099,20 @@ export function LibraryPage({ isPastQuestions = false }: LibraryPageProps) {
                           onChange={() => toggleCheckbox(item.id)}
                         />
                       </div>
+                      {(item.thumbnail_url ||
+                        (item.file_url &&
+                          /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(
+                            item.file_url,
+                          ))) && (
+                        <div className="mt-2 h-24 w-full overflow-hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]">
+                          <img
+                            src={item.thumbnail_url || item.file_url || ""}
+                            alt={item.title}
+                            draggable={false}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
                       <div className="mt-2 line-clamp-2 text-[13px] font-medium text-[var(--color-txt)]">
                         {item.title}
                       </div>
