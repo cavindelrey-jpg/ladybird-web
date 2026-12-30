@@ -327,26 +327,26 @@ export function ClubDetailPage() {
         </div>
       )}
 
-      {/* Scholar's Press Group Header */}
-      <header className="press-double-rule pb-5">
+      {/* Group Header */}
+      <header className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Link
               to="/clubs"
-              className="flex h-9 w-9 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-txt)] no-underline hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] text-[var(--color-txt)] no-underline"
               aria-label="Back to Clubs & Groups"
             >
               <AppIcon name="chevronLeft" size={16} />
             </Link>
-            <div className="flex h-11 w-11 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] font-mono-num text-[15px] font-semibold text-[var(--color-primary)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-primary-bg)] text-[18px] font-bold text-[var(--color-primary)]">
               {club.emoji || club.name.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <h2 className="font-display text-[22px] font-semibold leading-tight text-[var(--color-txt)]">
+              <h2 className="text-[18px] font-bold text-[var(--color-txt)]">
                 {club.name}
               </h2>
-              <div className="mt-0.5 font-mono-num text-[11.5px] text-[var(--color-muted)]">
-                {club.category} · {club.member_count} member
+              <div className="text-[12px] text-[var(--color-txt-2)]">
+                {club.category} • {club.member_count} member
                 {club.member_count === 1 ? "" : "s"}
               </div>
             </div>

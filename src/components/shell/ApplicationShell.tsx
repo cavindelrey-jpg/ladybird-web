@@ -224,12 +224,12 @@ export function ApplicationShell({
         {/* Central Scrollable Workspace */}
         <main
           id="main-workspace"
-          className={`flex min-w-0 flex-1 flex-col bg-[var(--color-surf)] ${
+          className={`flex min-w-0 flex-1 flex-col bg-[var(--color-bg)] ${
             isFullHeightWorkspace ? "overflow-hidden" : "overflow-y-auto"
           }`}
         >
           {(activeSubtitle || headerActions) && activeDest !== "home" && (
-            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-5 py-3 sm:px-7">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-5 py-2.5 sm:px-6">
               <div className="min-w-0">
                 <Breadcrumbs
                   items={[
@@ -238,7 +238,7 @@ export function ApplicationShell({
                   ]}
                 />
                 {activeSubtitle && (
-                  <p className="mt-0.5 text-[13px] text-[var(--color-txt-2)]">
+                  <p className="mt-0.5 text-[12.5px] text-[var(--color-muted)]">
                     {activeSubtitle}
                   </p>
                 )}
@@ -254,11 +254,11 @@ export function ApplicationShell({
           </div>
         </main>
 
-        {/* Contextual Right Annotation Margin (308px, visible at >= 1280px unless full-width workspace) */}
+        {/* Contextual Right Sidebar (312px, cool slate ground so crisp white widget cards pop cleanly) */}
         {showRightPanel && activeRightPanel !== "none" && (
           <aside
             aria-label="Contextual sidebar"
-            className="hidden w-[308px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-bg)] xl:block"
+            className="hidden w-[312px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-bg)] xl:block"
           >
             <RightContextualPanel kind={activeRightPanel} />
           </aside>

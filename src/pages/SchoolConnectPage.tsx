@@ -274,27 +274,23 @@ export function SchoolConnectPage() {
         </div>
       )}
 
-      {/* Institutional Masthead (zero logo — pure Scholar's Press typography) */}
-      <section className="border-b-2 border-[var(--color-txt)] pb-5">
+      {/* Real School Information Card */}
+      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="press-detent press-detent-solid" aria-hidden="true" />
-              <span className="press-index-label">
+              <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--color-txt)]">
+                {schoolInfo?.school_name || BRAND.fullName}
+              </h2>
+              <span className="rounded-[6px] bg-[var(--color-primary-bg)] px-2 py-0.5 font-mono-num text-[11.5px] font-semibold text-[var(--color-primary)]">
                 Code: {schoolInfo?.school_code || BRAND.voucherPrefix}
               </span>
-              <span className="text-[var(--color-border)]">/</span>
-              <span className="press-index-label">
-                Session {BRAND.academicSession}
-              </span>
             </div>
-            <h2 className="mt-2 font-display text-[26px] font-semibold leading-tight text-[var(--color-txt)]">
-              {schoolInfo?.school_name || BRAND.fullName}
-            </h2>
-            <p className="mt-1 font-display italic text-[14px] text-[var(--color-txt-2)]">
+            <div className="mt-1 text-[13px] text-[var(--color-txt-2)]">
               {schoolInfo?.tagline || BRAND.tagline}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono-num text-[11.5px] text-[var(--color-muted)]">
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[var(--color-muted)]">
+              <span>Session: {BRAND.academicSession}</span>
               <span>Country: {schoolInfo?.country || "Cameroon"}</span>
               {schoolInfo?.contact_email && (
                 <span>Email: {schoolInfo.contact_email}</span>
@@ -400,38 +396,38 @@ export function SchoolConnectPage() {
       )}
 
       {/* Side-by-Side Live Announcements & Live School Calendar Events */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <div className="mb-3.5 flex items-center justify-between">
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--color-txt)]">
               School Announcements
             </h3>
             <Link
               to="/announcements"
-              className="text-[11.5px] font-bold text-[var(--color-primary)] no-underline"
+              className="text-[12px] font-medium text-[var(--color-primary)] no-underline hover:underline"
             >
               Manage all
             </Link>
           </div>
           {loading ? (
-            <p className="text-[12px] text-[var(--color-txt-2)]">
+            <p className="text-[12.5px] text-[var(--color-muted)]">
               Loading announcements…
             </p>
           ) : announcements.length === 0 ? (
-            <p className="text-[12px] text-[var(--color-txt-2)]">
+            <p className="text-[12.5px] text-[var(--color-muted)]">
               No school announcements published yet.
             </p>
           ) : (
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[var(--color-border-2)]">
               {announcements.map((a) => (
                 <div
                   key={a.id}
-                  className="rounded-xl bg-[var(--color-surf-2)] p-3"
+                  className="py-3 first:pt-0 last:pb-0"
                 >
-                  <div className="text-[12.5px] font-bold text-[var(--color-txt)]">
+                  <div className="text-[13px] font-semibold text-[var(--color-txt)]">
                     {a.title}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[11.5px] text-[var(--color-txt-2)]">
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[var(--color-txt-2)]">
                     {a.body}
                   </p>
                 </div>
@@ -440,9 +436,9 @@ export function SchoolConnectPage() {
           )}
         </div>
 
-        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 shadow-[var(--shadow-sm)]">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[14px] font-bold text-[var(--color-txt)]">
+        <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+          <div className="mb-3.5 flex items-center justify-between">
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--color-txt)]">
               Academic Calendar &amp; Events
             </h3>
             {canManageSchoolConfig && (
@@ -451,37 +447,37 @@ export function SchoolConnectPage() {
                 onClick={() =>
                   isAuthenticated ? setEventOpen(true) : openSignInModal()
                 }
-                className="text-[11.5px] font-bold text-[var(--color-primary)] hover:underline"
+                className="text-[12px] font-medium text-[var(--color-primary)] hover:underline"
               >
                 + Add Event
               </button>
             )}
           </div>
           {loading ? (
-            <p className="text-[12px] text-[var(--color-txt-2)]">
+            <p className="text-[12.5px] text-[var(--color-muted)]">
               Loading calendar…
             </p>
           ) : events.length === 0 ? (
-            <p className="text-[12px] text-[var(--color-txt-2)]">
+            <p className="text-[12.5px] text-[var(--color-muted)]">
               No calendar events scheduled yet.
             </p>
           ) : (
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[var(--color-border-2)]">
               {events.slice(0, 5).map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex items-start justify-between gap-2 rounded-xl bg-[var(--color-surf-2)] p-3"
+                  className="flex items-start justify-between gap-2 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="flex items-start gap-2.5">
-                    <span className="rounded-lg bg-[var(--color-gold-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--color-gold-ink)]">
+                    <span className="rounded-[6px] bg-[var(--color-gold-bg)] px-2 py-1 font-mono-num text-[11px] font-semibold text-[var(--color-gold-ink)]">
                       {ev.start_date}
                     </span>
                     <div>
-                      <div className="text-[12.5px] font-bold text-[var(--color-txt)]">
+                      <div className="text-[13px] font-semibold text-[var(--color-txt)]">
                         {ev.title}
                       </div>
-                      <div className="text-[11px] text-[var(--color-txt-2)]">
-                        {[ev.category, ev.location].filter(Boolean).join(" • ")}
+                      <div className="text-[11.5px] text-[var(--color-muted)]">
+                        {[ev.category, ev.location].filter(Boolean).join(" · ")}
                       </div>
                     </div>
                   </div>
@@ -501,7 +497,7 @@ export function SchoolConnectPage() {
                           }
                         })
                       }
-                      className="text-[11px] font-bold text-[var(--color-red)]"
+                      className="text-[12px] font-semibold text-[var(--color-red)]"
                     >
                       ×
                     </button>

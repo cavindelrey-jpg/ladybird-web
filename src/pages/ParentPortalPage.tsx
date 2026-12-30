@@ -155,21 +155,20 @@ export function ParentPortalPage() {
   }, [fees]);
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] space-y-6 px-5 py-6 sm:px-8 sm:py-7">
+    <div className="mx-auto max-w-6xl space-y-6 p-6">
       {/* Header & Read-Only Notice */}
-      <header className="press-double-rule flex flex-wrap items-end justify-between gap-4 pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surf)] p-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="press-detent press-detent-solid" aria-hidden="true" />
-            <span className="press-index-label text-[var(--color-primary)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-accent)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
+              <AppIcon name="user" size={12} />
               Parent Portal · Read-Only
             </span>
-            <span className="text-[var(--color-border)]">/</span>
-            <span className="font-mono-num text-[11.5px] text-[var(--color-muted)]">
+            <span className="text-[12px] text-[var(--color-muted)]">
               Signed in as {profile?.name || "Parent"}
             </span>
           </div>
-          <h2 className="mt-2 font-display text-[24px] font-semibold leading-tight text-[var(--color-txt)]">
+          <h2 className="mt-1.5 text-xl font-bold text-[var(--color-txt)]">
             My Child &amp; Academic Progress
           </h2>
           <p className="mt-1 text-[13px] text-[var(--color-txt-2)]">
@@ -182,7 +181,7 @@ export function ParentPortalPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/report-cards"
-              className="inline-flex h-9 items-center gap-2 px-3.5 text-[13px] font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold no-underline"
               style={{
                 backgroundColor: "var(--color-btn-primary)",
                 color: "var(--color-btn-primary-ink)",
@@ -194,14 +193,14 @@ export function ParentPortalPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex h-9 items-center gap-2 border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 text-[13px] font-semibold text-[var(--color-txt)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 text-[13px] font-semibold text-[var(--color-txt)] transition-colors hover:bg-[var(--color-surf)]"
             >
               <AppIcon name="fileText" size={15} />
               Print Report Card
             </button>
           </div>
         )}
-      </header>
+      </div>
 
       {/* Multi-Child Switcher */}
       {linkedChildren.length > 0 && (

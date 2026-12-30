@@ -295,7 +295,7 @@ export function OfficialReportCard({
               {statusBadge.label}
             </span>
             {report.isFrozenSnapshot && (
-              <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surf)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--color-muted)]">
+              <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surf)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-muted)]">
                 Immutable Snapshot
               </span>
             )}
@@ -602,24 +602,19 @@ export function OfficialReportCard({
                 </div>
               </div>
 
-              {/* Center: Pure Typographic Institutional Title (zero logo) */}
-              <div className="flex flex-col items-center justify-center text-center md:col-span-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-px w-6 bg-[var(--color-border)] print:bg-slate-400" />
-                  <span className="press-detent press-detent-solid" aria-hidden="true" />
-                  <span className="h-px w-6 bg-[var(--color-border)] print:bg-slate-400" />
-                </div>
-                <div className="mt-2 font-display text-[20px] font-bold tracking-tight text-[var(--color-txt)] print:text-slate-950">
+              {/* Center: Official Editorial Title */}
+              <div className="flex flex-col items-center text-center md:col-span-4">
+                <div className="font-serif text-[20px] font-bold tracking-tight text-[var(--color-txt)] print:text-slate-950">
                   Academic Report Card
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium italic text-[var(--color-txt-2)] print:text-slate-700">
+                <div className="mt-1 text-[11.5px] font-medium italic text-[var(--color-txt-2)] print:text-slate-700">
                   {schoolInfo?.tagline || BRAND.tagline}
                 </div>
               </div>
 
               {/* Right: Document Metadata & Serial Reference */}
               <div className="text-center md:col-span-4 md:text-right">
-                <div className="inline-block rounded-[4px] border border-[var(--color-primary)]/40 bg-[var(--color-primary-bg)] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] print:border-slate-800 print:bg-slate-100 print:text-slate-900">
+                <div className="inline-block rounded-[4px] border border-[var(--color-primary)]/40 bg-[var(--color-primary-bg)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] print:border-slate-800 print:bg-slate-100 print:text-slate-900">
                   {periodTitle}
                 </div>
                 <dl className="mt-2 space-y-0.5 text-[11px] text-[var(--color-txt-2)] print:text-slate-800">
@@ -631,7 +626,7 @@ export function OfficialReportCard({
                   </div>
                   <div>
                     Document Ref:{' '}
-                    <strong className="font-mono text-[10.5px] text-[var(--color-txt)]">
+                    <strong className="font-mono-num text-[11px] text-[var(--color-txt)]">
                       {serialNo}
                     </strong>
                   </div>
@@ -656,7 +651,7 @@ export function OfficialReportCard({
                 <div className="mt-1 font-serif text-[15px] font-bold text-[var(--color-txt)] print:text-slate-950">
                   {report.studentName}
                 </div>
-                <div className="mt-0.5 font-mono text-[10.5px] text-[var(--color-txt-2)]">
+                <div className="mt-0.5 font-mono-num text-[11px] text-[var(--color-txt-2)]">
                   Reg No: {report.matricule || 'N/A'}
                   {report.gender ? ` · ${report.gender}` : ''}
                 </div>
@@ -729,7 +724,7 @@ export function OfficialReportCard({
               </strong>{' '}
               {report.weightingLabel}
             </div>
-            <span className="font-mono text-[10.5px]">
+            <span className="font-mono-num text-[11px]">
               Pass Threshold: ≥{' '}
               {formatScore(scaleFrom20(report.passThresholdOn20, scale))}/
               {maxDenom}

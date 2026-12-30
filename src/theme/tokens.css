@@ -1,92 +1,91 @@
-/* Ladybird Group of Schools — Scholar's Press Design Tokens
- * Unbleached bone paper (#F4F0E6), crisp ivory sheet (#FAF8F2),
- * iron-black ink (#141311), and single rubric vermilion (#C4321D).
- * 1px hairline rules, sharp 2px press geometry, zero decorative drop shadows.
+/* Ladybird Group of Schools Design System Tokens
+ * Distinctive Blue & Grey Identity: Slate-grey chrome (#1E293B), Royal Blue (#1E6FEB)
+ * primary & active rule, cool slate-grey paper surfaces (#F1F5F9), warm gold star accent.
  */
 
 @theme {
-  /* Shell Chrome — Ruled Bone Paper Index Rail & Top Masthead (Light) */
-  --color-shell: #efeae0;
-  --color-shell-raised: #e6dfd1;
-  --color-shell-active: #faf8f2;
-  --color-shell-border: rgba(20, 19, 17, 0.16);
-  --color-shell-input: #faf8f2;
-  --color-shell-input-border: rgba(20, 19, 17, 0.2);
-  --color-shell-text: #141311;
-  --color-shell-active-text: #141311;
-  --color-shell-icon: #3a3630;
-  --color-shell-muted: #6b665c;
-  --color-shell-section: #6b665c;
-  --color-shell-accent: #c4321d;
-  --color-shell-accent-ink: #faf8f2;
-  --color-shell-gold: #c4321d;
+  /* Shell Chrome (Cool Slate-Grey + Royal Blue accent) */
+  --color-shell: #1e293b;
+  --color-shell-raised: #293548;
+  --color-shell-active: #334155;
+  --color-shell-border: rgba(241, 245, 249, 0.1);
+  --color-shell-input: #0f172a;
+  --color-shell-input-border: rgba(241, 245, 249, 0.14);
+  --color-shell-text: #f8fafc;
+  --color-shell-active-text: #ffffff;
+  --color-shell-icon: #cbd5e1;
+  --color-shell-muted: #94a3b8;
+  --color-shell-section: #94a3b8;
+  --color-shell-accent: #1e6feb;
+  --color-shell-accent-ink: #ffffff;
+  --color-shell-gold: #1e6feb;
 
-  /* Editorial Ink Bar & High-Contrast Action Tokens */
-  --color-brand-bar: #141311;
-  --color-brand-bar-accent: #e8634c;
-  --color-btn-primary: #141311;
-  --color-btn-primary-ink: #faf8f2;
+  /* Brand Bar & Guaranteed-Contrast Button Tokens (Safe in BOTH Light & Dark Mode) */
+  --color-brand-bar: #1e293b;
+  --color-brand-bar-accent: #93c5fd;
+  --color-btn-primary: #1e6feb;
+  --color-btn-primary-ink: #ffffff;
 
-  /* Core Scholar's Press Palette */
-  --color-primary: #c4321d;
-  --color-primary-bg: rgba(196, 50, 29, 0.08);
-  --color-navy: #141311;
-  --color-navy-2: #2b2925;
-  --color-forest: #1e2320;
-  --color-secondary: #4a463e;
-  --color-accent: #c4321d;
-  --color-gold: #9a6700;
-  --color-gold-ink: #7a4f00;
-  --color-gold-bg: rgba(154, 103, 0, 0.09);
+  /* Ladybird Brand Palette (Blue & Grey) */
+  --color-primary: #1e6feb;
+  --color-primary-bg: #eaf2fe;
+  --color-navy: #0b1f4d;
+  --color-navy-2: #15479c;
+  --color-forest: #1e293b;
+  --color-secondary: #334155;
+  --color-accent: #1e6feb;
+  --color-gold: #d99b00;
+  --color-gold-ink: #8a5a00;
+  --color-gold-bg: #fef9e7;
 
-  /* Paper Surfaces (3-Split Bone Hierarchy) */
-  --color-bg: #f4f0e6;
-  --color-surf: #faf8f2;
-  --color-surf-2: #ece6d9;
-  --color-surf-3: #e1d9c8;
+  /* Surfaces (Cool Grey + Crisp White) */
+  --color-bg: #f1f5f9;
+  --color-surf: #ffffff;
+  --color-surf-2: #e8eef5;
+  --color-surf-3: #dce4ef;
 
-  /* Ink Ramp (Iron-Black to Apparatus Sepia) */
-  --color-txt: #141311;
-  --color-txt-2: #4a463e;
-  --color-muted: #6b665c;
+  /* Text (3 disciplined slate roles — WCAG AA ≥4.5:1 on both white & slate paper) */
+  --color-txt: #0f172a;
+  --color-txt-2: #334155;
+  --color-muted: #526074;
 
-  /* Hairline Ruling Lines (1px Architectural Discipline) */
-  --color-border: rgba(20, 19, 17, 0.16);
-  --color-border-2: rgba(20, 19, 17, 0.09);
+  /* Borders (Quiet slate hairlines) */
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-border-2: rgba(15, 23, 42, 0.06);
 
-  /* Semantic Status Colors (Mineral Print Inks, WCAG AA ≥4.5:1) */
-  --color-green: #166534;
-  --color-green-bg: rgba(22, 101, 52, 0.08);
-  --color-red: #b91c1c;
-  --color-red-bg: rgba(185, 28, 28, 0.08);
-  --color-orange: #9a5b00;
-  --color-orange-bg: rgba(154, 91, 0, 0.09);
-  --color-blue: #1e4d8c;
-  --color-blue-bg: rgba(30, 77, 140, 0.08);
-  --color-purple: #5b3e8c;
-  --color-purple-bg: rgba(91, 62, 140, 0.08);
+  /* Semantic Status Colors */
+  --color-green: #15803d;
+  --color-green-bg: #e8f7ed;
+  --color-red: #c92a2a;
+  --color-red-bg: #fdf0f0;
+  --color-orange: #b45309;
+  --color-orange-bg: #fcf4e8;
+  --color-blue: #1e6feb;
+  --color-blue-bg: #eaf2fe;
+  --color-purple: #5b4b8a;
+  --color-purple-bg: #f2f0f8;
 
   /* Typography */
-  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-body: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Sharp Press Geometry */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
+  /* Radius scale */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  /* Flat Hairline Discipline (Elevation reserved for floating overlays only) */
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: 0 12px 32px rgba(20, 19, 17, 0.18);
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.09);
 
-  /* Motion (Damped single-axis exponential ease-out) */
-  --motion-fast: 140ms;
+  /* Motion */
+  --motion-fast: 150ms;
   --motion-med: 200ms;
-  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -94,60 +93,59 @@
 }
 
 :root[data-theme="dark"] {
-  --color-brand-bar: #0c0c0a;
-  --color-brand-bar-accent: #e5533c;
-  --color-btn-primary: #f2efe9;
-  --color-btn-primary-ink: #141311;
+  --color-brand-bar: #1e293b;
+  --color-brand-bar-accent: #93c5fd;
+  --color-btn-primary: #2563eb;
+  --color-btn-primary-ink: #ffffff;
 
-  /* Lamp-lit Matte Obsidian Paper & Bone Ink */
-  --color-shell: #151412;
-  --color-shell-raised: #201e1b;
-  --color-shell-active: #272420;
-  --color-shell-border: rgba(242, 239, 233, 0.13);
-  --color-shell-input: #11110f;
-  --color-shell-input-border: rgba(242, 239, 233, 0.18);
-  --color-shell-text: #f2efe9;
+  --color-shell: #0f172a;
+  --color-shell-raised: #1e293b;
+  --color-shell-active: #273449;
+  --color-shell-border: rgba(226, 232, 240, 0.08);
+  --color-shell-input: #172033;
+  --color-shell-input-border: rgba(226, 232, 240, 0.12);
+  --color-shell-text: #f1f5f9;
   --color-shell-active-text: #ffffff;
-  --color-shell-icon: #cbc5b9;
-  --color-shell-muted: #8f897d;
-  --color-shell-section: #8f897d;
-  --color-shell-accent: #e5533c;
-  --color-shell-accent-ink: #11110f;
+  --color-shell-icon: #cbd5e1;
+  --color-shell-muted: #94a3b8;
+  --color-shell-section: #64748b;
+  --color-shell-accent: #4f8cff;
+  --color-shell-accent-ink: #0b1220;
 
-  --color-primary: #e5533c;
-  --color-primary-bg: rgba(229, 83, 60, 0.14);
-  --color-navy: #f2efe9;
-  --color-navy-2: #d6d0c4;
-  --color-gold: #e6b84d;
-  --color-gold-ink: #e6b84d;
-  --color-gold-bg: rgba(230, 184, 77, 0.14);
+  --color-primary: #4f8cff;
+  --color-primary-bg: rgba(79, 140, 255, 0.12);
+  --color-navy: #0b1a38;
+  --color-navy-2: #13294f;
+  --color-gold: #fbbf24;
+  --color-gold-ink: #fbbf24;
+  --color-gold-bg: rgba(251, 191, 36, 0.12);
 
-  --color-bg: #11110f;
-  --color-surf: #181715;
-  --color-surf-2: #211f1c;
-  --color-surf-3: #2b2824;
+  --color-bg: #0c111b;
+  --color-surf: #131a27;
+  --color-surf-2: #1b2435;
+  --color-surf-3: #243046;
 
-  --color-txt: #f2efe9;
-  --color-txt-2: #bcb6aa;
-  --color-muted: #8f897d;
+  --color-txt: #f1f5f9;
+  --color-txt-2: #cbd5e1;
+  --color-muted: #94a3b8;
 
-  --color-border: rgba(242, 239, 233, 0.14);
-  --color-border-2: rgba(242, 239, 233, 0.08);
+  --color-border: rgba(241, 245, 249, 0.09);
+  --color-border-2: rgba(241, 245, 249, 0.05);
 
-  --color-green: #52c788;
-  --color-green-bg: rgba(82, 199, 136, 0.13);
-  --color-red: #f06458;
-  --color-red-bg: rgba(240, 100, 88, 0.14);
-  --color-orange: #e8a838;
-  --color-orange-bg: rgba(232, 168, 56, 0.14);
-  --color-blue: #6ea4e8;
-  --color-blue-bg: rgba(110, 164, 232, 0.14);
-  --color-purple: #b296e0;
-  --color-purple-bg: rgba(178, 150, 224, 0.14);
+  --color-green: #4cc38a;
+  --color-green-bg: rgba(76, 195, 138, 0.12);
+  --color-red: #e5484d;
+  --color-red-bg: rgba(229, 72, 77, 0.12);
+  --color-orange: #fbbf24;
+  --color-orange-bg: rgba(251, 191, 36, 0.12);
+  --color-blue: #4f8cff;
+  --color-blue-bg: rgba(79, 140, 255, 0.12);
+  --color-purple: #a799d4;
+  --color-purple-bg: rgba(167, 153, 212, 0.12);
 
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   color-scheme: dark;
 }
@@ -157,8 +155,6 @@ body {
   background: var(--color-bg);
   color: var(--color-txt);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

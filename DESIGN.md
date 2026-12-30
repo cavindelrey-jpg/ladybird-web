@@ -1,57 +1,73 @@
----
-world: rw-centre-rail-reference-setting
----
+# Ladybird Group of Schools Design System
 
-# Ladybird Group of Schools — Scholar's Press Design System
+Ladybird Web is the dedicated web portal for Ladybird Group of Schools. Preserve its approved Blue & Grey visual identity, typography, and layout grammar. This document is the canonical design contract derived directly from `src/theme/tokens.css`, `src/theme/typography.css`, and `src/config/brand.ts`.
 
-Ladybird Web uses the **Scholar's Press** visual world: unbleached bone paper, iron-black ink, a single rubric vermilion active detent, 1px architectural hairline rules, sharp 2px geometry, zero logos anywhere, and a persistent 3-split workspace (Left Paper Index Rail | Central Editorial Bench | Right Annotation Margin).
-
-This document is the canonical design contract derived from `src/theme/tokens.css`, `src/theme/typography.css`, `src/index.css`, and `src/config/brand.ts`.
+Refine within this established system. Do not replace the colour palette, typography, shell chrome, or navigation structure.
 
 ---
 
 ## 1. Experience & Principles
 
-- **Zero-Logo Typographic Authority:** No logo or crest image appears anywhere in the portal or print headers. Ladybird's identity is carried solely by tracked `Source Serif 4` wordmarks, double editorial rules, and the 6×6px rubric vermilion square detent (`.press-detent`).
-- **3-Split Tonal Depth:** The 3-column screen arrangement separates work zones by subtle bone-paper tonal steps and 1px iron-black hairlines — Left Index Rail (`#EFEAE0`), Central Sheet (`#FAF8F2`), and Right Annotation Margin (`#F4F0E6`) in Light mode (`#151412` | `#181715` | `#11110F` in Dark mode) — with zero floating drop-shadowed SaaS cards.
-- **Single Rubric Accent Discipline:** Rubric vermilion (`#C4321D` light / `#E5533C` dark) is reserved strictly for active detents, live state indicators, primary link/hover highlights, and keyboard focus rings. Solid iron-black ink (`#141311` / `#F2EFE9` dark) carries primary action buttons, transitioning cleanly to vermilion on hover.
-- **Flat, Sharp Press Geometry:** 0–2px corner radius across surfaces, controls, and inputs (`--radius-sm: 2px`), crisp 1px borders (`--color-border`), zero resting drop shadows (`--shadow-sm: none`), and damped exponential ease-out motion (`cubic-bezier(0.16, 1, 0.3, 1)`).
+- **D-P1-1 — Quiet academic authority:** Content leads; chrome stays quiet using hairline borders (`--color-border`) and restrained elevation (`--shadow-sm`) instead of decorative gradients or neon glows. *Sacrifices:* Generic SaaS marketing cards.
+- **D-P2-1 — Brand accent is a functional signal:** Primary and shell-accent tokens mark primary actions, active routes, and focus rings—never full-page washes. *Sacrifices:* Heavy bordered inputs and competing CTAs.
+- **D-P3-1 — Guaranteed Light & Dark contrast:** Every surface, text, border, and button reads from CSS custom properties (`var(--color-*)`), supporting Light, Dark, and System (`prefers-color-scheme`) modes cleanly. *Sacrifices:* Hardcoded hex/white utility classes on themed surfaces.
+- **D-P4-1 — Instantaneous messaging & navigation:** Direct messages, club posts, and media uploads use 0ms optimistic UI with live Supabase Realtime sync and retry affordances. *Sacrifices:* Blocking loaders after sending.
 
 ---
 
 ## 2. Foundations & Semantic Tokens
 
-Verified from `src/theme/tokens.css`:
+Verified from `src/theme/tokens.css` and `src/config/brand.ts`:
 
-| Token | Light Value | Dark Value | Role |
-|---|---|---|---|
-| `--color-bg` | `#F4F0E6` | `#11110F` | Unbleached bone ground & right annotation margin |
-| `--color-surf` | `#FAF8F2` | `#181715` | Primary central workspace sheet & top bar |
-| `--color-shell` | `#EFEAE0` | `#151412` | Left navigation index rail |
-| `--color-surf-2` | `#ECE6D9` | `#211F1C` | Inset surfaces, inputs, alternate rows |
-| `--color-txt` | `#141311` | `#F2EFE9` | Primary iron-black / bone ink |
-| `--color-txt-2` | `#4A463E` | `#BCB6AA` | Secondary copy |
-| `--color-muted` | `#6B665C` | `#8F897D` | Apparatus labels & metadata (WCAG AA ≥4.5:1) |
-| `--color-primary` / `--color-accent` | `#C4321D` | `#E5533C` | Rubric vermilion active detent, focus ring & links |
-| `--color-btn-primary` / `--color-btn-primary-ink` | `#141311` / `#FAF8F2` | `#F2EFE9` / `#141311` | Primary CTA (transitions to vermilion on hover) |
-| `--color-border` | `rgba(20, 19, 17, 0.16)` | `rgba(242, 239, 233, 0.14)` | 1px architectural ruling lines |
+| Token | Value | Role & Decision |
+|---|---|---|
+| `--color-shell` | `#1E293B (Cool Slate-Grey)` | Top bar & left navigation rail (`D-P1-1`) |
+| `--color-primary` | `#1E6FEB (Royal Blue) / Dark `#4F8CFF`` | Primary CTA, active links, focus ring (`D-P2-1`) |
+| `--color-gold` / accent | `#F4B400 / Gold `#D99B00` (Dark `#FBBF24`)` | XP, achievements, active indicators (`D-P2-1`) |
+| `--color-bg` | `#F1F5F9 (Cool Slate Paper) / Dark `#0F172A`` | Page workspace canvas (`D-P3-1`) |
+| `--color-surf` | `#FFFFFF / Dark `#161F30`` | Cards, panels, modals, inputs (`D-P3-1`) |
+| `--color-txt` / `--color-txt-2` / `--color-muted` | 3-tier ink scale | Primary / secondary / metadata copy (`D-P3-1`) |
+| `--color-btn-primary` / `--color-btn-primary-ink` | Guaranteed contrast pair | Safe primary button in Light & Dark (`D-P3-1`) |
 
-- **Radii:** `--radius-xs: 1px`, `--radius-sm: 2px`, `--radius-md: 2px`, `--radius-lg: 3px`, `--radius-xl: 4px`.
-- **Elevation:** `--shadow-sm: none`, `--shadow-md: none`, `--shadow-lg: 0 12px 32px rgba(20, 19, 17, 0.18)` (floating popovers/modals only).
+- **Radii:** `--radius-xs: 6px`, `--radius-sm: 8px`, `--radius-md: 12px`, `--radius-lg: 16px`, `--radius-xl: 20px`.
+- **Motion:** `--motion-fast: 150ms`, `--motion-med: 200ms`, `--motion-ease: cubic-bezier(0.22, 1, 0.36, 1)`.
 
 ---
 
-## 3. Typography
+## 3. Typography & Assets
 
-- **Display / Wordmark / Headings:** `"Source Serif 4", Georgia, "Times New Roman", serif` (`.font-display`, `.font-editorial`)
-- **Body / UI Controls:** `"Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
-- **Tabular Figures / Apparatus Keys:** `"JetBrains Mono", ui-monospace, SFMono-Regular, monospace` (`.font-mono-num`, `.press-index-label`)
+- **Display:** `"Newsreader", Georgia, "Times New Roman", serif`
+- **Body / UI:** `"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
+- **Tabular / Code:** `"JetBrains Mono", ui-monospace, SFMono-Regular, monospace` (`.font-mono-num` for scores, dates, counts, XP).
 
 ---
 
-## 4. Signature Primitives & Shell Components
+## 4. Components & States
 
-- **`.press-detent` / `.press-detent-solid`:** 6×6px square detent mark (hairline at rest, solid vermilion when active).
-- **`.press-double-rule`:** `3px double var(--color-txt)` institutional masthead underline.
-- **`.press-index-label`:** 11px tracked uppercase monospace section apparatus label.
-- **3-Split Shell:** `GlobalTopBar` (52px ruled masthead with typographic `LADYBIRD` wordmark) + `GlobalSidebar` (244px tinted bone index rail with square detents) + `main#main-workspace` (ivory-bone editorial bench) + `RightContextualPanels` (308px hairline-divided annotation margin with Almanac Calendar).
+- **Cards & Panels:** `rounded-[12px]`–`rounded-[16px]`, `border border-[var(--color-border)]`, `bg-[var(--color-surf)]`, `shadow-[var(--shadow-sm)]`.
+- **Messages & Group Chat:** Optimistic 0ms bubbles (`sending` clock/spinner -> `sent` `✓✓` -> `failed` retry), grouped consecutive corners, image/file upload with local preview + lightbox, quoted reply preview, quick reactions (`❤️`), and live Realtime updates.
+- **FilePreviewModal:** Direct reader for Past Papers with Question Paper / Paired Solution toggle and paired Download action.
+- **Magazine Trending Carousel:** Auto-sliding top-5 most-read (`read_count`) articles banner at the top of Magazine.
+
+---
+
+## 5. Layout & Platforms
+
+- **Shell:** Fixed 56px `GlobalTopBar` + collapsible `GlobalSidebar` (252px expanded / 64px collapsed / drawer on `< lg`) + optional `RightContextualPanel` + WCAG Skip-to-content link.
+- **Responsive Breakpoints:** Mobile-first (`360px`–`1440px+`), never overflowing horizontally on narrow viewports.
+
+---
+
+## 6. Content & Locales
+
+- **Bilingual English & French:** Driven by `src/lib/i18n.ts` (`System | English | Français`), persisted per portal in `localStorage`, and surfaced in `SettingsPage`, `GlobalSidebar`, `GlobalTopBar`, and core community workspaces.
+- **Error Copy:** Calm, actionable error banners using `--color-red` / `--color-red-bg`—never silent drops or raw stack traces.
+
+---
+
+## 7. Governance & Slop Gates
+
+1. **G1 — Token Authority (`QUALITY`):** Never introduce hardcoded `bg-white` or `text-slate-900` on themed surfaces; use `var(--color-*)`.
+2. **G2 — Anti-Slop Restraint (`SLOP`):** No decorative glows, no fake placeholders, no dead buttons, no blocking progress bars over chat composers.
+3. **G3 — Bilingual & Dark Mode Parity (`QUALITY`):** New primary chrome and settings controls must support `usePortalLocale()` and both Light & Dark themes.
+4. **G4 — Preserve Brand Identity:** Never replace this portal's approved palette or shell chrome.

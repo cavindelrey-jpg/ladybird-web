@@ -82,7 +82,7 @@ export function WeeklyTimetableGrid({
             const hourLabel = `${String(hour).padStart(2, "0")}:00`;
             return (
               <tr key={hour} className="align-top">
-                <td className="bg-[var(--color-surf-2)]/50 px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--color-muted)]">
+                <td className="bg-[var(--color-surf-2)]/50 px-3 py-2.5 font-mono-num text-[11.5px] font-semibold text-[var(--color-muted)]">
                   {hourLabel}
                 </td>
                 {days.map((d) => {
@@ -105,7 +105,7 @@ export function WeeklyTimetableGrid({
                             key={slot.id}
                             className="group relative rounded-[8px] border border-[var(--color-primary)]/25 bg-[var(--color-primary-bg)] p-2 text-[11.5px]"
                           >
-                            <div className="font-mono text-[10px] font-bold text-[var(--color-primary)]">
+                            <div className="font-mono-num text-[11px] font-bold text-[var(--color-primary)]">
                               {slot.start_time}–{slot.end_time}
                             </div>
                             <div className="mt-0.5 font-bold leading-snug text-[var(--color-txt)]">

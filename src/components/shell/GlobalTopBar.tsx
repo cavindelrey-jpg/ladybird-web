@@ -33,8 +33,7 @@ export function GlobalTopBar({
   onGoBack,
   onGoForward,
 }: GlobalTopBarProps) {
-  const { isSignedIn, profile, canAccessAdmin, openSignInModal, signOut } =
-    useAuth();
+  const { isSignedIn, profile, openSignInModal, signOut } = useAuth();
   const { isFrench, tr } = usePortalLocale();
   const {
     isOnline,
@@ -63,24 +62,33 @@ export function GlobalTopBar({
   return (
     <header
       data-shell-topbar="true"
-      className="app-titlebar-drag sticky top-0 z-40 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 text-[var(--color-txt)] sm:px-5"
+      className="app-titlebar-drag sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4"
+      style={{
+        backgroundColor: "var(--color-shell)",
+        borderColor: "var(--color-shell-border)",
+        color: "var(--color-shell-text)",
+      }}
     >
-      {/* Left: Mobile drawer + Back/Forward detents + Pure Typographic Wordmark (zero logo) + Page Title */}
-      <div className="app-titlebar-no-drag flex min-w-0 items-center gap-2.5 sm:gap-3">
+      {/* Left: Mobile drawer + Intrinsic Desktop Back/Forward + Brand wordmark + Page Title */}
+      <div className="app-titlebar-no-drag flex min-w-0 items-center gap-2 sm:gap-2.5">
         <button
           type="button"
           onClick={onToggleMobileMenu}
           aria-label="Toggle navigation"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[var(--color-border)] text-[var(--color-txt-2)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)] lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[var(--color-shell-icon)] transition-colors hover:bg-[var(--color-shell-raised)] lg:hidden"
         >
-          <AppIcon name="menu" size={17} />
+          <AppIcon name="menu" size={18} />
         </button>
 
-        {/* Intrinsic Application History Controls */}
+        {/* Intrinsic Application History Controls (works seamlessly in Browser & Standalone Desktop PWA) */}
         <div
           role="group"
           aria-label="Application navigation history"
-          className="inline-flex items-center divide-x divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-bg)]"
+          className="inline-flex items-center gap-0.5 rounded-[8px] border p-0.5"
+          style={{
+            backgroundColor: "var(--color-shell-input)",
+            borderColor: "var(--color-shell-input-border)",
+          }}
         >
           <button
             type="button"
@@ -92,9 +100,9 @@ export function GlobalTopBar({
                 ? `Back to ${previousPath} (Alt+Left)`
                 : "No previous page"
             }
-            className="flex h-7 w-7 items-center justify-center text-[var(--color-txt-2)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)] disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--color-shell-icon)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)] disabled:cursor-not-allowed disabled:opacity-35"
           >
-            <AppIcon name="chevronLeft" size={15} />
+            <AppIcon name="chevronLeft" size={16} />
           </button>
           <button
             type="button"
@@ -106,36 +114,36 @@ export function GlobalTopBar({
                 ? `Forward to ${nextPath} (Alt+Right)`
                 : "No forward page"
             }
-            className="hidden h-7 w-7 items-center justify-center text-[var(--color-txt-2)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)] disabled:cursor-not-allowed disabled:opacity-30 sm:flex"
+            className="hidden h-7 w-7 items-center justify-center rounded-[6px] text-[var(--color-shell-icon)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)] disabled:cursor-not-allowed disabled:opacity-35 sm:flex"
           >
-            <AppIcon name="chevronRight" size={15} />
+            <AppIcon name="chevronRight" size={16} />
           </button>
         </div>
 
-        {/* Pure Typographic Wordmark — Zero Logo Image */}
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-2 text-[var(--color-txt)] no-underline"
+          className="flex shrink-0 items-center rounded-[8px] px-1 text-[var(--color-shell-text)] no-underline transition-opacity hover:opacity-90"
           title={`${BRAND.fullName} — ${BRAND.tagline}`}
         >
-          <span className="press-detent press-detent-solid" aria-hidden="true" />
-          <span className="font-display text-[17px] font-bold tracking-[0.04em] uppercase text-[var(--color-txt)]">
+          <span className="text-[16px] font-bold tracking-[-0.015em] text-[var(--color-shell-text)]">
             {BRAND.appName}
           </span>
         </Link>
 
         <span
-          className="hidden h-4 w-px bg-[var(--color-border)] sm:inline-block"
+          className="hidden h-4 w-px sm:inline-block"
+          style={{ backgroundColor: "var(--color-shell-border)" }}
           aria-hidden="true"
         />
 
-        <h1 className="truncate font-mono-num text-[12px] font-medium tracking-[0.04em] uppercase text-[var(--color-txt-2)]">
+        <h1 className="truncate text-[14.5px] font-medium text-[var(--color-shell-text)] opacity-90 sm:text-[15.5px]">
           {translateNavLabel(pageTitle, isFrench)}
         </h1>
       </div>
 
-      {/* Right: Sync Status + Search + Admin + Theme + Auth */}
+      {/* Right: Connection/Sync Status + Install PWA + Search + Theme + Auth */}
       <div className="app-titlebar-no-drag relative flex min-w-0 items-center gap-1.5 sm:gap-2">
+        {/* Connection & Offline Sync Indicator */}
         <button
           type="button"
           onClick={() => setSyncPanelOpen((p) => !p)}
@@ -151,41 +159,41 @@ export function GlobalTopBar({
                     ? "Online · Standalone Desktop App"
                     : `Online · Connected to ${BRAND.appName} Server`
           }
-          className={`inline-flex h-8 items-center gap-1.5 rounded-[2px] border px-2.5 font-mono-num text-[11px] font-medium transition-colors ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
             !isOnline
-              ? "border-[var(--color-orange)]/50 bg-[var(--color-orange-bg)] text-[var(--color-orange)]"
+              ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
               : conflictCount > 0
-                ? "border-[var(--color-red)]/50 bg-[var(--color-red-bg)] text-[var(--color-red)]"
+                ? "border-rose-400/50 bg-rose-500/20 text-rose-200"
                 : pendingCount > 0 || syncing
-                  ? "border-[var(--color-primary)]/50 bg-[var(--color-primary-bg)] text-[var(--color-primary)]"
-                  : "border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-txt-2)] hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)]"
+                  ? "border-blue-400/50 bg-blue-500/20 text-blue-200"
+                  : "border-transparent bg-transparent text-[var(--color-shell-icon)] hover:bg-[var(--color-shell-raised)]"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`h-1.5 w-1.5 ${
+            className={`h-2 w-2 rounded-full ${
               !isOnline
-                ? "bg-[var(--color-orange)]"
+                ? "bg-amber-400"
                 : conflictCount > 0
-                  ? "bg-[var(--color-red)]"
+                  ? "bg-rose-400"
                   : pendingCount > 0 || syncing
-                    ? "animate-pulse bg-[var(--color-primary)]"
-                    : "bg-[var(--color-green)]"
+                    ? "animate-pulse bg-blue-400"
+                    : "bg-emerald-400"
             }`}
           />
           <span className="hidden sm:inline">
             {!isOnline
               ? pendingCount > 0
-                ? `Offline (${pendingCount})`
+                ? `Offline (${pendingCount} queued)`
                 : "Offline"
               : syncing
                 ? "Syncing…"
                 : conflictCount > 0
-                  ? `Conflict (${conflictCount})`
+                  ? `Sync Conflict (${conflictCount})`
                   : pendingCount > 0
-                    ? `Pending (${pendingCount})`
+                    ? `Pending Sync (${pendingCount})`
                     : isStandaloneDesktop
-                      ? "Desktop"
+                      ? "Desktop · Online"
                       : "Online"}
           </span>
         </button>
@@ -195,46 +203,46 @@ export function GlobalTopBar({
           <div
             role="dialog"
             aria-label="Offline and synchronization status"
-            className="absolute top-11 right-0 z-50 w-[340px] max-w-[92vw] rounded-[2px] border border-[var(--color-txt)]/25 bg-[var(--color-surf)] p-4 text-[var(--color-txt)] shadow-[var(--shadow-lg)]"
+            className="absolute top-12 right-0 z-50 w-[340px] max-w-[92vw] rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-[var(--color-txt)] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
               <div>
-                <div className="text-[13px] font-semibold">
+                <div className="text-[13px] font-bold">
                   {isOnline
                     ? `Connected to ${BRAND.appName} Server`
                     : "Offline Mode Active"}
                 </div>
-                <div className="font-mono-num text-[11px] text-[var(--color-muted)]">
+                <div className="text-[11px] text-[var(--color-muted)]">
                   {isStandaloneDesktop
-                    ? "Standalone Desktop App"
-                    : "Browser · Service Worker active"}
+                    ? "Running in Standalone Desktop App mode"
+                    : "Browser mode · App shell cached via Service Worker"}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSyncPanelOpen(false)}
                 aria-label="Close sync panel"
-                className="flex h-7 w-7 items-center justify-center rounded-[2px] text-[var(--color-muted)] hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)]"
+                className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-surf-2)]"
               >
                 <AppIcon name="x" size={14} />
               </button>
             </div>
 
-            <div className="mt-3 space-y-2.5 text-[12px] text-[var(--color-txt-2)]">
-              <p className="m-0 leading-relaxed">
+            <div className="mt-2.5 space-y-2 text-[11.5px] text-[var(--color-txt-2)]">
+              <p>
                 {isOnline
                   ? "All live school queries connect directly to Supabase under your active role permissions."
-                  : "Static UI assets and previously visited screens remain available offline. Sensitive marks and fees are never cached."}
+                  : "Static UI assets and previously visited application screens remain available offline. Sensitive marks, fees, and official records are not indiscriminately cached."}
               </p>
 
               {lastSyncedAt && (
-                <div className="font-mono-num text-[11px] text-[var(--color-green)]">
+                <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
                   Last synchronized: {new Date(lastSyncedAt).toLocaleTimeString()}
                 </div>
               )}
 
               {queue.length === 0 ? (
-                <div className="border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-[11.5px] text-[var(--color-muted)]">
+                <div className="rounded-[8px] bg-[var(--color-surf-2)] px-3 py-2 text-[11.5px] text-[var(--color-muted)]">
                   No pending offline actions. Everything is synchronized.
                 </div>
               ) : (
@@ -242,28 +250,28 @@ export function GlobalTopBar({
                   {queue.map((item) => (
                     <div
                       key={item.id}
-                      className={`border p-2.5 text-[11.5px] ${
+                      className={`rounded-[8px] border p-2.5 text-[11.5px] ${
                         item.status === "conflict"
-                          ? "border-[var(--color-red)]/40 bg-[var(--color-red-bg)]"
-                          : "border-[var(--color-border)] bg-[var(--color-bg)]"
+                          ? "border-rose-500/40 bg-rose-500/8"
+                          : "border-[var(--color-border)] bg-[var(--color-surf-2)]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--color-txt)]">
                           {item.label}
                         </span>
-                        <span className="border border-[var(--color-border)] bg-[var(--color-surf)] px-1.5 py-0.5 font-mono-num text-[11px] uppercase">
+                        <span className="rounded-full bg-[var(--color-surf)] px-2 py-0.5 text-[11px] font-semibold uppercase">
                           {item.status.replace("_", " ")}
                         </span>
                       </div>
                       {item.conflictDetails && (
-                        <div className="mt-1.5 space-y-1.5 text-[11px] text-[var(--color-red)]">
-                          <p className="m-0">{item.conflictDetails.reason}</p>
+                        <div className="mt-1.5 space-y-1 text-[11px] text-rose-700 dark:text-rose-300">
+                          <p>{item.conflictDetails.reason}</p>
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             <button
                               type="button"
                               onClick={() => discardQueuedItem(item.id)}
-                              className="border border-[var(--color-border)] bg-[var(--color-surf)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-txt)]"
+                              className="rounded border border-[var(--color-border)] bg-[var(--color-surf)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-txt)]"
                             >
                               Keep Server Version
                             </button>
@@ -274,7 +282,7 @@ export function GlobalTopBar({
                                 <button
                                   type="button"
                                   onClick={() => void syncNow(item.id)}
-                                  className="bg-[var(--color-primary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-shell-accent-ink)]"
+                                  className="rounded bg-amber-600 px-2 py-0.5 text-[11px] font-semibold text-white"
                                 >
                                   Apply My Local Draft
                                 </button>
@@ -283,7 +291,7 @@ export function GlobalTopBar({
                         </div>
                       )}
                       {item.errorMessage && (
-                        <p className="mt-1 text-[11px] text-[var(--color-red)]">
+                        <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
                           {item.errorMessage}
                         </p>
                       )}
@@ -292,7 +300,7 @@ export function GlobalTopBar({
                           <button
                             type="button"
                             onClick={() => discardQueuedItem(item.id)}
-                            className="text-[11px] font-semibold text-[var(--color-muted)] hover:text-[var(--color-red)]"
+                            className="text-[11px] font-semibold text-[var(--color-muted)] hover:text-rose-600"
                           >
                             Discard local draft
                           </button>
@@ -308,7 +316,7 @@ export function GlobalTopBar({
                   type="button"
                   disabled={syncing}
                   onClick={() => void syncNow()}
-                  className="w-full py-1.5 text-[12px] font-semibold disabled:opacity-50"
+                  className="w-full rounded-[8px] py-1.5 text-[12px] font-semibold disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--color-btn-primary)",
                     color: "var(--color-btn-primary-ink)",
@@ -321,11 +329,12 @@ export function GlobalTopBar({
           </div>
         )}
 
+        {/* Desktop PWA Install Button (appears automatically when installable) */}
         {canInstallApp && (
           <button
             type="button"
             onClick={() => void installDesktopApp()}
-            className="hidden h-8 items-center gap-1.5 border border-[var(--color-primary)]/45 bg-[var(--color-primary-bg)] px-2.5 text-[11.5px] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-shell-accent-ink)] xl:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-[8px] border border-[var(--color-shell-accent)]/50 bg-[var(--color-shell-accent)]/15 px-2.5 text-[11.5px] font-semibold text-[var(--color-shell-accent)] hover:bg-[var(--color-shell-accent)]/25 xl:inline-flex"
           >
             <AppIcon name="download" size={13} />
             <span>Install App</span>
@@ -335,13 +344,21 @@ export function GlobalTopBar({
         <Link
           to="/search"
           aria-label="Search"
-          className="hidden h-8 w-[190px] items-center justify-between gap-2 border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 text-[12.5px] text-[var(--color-muted)] no-underline transition-colors hover:border-[var(--color-txt)]/40 hover:text-[var(--color-txt)] md:flex xl:w-[240px]"
+          className="hidden h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] border px-3 text-[13px] text-[var(--color-shell-muted)] no-underline transition-colors hover:border-[var(--color-shell-accent)]/50 md:flex xl:w-[260px]"
+          style={{
+            backgroundColor: "var(--color-shell-input)",
+            borderColor: "var(--color-shell-input-border)",
+          }}
         >
           <span className="flex items-center gap-2 truncate">
-            <AppIcon name="search" size={14} className="shrink-0" />
+            <AppIcon
+              name="search"
+              size={16}
+              className="shrink-0 text-[var(--color-shell-muted)]"
+            />
             <span className="truncate">{tr("Search", "Rechercher")}</span>
           </span>
-          <kbd className="kbd-cap bg-[var(--color-surf)] text-[var(--color-muted)]">
+          <kbd className="kbd-cap border border-[var(--color-shell-input-border)] text-[var(--color-shell-muted)]">
             /
           </kbd>
         </Link>
@@ -349,43 +366,29 @@ export function GlobalTopBar({
         <Link
           to="/search"
           aria-label="Search"
-          className="flex h-8 w-8 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-txt-2)] no-underline transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)] md:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--color-shell-icon)] no-underline transition-colors hover:bg-[var(--color-shell-raised)] md:hidden"
         >
-          <AppIcon name="search" size={16} />
+          <AppIcon name="search" size={18} />
         </Link>
-
-        {canAccessAdmin && (
-          <Link
-            to="/admin"
-            className="hidden h-8 items-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 text-[12px] font-semibold text-[var(--color-txt)] no-underline transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] lg:inline-flex"
-          >
-            <AppIcon
-              name="shield"
-              size={14}
-              className="text-[var(--color-primary)]"
-            />
-            <span>Admin</span>
-          </Link>
-        )}
 
         <button
           type="button"
           onClick={onToggleTheme}
           title={isDark ? "Switch to light mode" : "Switch to dark mode"}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          className="flex h-8 w-8 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-txt-2)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-txt)]"
+          className="flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--color-shell-icon)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)]"
         >
-          <AppIcon name={isDark ? "sun" : "moon"} size={15} />
+          <AppIcon name={isDark ? "sun" : "moon"} size={17} />
         </button>
 
         {!isSignedIn ? (
           <button
             type="button"
             onClick={openSignInModal}
-            className="inline-flex h-8 shrink-0 items-center gap-2 px-3.5 text-[12.5px] font-semibold transition-colors hover:bg-[var(--color-primary)]"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-opacity hover:opacity-90"
             style={{
-              backgroundColor: "var(--color-btn-primary)",
-              color: "var(--color-btn-primary-ink)",
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
             }}
           >
             <span>Sign In</span>
@@ -394,18 +397,18 @@ export function GlobalTopBar({
           <>
             <Link
               to="/profile"
-              className="flex h-8 items-center gap-2 border border-transparent px-1.5 no-underline transition-colors hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]"
+              className="flex h-9 items-center gap-2 rounded-[8px] px-2 no-underline transition-colors hover:bg-[var(--color-shell-raised)]"
             >
               <UserAvatar
                 name={displayName}
                 photoUrl={profile?.photo_url}
-                size={24}
+                size={28}
               />
               <span className="hidden max-w-[130px] flex-col text-left leading-tight sm:flex">
-                <span className="truncate text-[12.5px] font-semibold text-[var(--color-txt)]">
+                <span className="truncate text-[13px] font-medium text-[var(--color-shell-text)]">
                   {displayName}
                 </span>
-                <span className="truncate font-mono-num text-[11px] text-[var(--color-muted)]">
+                <span className="truncate text-[11px] text-[var(--color-shell-muted)]">
                   {roleLabel}
                 </span>
               </span>
@@ -416,9 +419,9 @@ export function GlobalTopBar({
               onClick={() => void handleSignOut()}
               title="Sign Out"
               aria-label="Sign Out"
-              className="hidden h-8 w-8 shrink-0 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-muted)] transition-colors hover:bg-[var(--color-surf-2)] hover:text-[var(--color-red)] sm:inline-flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[var(--color-shell-muted)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)] sm:inline-flex"
             >
-              <AppIcon name="logout" size={14} />
+              <AppIcon name="logout" size={16} />
             </button>
           </>
         )}

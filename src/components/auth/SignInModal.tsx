@@ -32,29 +32,22 @@ export function SignInModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="signin-modal-title"
       onClick={closeSignInModal}
     >
       <div
-        className="w-full max-w-[420px] overflow-hidden rounded-[2px] border border-[var(--color-txt)]/25 bg-[var(--color-surf)] shadow-[var(--shadow-lg)]"
+        className="w-full max-w-[420px] overflow-hidden rounded-[20px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b-2 border-[var(--color-txt)] bg-[var(--color-bg)] px-6 py-5">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[var(--color-brand-bar)] px-6 py-5 text-white">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="press-detent press-detent-solid" aria-hidden="true" />
-              <span className="press-index-label">{BRAND.fullName}</span>
-            </div>
-            <h2
-              id="signin-modal-title"
-              className="mt-1.5 font-display text-[21px] font-semibold text-[var(--color-txt)]"
-            >
+            <h2 id="signin-modal-title" className="text-[17px] font-semibold tracking-[-0.01em]">
               Sign In to {BRAND.appName}
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[var(--color-txt-2)]">
+            <p className="mt-0.5 text-[12.5px] text-white/75">
               Staff, admin, parent, and student portal access
             </p>
           </div>
@@ -62,53 +55,53 @@ export function SignInModal() {
             type="button"
             onClick={closeSignInModal}
             aria-label="Close sign in dialog"
-            className="flex h-8 w-8 items-center justify-center border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt-2)] hover:text-[var(--color-txt)]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"
           >
-            <AppIcon name="x" size={16} />
+            <AppIcon name="x" size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           {error && (
-            <div className="border border-[var(--color-red)]/40 bg-[var(--color-red-bg)] px-3.5 py-2.5 text-[12.5px] font-medium text-[var(--color-red)]">
+            <div className="rounded-[10px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-3.5 py-2.5 text-[12px] font-medium text-[var(--color-red)]">
               {error}
             </div>
           )}
 
           <div>
             <label
-              htmlFor="ladybird-email"
-              className="press-index-label mb-1.5 block"
+              htmlFor="cfpmi-email"
+              className="mb-1.5 block text-[12px] font-bold text-[var(--color-txt)]"
             >
               Email Address
             </label>
             <input
-              id="ladybird-email"
+              id="cfpmi-email"
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={BRAND.emailPlaceholder}
-              className="w-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
+              className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 py-2.5 text-[13px] text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
               required
             />
           </div>
 
           <div>
             <label
-              htmlFor="ladybird-password"
-              className="press-index-label mb-1.5 block"
+              htmlFor="cfpmi-password"
+              className="mb-1.5 block text-[12px] font-bold text-[var(--color-txt)]"
             >
               Password
             </label>
             <input
-              id="ladybird-password"
+              id="cfpmi-password"
               type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
+              className="w-full rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] px-3.5 py-2.5 text-[13px] text-[var(--color-txt)] outline-none focus:border-[var(--color-primary)]"
               required
             />
           </div>
@@ -116,14 +109,19 @@ export function SignInModal() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 text-[13.5px] font-semibold transition-colors hover:bg-[var(--color-primary)] disabled:opacity-50"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-60"
             style={{
-              backgroundColor: "var(--color-btn-primary)",
-              color: "var(--color-btn-primary-ink)",
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
             }}
           >
-            {submitting ? "Signing in…" : "Sign In"}
+            <span>{submitting ? "Signing In…" : "Sign In"}</span>
           </button>
+
+          <p className="text-center text-[11px] text-[var(--color-txt-2)]">
+            Lecturers unlock Library Management; School Admins &amp; Super
+            Admins unlock the Administration Console.
+          </p>
         </form>
       </div>
     </div>

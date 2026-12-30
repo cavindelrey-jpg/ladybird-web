@@ -1061,9 +1061,13 @@ export async function buildReportCardsPdfBytes(params: {
   schoolInfo: SchoolInfo | null;
   scale: GradeScale;
 }): Promise<Uint8Array> {
-  const logoJpeg = BRAND.logoPath
-    ? await loadLogoAsJpeg(params.schoolInfo?.logo_url || BRAND.logoPath)
-    : null;
+  const customLogo =
+    params.schoolInfo?.logo_url &&
+    params.schoolInfo.logo_url !== '/logo.jpg' &&
+    params.schoolInfo.logo_url !== '/academia_logo.png'
+      ? params.schoolInfo.logo_url
+      : null;
+  const logoJpeg = await loadLogoAsJpeg(customLogo);
   const allPages: PageCanvas[] = [];
   for (const rep of params.reports) {
     const pages = renderReportCardPages(

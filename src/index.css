@@ -3,36 +3,7 @@
 @import './theme/typography.css';
 @import './theme/microInteractions.css';
 
-/* Scholar's Press global sharp architectural geometry across all 16 pages:
- * Snaps bloated rounded SaaS card/panel containers to razor-crisp 2px reference-press corners
- * while keeping circular avatars/badges (rounded-full) untouched. */
-@layer utilities {
-  .rounded-\[12px\],
-  .rounded-\[14px\],
-  .rounded-\[16px\],
-  .rounded-\[18px\],
-  .rounded-\[20px\],
-  .rounded-xl,
-  .rounded-2xl,
-  .rounded-3xl {
-    border-radius: 2px;
-  }
-
-  .rounded-\[8px\],
-  .rounded-\[9px\],
-  .rounded-\[10px\],
-  .rounded-lg {
-    border-radius: 2px;
-  }
-
-  .rounded-\[6px\],
-  .rounded-\[7px\],
-  .rounded-md {
-    border-radius: 1px;
-  }
-}
-
-/* Hairline architectural scrollbars */
+/* Subtle slim scrollbars matching ApplicationShell */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,12 +14,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-txt) 22%, transparent);
-  border-radius: 0;
+  background: rgba(100, 125, 158, 0.35);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--color-txt) 40%, transparent);
+  background: rgba(100, 125, 158, 0.55);
 }
 
 /* Standalone Desktop PWA Window Controls Overlay & Titlebar Adaptation */
@@ -81,7 +52,7 @@
     height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
-    color: #141311 !important;
+    color: #0f172a !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

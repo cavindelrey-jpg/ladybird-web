@@ -603,23 +603,27 @@ export function AdminPage() {
         onChange={handlePairSolutionFile}
       />
 
-      {/* Scholar's Press Desktop Administration Masthead */}
-      <header className="press-double-rule flex flex-wrap items-end justify-between gap-4 pb-5">
+      {/* Desktop Admin Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-brand-bar)] px-5 py-4 text-white shadow-[var(--shadow-md)]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="press-detent press-detent-solid" aria-hidden="true" />
-            <span className="press-index-label text-[var(--color-primary)]">
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[10px]"
+              style={{
+                backgroundColor: "rgba(229,169,60,0.18)",
+                color: "var(--color-brand-bar-accent)",
+              }}
+            >
+              <AppIcon name="shield" size={18} />
+            </span>
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
+              {BRAND.appName} Website Administration
+            </h2>
+            <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-brand-bar-accent)]">
               Desktop Console
             </span>
-            <span className="text-[var(--color-border)]">/</span>
-            <span className="press-index-label">
-              Session {BRAND.academicSession}
-            </span>
           </div>
-          <h2 className="mt-1.5 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-txt)]">
-            {BRAND.appName} Website Administration
-          </h2>
-          <p className="mt-1 max-w-[68ch] text-[13px] text-[var(--color-txt-2)]">
+          <p className="mt-1 text-[12px] text-white/75">
             Live Supabase operations: library governance, past-paper solution
             audit, user roles, voucher desk, announcements, and institution
             controls.
@@ -632,16 +636,16 @@ export function AdminPage() {
             target="_blank"
             rel="noreferrer"
             title="Switch to Academia Web Administration"
-            className="inline-flex h-9 items-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-[12px] font-semibold text-[var(--color-txt)] no-underline transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/20 bg-white/10 px-3 py-2 text-[12px] font-bold text-white no-underline transition-colors hover:bg-white/15"
           >
             <AppIcon name="externalLink" size={14} />
             <span>Academia Admin</span>
           </a>
           <Link
             to="/admin/library"
-            className="inline-flex h-9 items-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-[12px] font-semibold text-[var(--color-txt)] no-underline transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/20 bg-white/10 px-3 py-2 text-[12px] font-bold text-white no-underline transition-colors hover:bg-white/15"
           >
-            <AppIcon name="library" size={14} />
+            <AppIcon name="library" size={15} />
             <span>Library Manager</span>
           </Link>
           {isAuthenticated ? (
@@ -649,11 +653,8 @@ export function AdminPage() {
               type="button"
               onClick={() => void refreshAllData()}
               disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 px-3.5 text-[12px] font-semibold transition-colors hover:bg-[var(--color-primary)] disabled:opacity-60"
-              style={{
-                backgroundColor: "var(--color-btn-primary)",
-                color: "var(--color-btn-primary-ink)",
-              }}
+              className="inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[12px] font-bold transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{ backgroundColor: "var(--color-shell-accent)", color: "var(--color-shell-accent-ink)" }}
             >
               <AppIcon name="refresh" size={14} />
               <span>{loading ? "Syncing…" : "Sync Live Data"}</span>

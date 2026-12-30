@@ -77,7 +77,7 @@ export function SettingsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[920px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
       <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
-        <h2 className="border-b border-[var(--color-txt)] pb-2 font-display text-[19px] font-semibold text-[var(--color-txt)]">
+        <h2 className="text-[14px] font-semibold text-[var(--color-txt)]">
           {tr("Account & Portal Preferences", "Préférences du compte et du portail")}
         </h2>
         <div className="mt-3 divide-y divide-[var(--color-border)]">

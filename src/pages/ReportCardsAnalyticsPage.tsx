@@ -1082,31 +1082,30 @@ export function ReportCardsAnalyticsPage() {
         </div>
       )}
 
-      {/* Scholar's Press Double-Ruled Header */}
-      <header className="no-print press-double-rule flex flex-wrap items-end justify-between gap-4 pb-5">
+      {/* Header */}
+      <div className="no-print flex flex-wrap items-start justify-between gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="press-detent press-detent-solid" aria-hidden="true" />
-            <span className="press-index-label text-[var(--color-primary)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-primary)]">
+              <AppIcon name="award" size={12} />
               {isStaff
                 ? 'Report Cards, Academic Results & Analytics'
                 : isParent
                   ? 'Parent Portal · Published Report Cards'
                   : 'Student Portal · Published Report Cards'}
             </span>
-            <span className="text-[var(--color-border)]">/</span>
-            <span className="font-mono-num text-[11.5px] text-[var(--color-muted)]">
+            <span className="text-[11.5px] text-[var(--color-muted)]">
               {getPeriodLabel(periodKey)} · {academicYear}
             </span>
           </div>
-          <h1 className="mt-2 font-display text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-txt)] sm:text-[28px]">
+          <h1 className="mt-1.5 text-[19px] font-bold tracking-tight text-[var(--color-txt)]">
             {isStaff
               ? 'Report Card & Academic Performance Management'
               : isParent
                 ? `${activeChild?.student_name || 'Child'} — Official Report Card`
                 : 'My Official Report Card & Analytics'}
           </h1>
-          <p className="mt-1 max-w-[68ch] text-[13px] text-[var(--color-txt-2)]">
+          <p className="mt-0.5 text-[12.5px] text-[var(--color-txt-2)]">
             {isStaff
               ? 'Configure class-specific weights, validate completeness, approve and publish frozen report cards, export A4 PDFs, and analyze class/school performance.'
               : 'View and download official published report cards and track academic progress across terms.'}
@@ -1158,7 +1157,7 @@ export function ReportCardsAnalyticsPage() {
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Parent Multi-Child Switcher */}
       {isParent && linkedChildren.length > 0 && (

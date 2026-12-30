@@ -27,11 +27,7 @@ export function GlobalSidebar({
 }: GlobalSidebarProps) {
   const { isSignedIn, role, profile, signOut } = useAuth();
   const { isFrench, tr } = usePortalLocale();
-  const showUpgradeCta =
-    isSignedIn &&
-    !profile?.is_premium &&
-    role !== "super_admin" &&
-    role !== "school_admin";
+  const showUpgradeCta = isSignedIn && !profile?.is_premium && role !== "super_admin" && role !== "school_admin";
   const isPlatformOnly = BRAND.id === "academia";
 
   const primaryItems = NAV_ITEMS.filter(
@@ -60,38 +56,35 @@ export function GlobalSidebar({
         to={item.path}
         onClick={onNavigate}
         title={collapsed ? label : undefined}
-        className={`group relative flex items-center no-underline transition-colors ${
-          collapsed
-            ? "mx-auto h-9 w-10 justify-center"
-            : "h-[34px] gap-2.5 px-3"
+        className={`relative flex items-center rounded-[8px] no-underline transition-colors ${
+          collapsed ? "mx-auto h-10 w-10 justify-center" : "h-10 gap-2.5 px-3"
         } ${
           active
-            ? "border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt)]"
-            : "border border-transparent text-[var(--color-txt-2)] hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-txt)]"
+            ? "bg-[var(--color-shell-active)] text-[var(--color-shell-active-text)]"
+            : "text-[var(--color-shell-icon)] hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)]"
         }`}
       >
-        {!collapsed && (
+        {active && (
           <span
             aria-hidden="true"
-            className="press-detent"
-            data-active={active ? "true" : "false"}
+            className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-r bg-[var(--color-shell-accent)]"
           />
         )}
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">
           <AppIcon
             name={item.icon}
-            size={15}
+            size={16}
             className={
               active
-                ? "text-[var(--color-primary)]"
-                : "text-[var(--color-muted)] group-hover:text-[var(--color-txt)]"
+                ? "text-[var(--color-shell-accent)]"
+                : "text-[var(--color-shell-muted)]"
             }
           />
         </span>
         {!collapsed && (
           <span
             className={`truncate text-[13.5px] leading-5 ${
-              active ? "font-semibold" : "font-normal"
+              active ? "font-medium" : "font-normal"
             }`}
           >
             {label}
@@ -104,40 +97,39 @@ export function GlobalSidebar({
   return (
     <aside
       aria-label="Primary navigation"
-      className="flex h-full flex-col border-r border-[var(--color-border)] bg-[var(--color-shell)] select-none"
+      className="flex h-full flex-col border-r select-none"
       style={{
-        width: collapsed ? 60 : 244,
+        width: collapsed ? 64 : 252,
+        backgroundColor: "var(--color-shell)",
+        borderColor: "var(--color-shell-border)",
       }}
     >
-      <div className="flex items-center justify-between border-b border-[var(--color-border)] px-3 py-2">
-        {!collapsed && (
-          <span className="press-index-label">
-            {BRAND.academicSession}
-          </span>
-        )}
+      <div className="px-3 pt-3 pb-2">
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`flex h-7 items-center gap-1.5 border border-[var(--color-border)] bg-[var(--color-surf)] px-2 text-[var(--color-muted)] transition-colors hover:text-[var(--color-txt)] ${
-            collapsed ? "mx-auto w-8 justify-center px-0" : ""
+          className={`flex h-8 w-full items-center rounded-[8px] px-2 text-[var(--color-shell-muted)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)] ${
+            collapsed ? "justify-center" : "justify-between"
           }`}
         >
           <AppIcon
             name={collapsed ? "chevronRight" : "chevronLeft"}
-            size={14}
+            size={16}
           />
           {!collapsed && (
-            <span className="font-mono-num text-[11px]">Hide</span>
+            <span className="text-[12px] font-normal text-[var(--color-shell-section)]">
+              Collapse
+            </span>
           )}
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+      <nav className="flex-1 overflow-y-auto px-3 pb-4">
         {primaryItems.length > 0 && (
           <>
             {!collapsed && (
-              <div className="press-index-label px-2.5 pt-4 pb-1.5">
+              <div className="px-3 pt-2 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
                 {BRAND.appName}
               </div>
             )}
@@ -150,13 +142,14 @@ export function GlobalSidebar({
         {schoolItems.length > 0 && (
           <>
             {!collapsed ? (
-              <div className="mt-4 border-t border-[var(--color-border-2)] px-2.5 pt-4 pb-1.5">
-                <span className="press-index-label">
-                  {getSchoolSectionTitle(role)}
-                </span>
+              <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
+                {getSchoolSectionTitle(role)}
               </div>
             ) : (
-              <div className="my-3 h-px w-full bg-[var(--color-border)]" />
+              <div
+                className="my-3 h-px w-full"
+                style={{ backgroundColor: "var(--color-shell-border)" }}
+              />
             )}
             <div className="flex flex-col gap-0.5">
               {schoolItems.map(renderItem)}
@@ -167,11 +160,14 @@ export function GlobalSidebar({
         {adminItems.length > 0 && (
           <>
             {!collapsed ? (
-              <div className="mt-4 border-t border-[var(--color-border-2)] px-2.5 pt-4 pb-1.5">
-                <span className="press-index-label">Administration</span>
+              <div className="px-3 pt-6 pb-2 text-[12px] font-medium text-[var(--color-shell-section)]">
+                Administration
               </div>
             ) : (
-              <div className="my-3 h-px w-full bg-[var(--color-border)]" />
+              <div
+                className="my-3 h-px w-full"
+                style={{ backgroundColor: "var(--color-shell-border)" }}
+              />
             )}
             <div className="flex flex-col gap-0.5">
               {adminItems.map(renderItem)}
@@ -181,20 +177,23 @@ export function GlobalSidebar({
       </nav>
 
       {showUpgradeCta && (
-        <div className="px-2.5 pb-2">
+        <div className="px-3 pb-2">
           <Link
             to="/settings#upgrade"
             onClick={onNavigate}
             title={tr("Upgrade Account", "Mettre à niveau")}
-            className={`flex items-center border border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-shell-accent-ink)] no-underline transition-opacity hover:opacity-90 ${
-              collapsed
-                ? "mx-auto h-9 w-10 justify-center"
-                : "gap-2 px-3 py-2"
+            className={`flex items-center rounded-[10px] border no-underline transition-opacity hover:opacity-90 ${
+              collapsed ? "mx-auto h-9 w-10 justify-center" : "gap-2.5 px-3 py-2"
             }`}
+            style={{
+              backgroundColor: "var(--color-shell-accent)",
+              color: "var(--color-shell-accent-ink)",
+              borderColor: "transparent",
+            }}
           >
-            <AppIcon name="key" size={14} className="shrink-0" />
+            <AppIcon name="key" size={15} className="shrink-0" />
             {!collapsed && (
-              <span className="truncate text-[12px] font-semibold">
+              <span className="truncate text-[12.5px] font-bold">
                 {tr("Upgrade Account", "Mettre à niveau")}
               </span>
             )}
@@ -202,25 +201,27 @@ export function GlobalSidebar({
         </div>
       )}
 
-      <div className="border-t border-[var(--color-border)] px-2.5 py-2.5">
+      <div
+        className="border-t px-3 py-3"
+        style={{ borderColor: "var(--color-shell-border)" }}
+      >
         <div className="flex flex-col gap-0.5">
           {footerItems.map(renderItem)}
         </div>
 
         {isSignedIn && (
-          <div className="mt-1">
+          <div className="mt-2">
             <button
               type="button"
               onClick={() => void signOut()}
               title="Sign Out"
               aria-label="Sign Out"
-              className={`flex h-[34px] w-full items-center text-[13px] text-[var(--color-muted)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-red)] ${
+              className={`flex h-9 w-full items-center rounded-[8px] text-[13px] font-normal text-[var(--color-shell-muted)] transition-colors hover:bg-[var(--color-shell-raised)] hover:text-[var(--color-shell-text)] ${
                 collapsed ? "justify-center" : "gap-2.5 px-3"
               }`}
             >
-              {!collapsed && <span className="press-detent" aria-hidden="true" />}
               <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                <AppIcon name="logout" size={15} />
+                <AppIcon name="logout" size={16} />
               </span>
               {!collapsed && <span>Sign Out</span>}
             </button>
