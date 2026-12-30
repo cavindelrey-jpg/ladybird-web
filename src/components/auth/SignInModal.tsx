@@ -5,15 +5,7 @@ import { DEFAULT_INSTITUTION_ID } from "../../lib/schoolId";
 import { fetchSchoolClasses } from "../../api/schoolApi";
 import { AppIcon } from "../icons/NavIcons";
 
-const FALLBACK_CLASSES = [
-  "Form 1",
-  "Form 2",
-  "Form 3",
-  "Form 4",
-  "Form 5",
-  "Lower Sixth",
-  "Upper Sixth",
-];
+const FALLBACK_CLASSES: string[] = [];
 
 function formatVoucherRole(role: string): string {
   const r = role.toLowerCase();
@@ -203,9 +195,10 @@ export function SignInModal() {
   };
 
   const showClassPicker =
-    !verifiedVoucher ||
-    verifiedVoucher.role.toLowerCase() === "student" ||
-    verifiedVoucher.role.toLowerCase() === "user";
+    availableClasses.length > 0 &&
+    (!verifiedVoucher ||
+      verifiedVoucher.role.toLowerCase() === "student" ||
+      verifiedVoucher.role.toLowerCase() === "user");
 
   return (
     <div

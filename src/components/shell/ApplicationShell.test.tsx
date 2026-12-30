@@ -112,7 +112,7 @@ describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Bl
 
     fireEvent.click(screen.getByText(/Join Free \(No Code Yet\)/i));
     expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Create Password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Your Class/i)).toBeInTheDocument();
   });
 });

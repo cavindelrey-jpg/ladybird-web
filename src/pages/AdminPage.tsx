@@ -441,7 +441,7 @@ export function AdminPage() {
     }
 
     const schoolId = isSuperAdmin
-      ? voucherSchoolId || profile?.institution_id || ""
+      ? voucherSchoolId || effectiveSchoolId
       : effectiveSchoolId;
     const schoolCode = (voucherSchoolCode || BRAND.voucherPrefix)
       .trim()

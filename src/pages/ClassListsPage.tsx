@@ -7,6 +7,7 @@ import {
   type SchoolClassRecord,
   type StudentRosterRecord,
 } from "../api/schoolApi";
+import { toFriendlyError } from "../lib/friendlyError";
 
 export function ClassListsPage() {
   const {
@@ -41,7 +42,7 @@ export function ClassListsPage() {
     setClasses(cls);
     setStudents(stuRes.data);
     if (stuRes.error) {
-      setToast({ tone: "err", text: stuRes.error });
+      setToast({ tone: "err", text: toFriendlyError(stuRes.error) });
     }
     setLoading(false);
   }, [authLoading, isAuthenticated, effectiveSchoolId]);

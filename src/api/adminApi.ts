@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { toFriendlyError } from '../lib/friendlyError';
 import type {
   AnnouncementRecord,
   AppUserProfile,
@@ -233,7 +234,7 @@ export async function mintAcademiaGoldVouchers(
   }
 
   const { error } = await supabase.from('academia_vouchers').insert(rows);
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: toFriendlyError(error.message) };
   return { data: created, error: null };
 }
 
@@ -269,7 +270,7 @@ export async function mintSchoolVouchers(input: {
       role: input.role,
       premium_tier: input.tier,
       status: 'unused',
-      created_by: input.createdBy,
+      created_by_uid: input.createdBy,
     });
     created.push({
       id: code,
@@ -285,7 +286,7 @@ export async function mintSchoolVouchers(input: {
   }
 
   const { error } = await supabase.from('school_vouchers').insert(rows);
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: toFriendlyError(error.message) };
   return { data: created, error: null };
 }
 
@@ -299,9 +300,9 @@ export async function revokeVoucher(
     .update({ status: 'revoked' })
     .eq('id', id)
     .select('id');
-  if (error) return { error: error.message };
+  if (error) return { error: toFriendlyError(error.message) };
   if (!data || data.length === 0) {
-    return { error: 'Permission denied: could not revoke voucher.' };
+    return { error: 'We could not revoke this voucher right now. Please check your permissions or try again.' };
   }
   return { error: null };
 }

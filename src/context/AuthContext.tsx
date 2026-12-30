@@ -11,6 +11,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { APP_CONTENT_BUCKET, supabase } from "../lib/supabase";
 import { DEFAULT_INSTITUTION_ID, resolveSchoolId } from "../lib/schoolId";
 import { BRAND } from "../config/brand";
+import { toFriendlyError } from "../lib/friendlyError";
 import {
   getAuthorizedClasses,
   hasPermission,
@@ -481,7 +482,7 @@ export function AuthProvider({
         if (msg.includes("email not confirmed")) {
           return "Please confirm your email address using the link sent to your inbox, then sign in.";
         }
-        return error.message;
+        return toFriendlyError(error.message);
       }
       if (data.user) {
         await loadUserProfile(data.user);
@@ -509,7 +510,7 @@ export function AuthProvider({
           p_expected_prefix: BRAND.voucherPrefix,
         });
         if (error) {
-          return { info: null, error: error.message };
+          return { info: null, error: toFriendlyError(error.message) };
         }
         const rows = Array.isArray(data)
           ? (data as Array<Record<string, unknown>>)
@@ -620,7 +621,7 @@ export function AuthProvider({
         signedInUser = resume.data.user;
         hasSession = Boolean(resume.data.session);
       } else if (error) {
-        return { error: error.message };
+        return { error: toFriendlyError(error.message) };
       } else {
         signedInUser = data.user;
         hasSession = Boolean(data.session);
@@ -707,7 +708,7 @@ export function AuthProvider({
       await loadUserProfile(signedInUser);
       if (voucherWarning) {
         return {
-          error: `Account created and signed in, but the voucher could not be applied: ${voucherWarning}`,
+          error: `Account created and signed in, but the voucher could not be applied: ${toFriendlyError(voucherWarning)}`,
         };
       }
 
@@ -836,14 +837,20 @@ export function AuthProvider({
           linkedChildren[0])
         : null;
 
-    // Strict school isolation: only Super Admin can switch schools; parents use their active child's school; school admins/teachers/students stay bound to their own school
-    const effectiveSchoolId = resolveSchoolId(
-      isSuperAdmin
-        ? (selectedSchoolId ?? profile?.institution_id)
-        : isParent
-          ? (activeChild?.institution_id ?? profile?.institution_id)
-          : profile?.institution_id,
-    );
+    // Strict per-website tenant isolation:
+    // Dedicated school portals (e.g. ladybird-web) are ALWAYS scoped to their own
+    // institution (DEFAULT_INSTITUTION_ID) so a multi-school or Super Admin account
+    // never accidentally loads another school's (e.g. CFPMI's) class list or records.
+    const effectiveSchoolId =
+      BRAND.id !== "academia"
+        ? DEFAULT_INSTITUTION_ID
+        : resolveSchoolId(
+            isSuperAdmin
+              ? (selectedSchoolId ?? profile?.institution_id)
+              : isParent
+                ? (activeChild?.institution_id ?? profile?.institution_id)
+                : profile?.institution_id,
+          );
 
     const can = (permission: AppPermission) => hasPermission(role, permission);
     const canTeach = can("record_marks");
