@@ -274,43 +274,38 @@ export function SchoolConnectPage() {
         </div>
       )}
 
-      {/* Real School Information Card */}
-      <section className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
+      {/* Institutional Masthead (zero logo — pure Scholar's Press typography) */}
+      <section className="border-b-2 border-[var(--color-txt)] pb-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-white p-1.5">
-              <img
-                src={schoolInfo?.logo_url || BRAND.logoPath}
-                alt={schoolInfo?.school_name || BRAND.appName}
-                className="h-16 w-16 scale-125 object-contain"
-              />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-[17px] font-semibold text-[var(--color-txt)]">
-                  {schoolInfo?.school_name || BRAND.appName}
-                </h2>
-                <span className="rounded bg-[var(--color-primary-bg)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--color-primary)]">
-                  Code: {schoolInfo?.school_code || BRAND.voucherPrefix}
-                </span>
-              </div>
-              <div className="mt-0.5 text-[12.5px] text-[var(--color-txt-2)]">
-                {schoolInfo?.tagline || BRAND.fullName}
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-[var(--color-txt-2)]">
-                <span>Session: {BRAND.academicSession}</span>
-                <span>Country: {schoolInfo?.country || "Cameroon"}</span>
-                {schoolInfo?.contact_email && (
-                  <span>Email: {schoolInfo.contact_email}</span>
-                )}
-                {schoolInfo?.website_url && (
-                  <span>Web: {schoolInfo.website_url}</span>
-                )}
-                <span>
-                  {classes.length} Class{classes.length === 1 ? "" : "es"}
-                  {canTeach ? ` • ${students.length} Students` : ""}
-                </span>
-              </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="press-detent press-detent-solid" aria-hidden="true" />
+              <span className="press-index-label">
+                Code: {schoolInfo?.school_code || BRAND.voucherPrefix}
+              </span>
+              <span className="text-[var(--color-border)]">/</span>
+              <span className="press-index-label">
+                Session {BRAND.academicSession}
+              </span>
+            </div>
+            <h2 className="mt-2 font-display text-[26px] font-semibold leading-tight text-[var(--color-txt)]">
+              {schoolInfo?.school_name || BRAND.fullName}
+            </h2>
+            <p className="mt-1 font-display italic text-[14px] text-[var(--color-txt-2)]">
+              {schoolInfo?.tagline || BRAND.tagline}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono-num text-[11.5px] text-[var(--color-muted)]">
+              <span>Country: {schoolInfo?.country || "Cameroon"}</span>
+              {schoolInfo?.contact_email && (
+                <span>Email: {schoolInfo.contact_email}</span>
+              )}
+              {schoolInfo?.website_url && (
+                <span>Web: {schoolInfo.website_url}</span>
+              )}
+              <span>
+                {classes.length} Class{classes.length === 1 ? "" : "es"}
+                {canTeach ? ` · ${students.length} Students` : ""}
+              </span>
             </div>
           </div>
 

@@ -177,11 +177,17 @@ export function LibraryBrowseView({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1040px] flex-col px-4 py-5 sm:px-6 sm:py-6">
-      {/* Header + Breadcrumbs + Search */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[var(--color-txt)]">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col px-5 py-6 sm:px-8 sm:py-7">
+      {/* Scholar's Press Archive Header + Breadcrumbs + Search */}
+      <header className="press-double-rule mb-6 flex flex-wrap items-end justify-between gap-4 pb-5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="press-detent press-detent-solid" aria-hidden="true" />
+            <span className="press-index-label">
+              {isPastQuestions ? "Examination Archive" : "Academic Library"}
+            </span>
+          </div>
+          <h1 className="mt-1.5 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-txt)]">
             {currentFolder
               ? currentFolder.name
               : isPastQuestions
@@ -192,13 +198,13 @@ export function LibraryBrowseView({
           {/* Progressive Breadcrumb Trail */}
           <nav
             aria-label="Library folder path"
-            className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px] font-semibold"
+            className="mt-2 flex flex-wrap items-center gap-1.5 font-mono-num text-[11.5px]"
           >
             {selectedFolderId !== null && (
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="mr-1 inline-flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surf)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--color-txt)] hover:border-[var(--color-primary)]"
+                className="mr-1 inline-flex items-center gap-1 border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-txt)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
               >
                 ← Back
               </button>
@@ -209,10 +215,10 @@ export function LibraryBrowseView({
                 setSelectedFolderId(null);
                 setSearch("");
               }}
-              className={`rounded-md px-1.5 py-0.5 transition-colors ${
+              className={`px-1 py-0.5 transition-colors ${
                 selectedFolderId === null && !search.trim()
-                  ? "bg-[var(--color-primary-bg)] text-[var(--color-primary)]"
-                  : "text-[var(--color-txt-2)] hover:text-[var(--color-txt)]"
+                  ? "font-semibold text-[var(--color-primary)] underline"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-txt)]"
               }`}
             >
               Library
@@ -221,17 +227,17 @@ export function LibraryBrowseView({
               const isLast = idx === breadcrumbs.length - 1;
               return (
                 <span key={crumb.id} className="inline-flex items-center gap-1.5">
-                  <span className="text-[var(--color-muted)]">/</span>
+                  <span className="text-[var(--color-border)]">/</span>
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedFolderId(crumb.id);
                       setSearch("");
                     }}
-                    className={`rounded-md px-1.5 py-0.5 transition-colors ${
+                    className={`px-1 py-0.5 transition-colors ${
                       isLast && !search.trim()
-                        ? "bg-[var(--color-primary-bg)] text-[var(--color-primary)]"
-                        : "text-[var(--color-txt-2)] hover:text-[var(--color-txt)]"
+                        ? "font-semibold text-[var(--color-primary)] underline"
+                        : "text-[var(--color-muted)] hover:text-[var(--color-txt)]"
                     }`}
                   >
                     {crumb.name}
@@ -243,10 +249,10 @@ export function LibraryBrowseView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex h-9 items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 transition-colors focus-within:border-[var(--color-primary)]">
+          <div className="flex h-9 items-center gap-2 border border-[var(--color-border)] bg-[var(--color-bg)] px-3 transition-colors focus-within:border-[var(--color-primary)]">
             <AppIcon
               name="search"
-              size={15}
+              size={14}
               className="text-[var(--color-muted)]"
             />
             <input
@@ -254,14 +260,14 @@ export function LibraryBrowseView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search folders, subjects, papers…"
-              className="w-48 bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)] sm:w-64"
+              className="w-48 bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)] sm:w-64"
             />
           </div>
 
           {canAccessAdmin && (
             <Link
               to="/admin/library"
-              className="inline-flex h-9 items-center rounded-[10px] px-3.5 text-[12px] font-bold no-underline transition-opacity hover:opacity-90"
+              className="inline-flex h-9 items-center px-3.5 text-[12px] font-semibold no-underline transition-colors hover:bg-[var(--color-primary)]"
               style={{
                 backgroundColor: "var(--color-btn-primary)",
                 color: "var(--color-btn-primary-ink)",
@@ -271,7 +277,7 @@ export function LibraryBrowseView({
             </Link>
           )}
         </div>
-      </div>
+      </header>
 
       {!isSignedIn && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-2.5 text-[12.5px] text-[var(--color-txt-2)]">
@@ -307,12 +313,12 @@ export function LibraryBrowseView({
           {/* Subfolders Section (Always displayed before contents) */}
           {visibleSubfolders.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--color-muted)]">
+              <div className="flex items-center justify-between border-b border-[var(--color-txt)] pb-1.5">
+                <h2 className="press-index-label text-[var(--color-txt)]">
                   Folders ({visibleSubfolders.length})
                 </h2>
               </div>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-px border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-2 lg:grid-cols-3">
                 {visibleSubfolders.map((folder) => {
                   const subCount = folderStats.subfolders(folder.id);
                   const fileCount = folderStats.items(folder.id);
@@ -324,7 +330,7 @@ export function LibraryBrowseView({
                         setSelectedFolderId(folder.id);
                         setSearch("");
                       }}
-                      className="group flex items-center gap-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-left shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-surf-2)]/35"
+                      className="group flex items-center gap-3.5 bg-[var(--color-surf)] p-4 text-left transition-colors hover:bg-[var(--color-bg)]"
                     >
                       {folder.image_url ? (
                         <img
@@ -372,10 +378,12 @@ export function LibraryBrowseView({
           {/* Resources inside current folder (or search matches) */}
           {visibleResources.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--color-muted)]">
-                Resources ({visibleResources.length})
-              </h2>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="border-b border-[var(--color-txt)] pb-1.5">
+                <h2 className="press-index-label text-[var(--color-txt)]">
+                  Resources ({visibleResources.length})
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 gap-px border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-2 lg:grid-cols-3">
                 {visibleResources.map((item) => {
                   const thumb =
                     item.thumbnail_url ||
@@ -383,7 +391,7 @@ export function LibraryBrowseView({
                   return (
                     <div
                       key={item.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/50"
+                      className="flex flex-col justify-between overflow-hidden bg-[var(--color-surf)] transition-colors hover:bg-[var(--color-bg)]"
                     >
                       {thumb && (
                         <div className="h-32 w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surf-2)]">

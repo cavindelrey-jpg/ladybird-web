@@ -81,7 +81,7 @@ function loadLetterhead(schoolId: string): SchoolLetterhead {
     schoolName: BRAND.fullName,
     motto: BRAND.tagline,
     department: "Office of Examinations & Academic Assessment",
-    logoUrl: BRAND.logoPath,
+    logoUrl: "",
   };
 }
 
@@ -396,29 +396,20 @@ export function ExamPapersPage() {
         {/* Printable Exam Sheet */}
         <article className="rounded-[12px] border border-[var(--color-border)] bg-white p-8 text-slate-900 shadow-sm print:border-0 print:p-0 print:shadow-none">
           {includeLetterhead && (
-            <header className="mb-5 flex items-center gap-4 border-b-2 border-[var(--color-navy)] pb-4">
-              {letterhead.logoUrl && (
-                <img
-                  src={letterhead.logoUrl}
-                  alt={letterhead.schoolName}
-                  className="h-16 w-16 shrink-0 rounded-lg object-contain"
-                />
-              )}
-              <div className="flex-1 text-center">
-                <div className="text-lg font-bold uppercase tracking-wide text-[var(--color-navy)]">
-                  {letterhead.schoolName}
-                </div>
-                {letterhead.motto && (
-                  <div className="text-xs italic text-slate-600">
-                    {letterhead.motto}
-                  </div>
-                )}
-                {letterhead.department && (
-                  <div className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                    {letterhead.department}
-                  </div>
-                )}
+            <header className="mb-5 border-b-2 border-[var(--color-navy)] pb-4 text-center">
+              <div className="text-lg font-bold uppercase tracking-wide text-[var(--color-navy)]">
+                {letterhead.schoolName}
               </div>
+              {letterhead.motto && (
+                <div className="text-xs italic text-slate-600">
+                  {letterhead.motto}
+                </div>
+              )}
+              {letterhead.department && (
+                <div className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                  {letterhead.department}
+                </div>
+              )}
             </header>
           )}
 
@@ -993,28 +984,32 @@ export function ExamPapersPage() {
   // ==================== EXAM PAPERS LIST VIEW ====================
   return (
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <header className="press-double-rule flex flex-wrap items-end justify-between gap-4 pb-5">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-txt)]">
+          <div className="flex items-center gap-2">
+            <span className="press-detent press-detent-solid" aria-hidden="true" />
+            <span className="press-index-label">Examinations Studio</span>
+          </div>
+          <h1 className="mt-1.5 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-txt)]">
             Exam Papers
           </h1>
-          <p className="text-[12.5px] text-[var(--color-txt-2)]">
+          <p className="mt-1 max-w-[66ch] text-[13px] text-[var(--color-txt-2)]">
             Set examination papers, manage instructions and questions, customize your school letterhead, and preview or export for printing.
           </p>
         </div>
         <button
           type="button"
           onClick={startNewExam}
-          className="inline-flex h-10 items-center gap-2 rounded-[10px] px-4 text-[13px] font-bold"
+          className="inline-flex h-9 items-center gap-2 px-4 text-[13px] font-semibold transition-colors hover:bg-[var(--color-primary)]"
           style={{
-            backgroundColor: "var(--color-shell-accent)",
-            color: "var(--color-shell-accent-ink)",
+            backgroundColor: "var(--color-btn-primary)",
+            color: "var(--color-btn-primary-ink)",
           }}
         >
-          <AppIcon name="plus" size={16} />
+          <AppIcon name="plus" size={15} />
           <span>Set Exam Paper</span>
         </button>
-      </div>
+      </header>
 
       {toast && (
         <div className="rounded-[10px] bg-[var(--color-green-bg)] px-4 py-2 text-[12px] font-semibold text-[var(--color-green)]">

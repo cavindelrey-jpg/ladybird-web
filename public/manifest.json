@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
-  "background_color": "#1E293B",
-  "theme_color": "#1E293B",
+  "background_color": "#F4F0E6",
+  "theme_color": "#F4F0E6",
   "description": "Ladybird Group of Schools — High Moral Standards, Academic Excellence",
   "orientation": "any",
   "categories": ["education", "productivity"],
@@ -16,32 +16,17 @@
     {
       "name": "Report Cards & Analytics",
       "short_name": "Report Cards",
-      "url": "/report-cards",
-      "icons": [{ "src": "/logo.jpg", "sizes": "192x192", "type": "image/jpeg" }]
+      "url": "/report-cards"
     },
     {
       "name": "Marks & Grades",
       "short_name": "Marks",
-      "url": "/marks",
-      "icons": [{ "src": "/logo.jpg", "sizes": "192x192", "type": "image/jpeg" }]
+      "url": "/marks"
     },
     {
       "name": "Academic Library",
       "short_name": "Library",
-      "url": "/library",
-      "icons": [{ "src": "/logo.jpg", "sizes": "192x192", "type": "image/jpeg" }]
-    }
-  ],
-  "icons": [
-    {
-      "src": "/logo.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "/logo.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "url": "/library"
     }
   ]
 }

@@ -158,7 +158,7 @@ export function MagazinePage() {
           style={
             activeTrending.thumbnail_url
               ? {
-                  background: `linear-gradient(105deg, rgba(8,22,48,0.92) 0%, rgba(8,22,48,0.68) 55%, rgba(8,22,48,0.32) 100%), url(${activeTrending.thumbnail_url}) center/cover`,
+                  background: `linear-gradient(105deg, rgba(20,19,17,0.92) 0%, rgba(20,19,17,0.72) 55%, rgba(20,19,17,0.38) 100%), url(${activeTrending.thumbnail_url}) center/cover`,
                 }
               : { backgroundColor: "var(--color-brand-bar)" }
           }

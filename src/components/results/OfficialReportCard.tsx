@@ -602,19 +602,17 @@ export function OfficialReportCard({
                 </div>
               </div>
 
-              {/* Center: Official Crest Emblem + Editorial Title */}
-              <div className="flex flex-col items-center text-center md:col-span-4">
-                <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--color-accent)] bg-white p-1.5 shadow-sm print:border-slate-700">
-                  <img
-                    src={schoolInfo?.logo_url || BRAND.logoPath}
-                    alt={schoolInfo?.school_name || BRAND.appName}
-                    className="h-full w-full object-contain"
-                  />
-                </span>
-                <div className="mt-2 font-serif text-[19px] font-bold tracking-tight text-[var(--color-txt)] print:text-slate-950">
+              {/* Center: Pure Typographic Institutional Title (zero logo) */}
+              <div className="flex flex-col items-center justify-center text-center md:col-span-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-px w-6 bg-[var(--color-border)] print:bg-slate-400" />
+                  <span className="press-detent press-detent-solid" aria-hidden="true" />
+                  <span className="h-px w-6 bg-[var(--color-border)] print:bg-slate-400" />
+                </div>
+                <div className="mt-2 font-display text-[20px] font-bold tracking-tight text-[var(--color-txt)] print:text-slate-950">
                   Academic Report Card
                 </div>
-                <div className="text-[10.5px] font-medium italic text-[var(--color-txt-2)] print:text-slate-700">
+                <div className="mt-0.5 text-[11px] font-medium italic text-[var(--color-txt-2)] print:text-slate-700">
                   {schoolInfo?.tagline || BRAND.tagline}
                 </div>
               </div>

@@ -203,11 +203,11 @@ export function CoursesPage() {
       </nav>
 
       {/* Search Bar + Create Course CTA */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-[240px] flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2.5 shadow-xs focus-within:border-[var(--color-primary)]">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--color-txt)] pb-4">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2.5 border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 focus-within:border-[var(--color-primary)]">
           <AppIcon
             name="search"
-            size={17}
+            size={15}
             className="text-[var(--color-muted)]"
           />
           <input
@@ -215,17 +215,17 @@ export function CoursesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search published courses, topics, subjects…"
-            className="w-full bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
+            className="w-full bg-transparent text-[13.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
           />
         </div>
         {canTeach && (
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
+            className="inline-flex h-9 items-center gap-1.5 px-4 text-[12.5px] font-semibold transition-colors hover:bg-[var(--color-primary)]"
             style={{
-              backgroundColor: "var(--color-shell-accent)",
-              color: "var(--color-shell-accent-ink)",
+              backgroundColor: "var(--color-btn-primary)",
+              color: "var(--color-btn-primary-ink)",
             }}
           >
             <AppIcon name="plus" size={15} />

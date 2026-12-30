@@ -224,12 +224,12 @@ export function ApplicationShell({
         {/* Central Scrollable Workspace */}
         <main
           id="main-workspace"
-          className={`flex min-w-0 flex-1 flex-col bg-[var(--color-bg)] ${
+          className={`flex min-w-0 flex-1 flex-col bg-[var(--color-surf)] ${
             isFullHeightWorkspace ? "overflow-hidden" : "overflow-y-auto"
           }`}
         >
           {(activeSubtitle || headerActions) && activeDest !== "home" && (
-            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surf)] px-6 py-3">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-5 py-3 sm:px-7">
               <div className="min-w-0">
                 <Breadcrumbs
                   items={[
@@ -254,11 +254,11 @@ export function ApplicationShell({
           </div>
         </main>
 
-        {/* Contextual Right Sidebar (320px, visible at >= 1280px unless full-width workspace) */}
+        {/* Contextual Right Annotation Margin (308px, visible at >= 1280px unless full-width workspace) */}
         {showRightPanel && activeRightPanel !== "none" && (
           <aside
             aria-label="Contextual sidebar"
-            className="hidden w-[320px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-surf)] xl:block"
+            className="hidden w-[308px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-bg)] xl:block"
           >
             <RightContextualPanel kind={activeRightPanel} />
           </aside>

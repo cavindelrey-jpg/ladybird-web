@@ -189,7 +189,7 @@ export function CourseReaderPage() {
             <span>{course.difficulty}</span>
           </div>
 
-          <h1 className="mt-2.5 text-[26px] font-semibold leading-tight tracking-tight text-[var(--color-txt)] sm:text-[32px]">
+          <h1 className="mt-2.5 font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-txt)] sm:text-[34px]">
             {course.title}
           </h1>
 

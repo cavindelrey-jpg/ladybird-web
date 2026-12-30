@@ -554,11 +554,11 @@ export function TestsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {/* Top Bar: Search + Create Quiz */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-[240px] flex-1 items-center gap-2.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3.5 py-2.5 shadow-xs focus-within:border-[var(--color-primary)]">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--color-txt)] pb-4">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2.5 border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2 focus-within:border-[var(--color-primary)]">
           <AppIcon
             name="search"
-            size={17}
+            size={15}
             className="text-[var(--color-muted)]"
           />
           <input
@@ -566,17 +566,17 @@ export function TestsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search quizzes by title, subject, or topic…"
-            className="w-full bg-transparent text-[13px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
+            className="w-full bg-transparent text-[13.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)]"
           />
         </div>
         {canTeach && (
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2.5 text-[12.5px] font-bold"
+            className="inline-flex h-9 items-center gap-1.5 px-4 text-[12.5px] font-semibold transition-colors hover:bg-[var(--color-primary)]"
             style={{
-              backgroundColor: "var(--color-shell-accent)",
-              color: "var(--color-shell-accent-ink)",
+              backgroundColor: "var(--color-btn-primary)",
+              color: "var(--color-btn-primary-ink)",
             }}
           >
             <AppIcon name="plus" size={15} />
@@ -608,7 +608,7 @@ export function TestsPage() {
         </div>
       ) : !selectedCategory && !search.trim() ? (
         /* Real Education/Category Grid derived directly from Supabase tests */
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-2 lg:grid-cols-3">
           {categories.map(([cat, count]) => (
             <button
               key={cat}
@@ -617,12 +617,12 @@ export function TestsPage() {
                 setSelectedCategory(cat);
                 setSelectedSubject("All");
               }}
-              className="flex flex-col items-start rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 text-left shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surf-2)]/40"
+              className="group flex flex-col items-start bg-[var(--color-surf)] p-5 text-left transition-colors hover:bg-[var(--color-bg)]"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)] font-mono-num text-[15px] font-medium text-[var(--color-txt)]">
+              <span className="flex h-9 w-9 items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg)] font-mono-num text-[14px] font-semibold text-[var(--color-txt)] group-hover:border-[var(--color-primary)] group-hover:text-[var(--color-primary)]">
                 {cat.charAt(0).toUpperCase()}
               </span>
-              <h2 className="mt-4 text-[15px] font-medium text-[var(--color-txt)]">
+              <h2 className="mt-4 font-display text-[17px] font-semibold text-[var(--color-txt)]">
                 {cat}
               </h2>
               <p className="mt-1 font-mono-num text-[12px] text-[var(--color-txt-2)]">
