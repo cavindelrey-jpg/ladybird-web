@@ -859,7 +859,7 @@ export function ArticleReaderPage() {
                           {replyingTo === c.id && (
                             <form
                               onSubmit={(e) => handleReplySubmit(e, c.id)}
-                              className="mt-3 flex flex-col gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg-alt)] p-3"
+                              className="mt-3 flex flex-col gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf-2)] p-3"
                             >
                               <textarea
                                 value={replyDraft}

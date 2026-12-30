@@ -63,7 +63,7 @@ export function ClassListsPage() {
   }, [students, authorizedClasses]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       {toast && (
         <div
           className="flex items-center justify-between rounded-[12px] border px-4 py-2.5 text-[12.5px] font-semibold"

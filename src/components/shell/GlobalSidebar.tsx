@@ -56,7 +56,7 @@ export function GlobalSidebar({
         to={item.path}
         onClick={onNavigate}
         title={collapsed ? label : undefined}
-        className={`mi-tracing-line relative flex items-center rounded-[8px] no-underline transition-colors ${
+        className={`relative flex items-center rounded-[8px] no-underline transition-colors ${
           collapsed ? "mx-auto h-9 w-10 justify-center" : "h-9 gap-2.5 px-3"
         } ${
           active

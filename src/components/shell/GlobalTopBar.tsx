@@ -126,11 +126,11 @@ export function GlobalTopBar({
           className="flex shrink-0 items-center gap-2 rounded-[8px] pr-1 text-[var(--color-shell-text)] no-underline"
           title={`${BRAND.fullName} — ${BRAND.tagline}`}
         >
-          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-shell-border)] bg-white">
+          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-shell-border)] bg-white p-0.5">
             <img
               src={BRAND.logoPath}
               alt={`${BRAND.appName} crest`}
-              className="h-7 w-7 object-contain"
+              className="h-full w-full object-contain"
             />
           </span>
           <span className="hidden text-[15px] font-semibold text-[var(--color-shell-text)] sm:inline">
@@ -150,7 +150,7 @@ export function GlobalTopBar({
       </div>
 
       {/* Right: Connection/Sync Status + Install PWA + Search + Theme + Auth */}
-      <div className="app-titlebar-no-drag relative flex min-w-0 items-center gap-2">
+      <div className="app-titlebar-no-drag relative flex min-w-0 items-center gap-1.5 sm:gap-2">
         {/* Connection & Offline Sync Indicator */}
         <button
           type="button"

@@ -50,7 +50,7 @@ export interface NavItemConfig {
 }
 
 export const NAV_ITEMS: NavItemConfig[] = [
-  // Section 1: CFPMI (mirrors application_shell.dart lines 1352-1403)
+  // Section 1: Ladybird primary navigation
   {
     id: 'home',
     label: 'Home',

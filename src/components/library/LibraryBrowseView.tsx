@@ -177,7 +177,7 @@ export function LibraryBrowseView({
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-y-auto px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col px-4 py-5 sm:px-6 sm:py-6">
       {/* Header + Breadcrumbs + Search */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -243,7 +243,7 @@ export function LibraryBrowseView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 py-1.5">
+          <div className="flex h-9 items-center gap-2 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surf)] px-3 transition-colors focus-within:border-[var(--color-primary)]">
             <AppIcon
               name="search"
               size={15}
@@ -254,14 +254,14 @@ export function LibraryBrowseView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search folders, subjects, papers…"
-              className="w-48 bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none sm:w-64"
+              className="w-48 bg-transparent text-[12.5px] text-[var(--color-txt)] outline-none placeholder:text-[var(--color-muted)] sm:w-64"
             />
           </div>
 
           {canAccessAdmin && (
             <Link
               to="/admin/library"
-              className="rounded-[9px] px-3.5 py-2 text-[12px] font-bold no-underline"
+              className="inline-flex h-9 items-center rounded-[10px] px-3.5 text-[12px] font-bold no-underline transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: "var(--color-btn-primary)",
                 color: "var(--color-btn-primary-ink)",
@@ -324,7 +324,7 @@ export function LibraryBrowseView({
                         setSelectedFolderId(folder.id);
                         setSearch("");
                       }}
-                      className="group flex items-center gap-3.5 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-left shadow-[var(--shadow-sm)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-primary)]"
+                      className="group flex items-center gap-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-4 text-left shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-surf-2)]/35"
                     >
                       {folder.image_url ? (
                         <img
@@ -383,7 +383,7 @@ export function LibraryBrowseView({
                   return (
                     <div
                       key={item.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/50"
+                      className="flex flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/50"
                     >
                       {thumb && (
                         <div className="h-32 w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surf-2)]">

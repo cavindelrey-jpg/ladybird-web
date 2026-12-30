@@ -334,7 +334,7 @@ export function ExamPapersPage() {
   // ==================== PREVIEW & LETTERHEAD VIEW ====================
   if (view === "preview" && draft) {
     return (
-      <div className="mx-auto flex w-full max-w-[920px] flex-col gap-4 px-4 py-5 sm:px-7">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
         {/* Preview Toolbar (hidden when printing) */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-3 print:hidden">
           <div className="flex items-center gap-2">
@@ -573,7 +573,7 @@ export function ExamPapersPage() {
   // ==================== SET EXAM COMPOSER VIEW ====================
   if (view === "compose" && draft) {
     return (
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 py-5 sm:px-7">
+      <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">
         {/* Composer Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surf)] px-4 py-3">
           <div className="flex items-center gap-3">
@@ -992,7 +992,7 @@ export function ExamPapersPage() {
 
   // ==================== EXAM PAPERS LIST VIEW ====================
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-5 px-4 py-5 sm:px-7">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-extrabold tracking-tight text-[var(--color-txt)]">

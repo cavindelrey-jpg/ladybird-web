@@ -79,7 +79,7 @@
   position: absolute;
   left: 0;
   top: 100%;
-  color: var(--color-accent, var(--color-primary));
+  color: currentColor;
 }
 .mi-letter-roll:hover .mi-letter-roll-top,
 .mi-letter-roll:focus-visible .mi-letter-roll-top,
@@ -147,8 +147,8 @@
     rotateY(var(--tilt-y, 0deg)) translateY(var(--lift-y, 0px));
 }
 .mi-lift-tilt:hover {
-  --lift-y: -3px;
-  box-shadow: var(--shadow-lg);
+  --lift-y: -1px;
+  box-shadow: var(--shadow-md);
 }
 
 /* 6. BRACKETS — architectural [ ] frame brackets expand smoothly on hover */

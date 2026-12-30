@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppIcon, type IconName } from "../components/icons/NavIcons";
 import { FilePreviewModal } from "../components/library/FilePreviewModal";
-import {
-  ArrowRelay,
-  CursorSenseTile,
-  LetterRollText,
-  TiltCard,
-} from "../components/ui/MicroInteractions";
+import { ArrowRelay } from "../components/ui/MicroInteractions";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import { fetchHomeSummary } from "../api/learningApi";
@@ -126,26 +121,38 @@ export function HomePage() {
       : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-6 py-6">
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-6">
       {/* 1. Ladybird Distinctive Blue & Grey Campus Header */}
-      <section className="anim-fade-up overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[#1E293B] px-6 py-5 text-white">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/15 bg-white">
+      <section className="overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] shadow-[var(--shadow-sm)]">
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] px-5 py-5 sm:px-6"
+          style={{
+            backgroundColor: "var(--color-brand-bar)",
+            color: "var(--color-shell-text)",
+          }}
+        >
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/15 bg-white p-1">
               <img
                 src={BRAND.logoPath}
                 alt={BRAND.fullName}
-                className="h-12 w-12 object-contain"
+                className="h-full w-full object-contain"
               />
             </span>
             <div className="min-w-0">
-              <div className="font-mono-num text-[12px] text-[#94A3B8]">
+              <div
+                className="font-mono-num text-[11.5px]"
+                style={{ color: "var(--color-shell-muted)" }}
+              >
                 {todayFormatted}
               </div>
-              <h2 className="mt-0.5 truncate text-[22px] font-semibold leading-tight text-white">
+              <h2 className="mt-0.5 truncate text-[20px] font-semibold leading-tight text-white sm:text-[22px]">
                 {BRAND.fullName}
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#CBD5E1]">
+              <p
+                className="mt-0.5 truncate text-[12.5px] sm:text-[13px]"
+                style={{ color: "var(--color-shell-icon)" }}
+              >
                 {BRAND.tagline}
               </p>
             </div>
@@ -156,16 +163,21 @@ export function HomePage() {
               <>
                 <Link
                   to="/report-cards"
-                  className="mi-arrow-relay mi-letter-roll inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                  className="inline-flex h-9 items-center gap-2 rounded-[8px] px-4 text-[13px] font-medium no-underline transition-opacity hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--color-btn-primary)",
+                    color: "var(--color-btn-primary-ink)",
+                  }}
                 >
                   <AppIcon name="award" size={15} />
-                  <LetterRollText text="Report Cards" />
-                  <ArrowRelay size={13} />
+                  <ArrowRelay size={13}>
+                    <span>Report Cards</span>
+                  </ArrowRelay>
                 </Link>
                 {canAccessAdmin && (
                   <Link
                     to="/admin"
-                    className="mi-brackets inline-flex h-9 items-center gap-2 rounded-[8px] border border-white/15 bg-white/8 px-3.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-white/15"
+                    className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-white/20 bg-white/10 px-4 text-[13px] font-medium text-white no-underline transition-colors hover:bg-white/15"
                   >
                     <span>Admin</span>
                   </Link>
@@ -175,17 +187,22 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={openSignInModal}
-                className="mi-arrow-relay mi-letter-roll inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1E6FEB] px-4 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
+                className="inline-flex h-9 items-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: "var(--color-btn-primary)",
+                  color: "var(--color-btn-primary-ink)",
+                }}
               >
-                <LetterRollText text="Sign In to Portal" />
-                <ArrowRelay size={13} />
+                <ArrowRelay size={13}>
+                  <span>Sign In to Portal</span>
+                </ArrowRelay>
               </button>
             )}
           </div>
         </div>
 
         {/* 4-Column Cool Grey Academic Snapshot Strip */}
-        <div className="grid grid-cols-2 divide-y divide-[var(--color-border)] bg-[var(--color-surf)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-2 gap-px bg-[var(--color-border)] sm:grid-cols-4">
           {[
             {
               label: "Latest Marks Avg",
@@ -211,10 +228,10 @@ export function HomePage() {
             <Link
               key={stat.label}
               to={stat.to}
-              className="flex flex-col px-5 py-4 no-underline transition-colors hover:bg-[var(--color-surf-2)]/60"
+              className="flex flex-col bg-[var(--color-surf)] px-4 py-3.5 no-underline transition-colors hover:bg-[var(--color-surf-2)]/70 sm:px-5 sm:py-4"
             >
               <span className="text-[12px] text-[var(--color-muted)]">{stat.label}</span>
-              <span className="mt-1 font-mono-num text-[22px] font-medium text-[var(--color-txt)]">
+              <span className="mt-1 font-mono-num text-[21px] font-medium text-[var(--color-txt)] sm:text-[22px]">
                 {stat.value}
               </span>
             </Link>
@@ -223,7 +240,7 @@ export function HomePage() {
       </section>
 
       {/* 2. Signature Ladybird Split: My Marks + Academic Library */}
-      <section className="anim-fade-up anim-stagger-1 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* My Marks Card */}
         <div className="flex flex-col rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] p-5 shadow-[var(--shadow-sm)]">
           <div className="mb-3 flex items-center justify-between">
@@ -301,22 +318,21 @@ export function HomePage() {
 
           <div className="grid flex-1 grid-cols-2 gap-3">
             {LIBRARY_SHORTCUTS.map((item) => (
-              <TiltCard key={item.label} maxTiltDeg={4} className="rounded-[8px]">
-                <Link
-                  to={item.to}
-                  className="flex h-full flex-col justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/70 p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary-bg)]/50"
-                >
-                  <AppIcon name={item.icon} size={18} className="text-[var(--color-primary)]" />
-                  <div className="mt-3">
-                    <div className="text-[13px] font-medium text-[var(--color-txt)]">
-                      {item.label}
-                    </div>
-                    <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                      {item.subtitle}
-                    </div>
+              <Link
+                key={item.label}
+                to={item.to}
+                className="flex h-full flex-col justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 p-3.5 no-underline transition-colors hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-primary-bg)]/50"
+              >
+                <AppIcon name={item.icon} size={18} className="text-[var(--color-primary)]" />
+                <div className="mt-3">
+                  <div className="text-[13px] font-medium text-[var(--color-txt)]">
+                    {item.label}
                   </div>
-                </Link>
-              </TiltCard>
+                  <div className="text-[11.5px] text-[var(--color-txt-2)]">
+                    {item.subtitle}
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -334,59 +350,53 @@ export function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <CursorSenseTile intensity={4}>
-            <Link
-              to="/timetable"
-              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-            >
-              <div className="flex items-center gap-3">
-                <AppIcon name="timetable" size={18} className="text-[var(--color-primary)]" />
-                <div>
-                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Timetable</div>
-                  <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
-                    {todaySlots.length} slot{todaySlots.length === 1 ? "" : "s"} today
-                  </div>
+          <Link
+            to="/timetable"
+            className="group flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-primary-bg)]/40"
+          >
+            <div className="flex items-center gap-3">
+              <AppIcon name="timetable" size={18} className="text-[var(--color-primary)]" />
+              <div>
+                <div className="text-[13px] font-medium text-[var(--color-txt)]">Timetable</div>
+                <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
+                  {todaySlots.length} slot{todaySlots.length === 1 ? "" : "s"} today
                 </div>
               </div>
-              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
-            </Link>
-          </CursorSenseTile>
+            </div>
+            <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+          </Link>
 
-          <CursorSenseTile intensity={4}>
-            <Link
-              to="/messages"
-              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-            >
-              <div className="flex items-center gap-3">
-                <AppIcon name="messages" size={18} className="text-[var(--color-primary)]" />
-                <div>
-                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Messages</div>
-                  <div className="text-[11.5px] text-[var(--color-txt-2)]">
-                    Staff &amp; classmates
-                  </div>
+          <Link
+            to="/messages"
+            className="group flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-primary-bg)]/40"
+          >
+            <div className="flex items-center gap-3">
+              <AppIcon name="messages" size={18} className="text-[var(--color-primary)]" />
+              <div>
+                <div className="text-[13px] font-medium text-[var(--color-txt)]">Messages</div>
+                <div className="text-[11.5px] text-[var(--color-txt-2)]">
+                  Staff &amp; classmates
                 </div>
               </div>
-              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
-            </Link>
-          </CursorSenseTile>
+            </div>
+            <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+          </Link>
 
-          <CursorSenseTile intensity={4}>
-            <Link
-              to="/announcements"
-              className="mi-arrow-relay flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/40"
-            >
-              <div className="flex items-center gap-3">
-                <AppIcon name="announcements" size={18} className="text-[var(--color-primary)]" />
-                <div>
-                  <div className="text-[13px] font-medium text-[var(--color-txt)]">Notices</div>
-                  <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
-                    {recentAnnouncements.length} recent
-                  </div>
+          <Link
+            to="/announcements"
+            className="group flex items-center justify-between rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-4 py-3 no-underline transition-colors hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-primary-bg)]/40"
+          >
+            <div className="flex items-center gap-3">
+              <AppIcon name="announcements" size={18} className="text-[var(--color-primary)]" />
+              <div>
+                <div className="text-[13px] font-medium text-[var(--color-txt)]">Notices</div>
+                <div className="font-mono-num text-[11.5px] text-[var(--color-txt-2)]">
+                  {recentAnnouncements.length} recent
                 </div>
               </div>
-              <ArrowRelay size={14} className="text-[var(--color-muted)]" />
-            </Link>
-          </CursorSenseTile>
+            </div>
+            <ArrowRelay size={14} className="text-[var(--color-muted)]" />
+          </Link>
         </div>
       </section>
 

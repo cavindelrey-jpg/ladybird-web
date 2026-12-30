@@ -14,7 +14,6 @@ import { applyThemePreference, getThemePreference } from "../../lib/i18n";
 import { useAppNavigationHistory } from "../../hooks/useAppNavigationHistory";
 import { useOffline } from "../../context/OfflineContext";
 import { loadUiPreferences, saveUiPreferences } from "../../lib/offlineSync";
-import { CursorRing } from "../ui/CursorRing";
 import { Breadcrumbs } from "../ui/RefinedPrimitives";
 
 interface ApplicationShellProps {
@@ -132,9 +131,6 @@ export function ApplicationShell({
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-[var(--color-bg)] text-[var(--color-txt)]">
-      {/* Subtle Desktop Fine-Pointer Magnetic Cursor Ring */}
-      <CursorRing />
-
       {/* Skip to content link (WCAG accessibility — mirrors application_shell.dart lines 570-598) */}
       <a
         href="#main-workspace"
