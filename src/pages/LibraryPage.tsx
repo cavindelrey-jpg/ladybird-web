@@ -149,7 +149,7 @@ export function LibraryPage({
   // Resizable panel widths (desktop-first)
   const [leftWidth, setLeftWidth] = useState(250);
   const [rightWidth, setRightWidth] = useState(310);
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [pinnedFolderIds, setPinnedFolderIds] = useState<string[]>(() =>
     loadPinnedFolders(),
   );

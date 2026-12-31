@@ -1,12 +1,17 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { AppIcon } from "../icons/NavIcons";
 import { UserAvatar } from "../common/UserAvatar";
 import { BRAND } from "../../config/brand";
 import { translateNavLabel, usePortalLocale } from "../../lib/i18n";
 import { useAuth } from "../../context/AuthContext";
 import { useOffline } from "../../context/OfflineContext";
-import { formatRoleLabel } from "../../types/models";
+import { fetchLibraryData } from "../../api/libraryApi";
+import {
+  CONTENT_TYPE_LABELS,
+  formatRoleLabel,
+  type AcademicContent,
+} from "../../types/models";
 
 interface GlobalTopBarProps {
   pageTitle: string;
@@ -51,6 +56,47 @@ export function GlobalTopBar({
   } = useOffline();
 
   const [syncPanelOpen, setSyncPanelOpen] = useState(false);
+  const navigate = useNavigate();
+  const [quickQuery, setQuickQuery] = useState("");
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickIndex, setQuickIndex] = useState<AcademicContent[] | null>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!quickOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        searchWrapRef.current &&
+        !searchWrapRef.current.contains(e.target as Node)
+      ) {
+        setQuickOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [quickOpen]);
+
+  const ensureSearchIndex = () => {
+    if (quickIndex !== null) return;
+    setQuickIndex([]);
+    void fetchLibraryData()
+      .then((res) => setQuickIndex(res.content))
+      .catch(() => setQuickIndex([]));
+  };
+
+  const quickResults = useMemo(() => {
+    const q = quickQuery.trim().toLowerCase();
+    if (!q || !quickIndex) return [];
+    return quickIndex
+      .filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          (item.subject ?? "").toLowerCase().includes(q) ||
+          (item.level ?? "").toLowerCase().includes(q) ||
+          String(item.year ?? "").includes(q),
+      )
+      .slice(0, 8);
+  }, [quickQuery, quickIndex]);
 
   const displayName = isSignedIn ? profile?.name || "User" : "Guest";
   const roleLabel = isSignedIn ? formatRoleLabel(profile?.role) : "";
@@ -342,27 +388,102 @@ export function GlobalTopBar({
           </button>
         )}
 
-        <Link
-          to="/search"
-          aria-label="Search"
-          className="hidden h-9 w-[200px] items-center justify-between gap-2 rounded-[8px] border px-3 text-[13px] text-[var(--color-shell-muted)] no-underline transition-colors hover:border-[var(--color-shell-accent)]/50 md:flex xl:w-[260px]"
-          style={{
-            backgroundColor: "var(--color-shell-input)",
-            borderColor: "var(--color-shell-input-border)",
-          }}
-        >
-          <span className="flex items-center gap-2 truncate">
+        <div ref={searchWrapRef} className="relative hidden md:block">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (quickResults.length > 0) {
+                const first = quickResults[0];
+                setQuickOpen(false);
+                setQuickQuery("");
+                navigate(`/library/${first.id}`);
+              } else if (quickQuery.trim()) {
+                setQuickOpen(false);
+                navigate(`/search?q=${encodeURIComponent(quickQuery.trim())}`);
+              }
+            }}
+            className="flex h-9 w-[220px] items-center gap-2 rounded-[8px] border px-3 text-[13px] transition-colors focus-within:border-[var(--color-shell-accent)] xl:w-[280px]"
+            style={{
+              backgroundColor: "var(--color-shell-input)",
+              borderColor: "var(--color-shell-input-border)",
+            }}
+          >
             <AppIcon
               name="search"
-              size={16}
+              size={15}
               className="shrink-0 text-[var(--color-shell-muted)]"
             />
-            <span className="truncate">{tr("Search", "Rechercher")}</span>
-          </span>
-          <kbd className="kbd-cap border border-[var(--color-shell-input-border)] text-[var(--color-shell-muted)]">
-            /
-          </kbd>
-        </Link>
+            <input
+              type="search"
+              aria-label="Search"
+              value={quickQuery}
+              onFocus={() => {
+                setQuickOpen(true);
+                ensureSearchIndex();
+              }}
+              onChange={(e) => {
+                setQuickQuery(e.target.value);
+                setQuickOpen(true);
+                ensureSearchIndex();
+              }}
+              placeholder={tr("Search library…", "Rechercher…")}
+              className="w-full bg-transparent text-[13px] text-[var(--color-shell-text)] outline-none placeholder:text-[var(--color-shell-muted)]"
+            />
+          </form>
+
+          {quickOpen && quickQuery.trim().length > 0 && (
+            <div className="absolute top-11 right-0 z-50 w-[340px] max-w-[90vw] overflow-hidden rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt)] shadow-2xl">
+              {quickResults.length === 0 ? (
+                <div className="p-3.5 text-[12.5px] text-[var(--color-muted)]">
+                  No direct file match for &ldquo;{quickQuery.trim()}&rdquo;.{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuickOpen(false);
+                      navigate(
+                        `/search?q=${encodeURIComponent(quickQuery.trim())}`,
+                      );
+                    }}
+                    className="font-semibold text-[var(--color-primary)] hover:underline"
+                  >
+                    Search all sections →
+                  </button>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--color-border-2)]">
+                  {quickResults.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setQuickOpen(false);
+                        setQuickQuery("");
+                        navigate(`/library/${item.id}`);
+                      }}
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-surf-2)]"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] font-medium text-[var(--color-txt)]">
+                          {item.title}
+                        </div>
+                        <div className="truncate text-[11.5px] text-[var(--color-muted)]">
+                          {CONTENT_TYPE_LABELS[item.content_type]}
+                          {item.subject ? ` · ${item.subject}` : ""}
+                          {item.year ? ` · ${item.year}` : ""}
+                        </div>
+                      </div>
+                      <AppIcon
+                        name="chevronRight"
+                        size={14}
+                        className="shrink-0 text-[var(--color-muted)]"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <Link
           to="/search"

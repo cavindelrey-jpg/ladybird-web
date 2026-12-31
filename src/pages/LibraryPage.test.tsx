@@ -69,7 +69,7 @@ describe("CFPMI Library & Protected Viewer", () => {
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(/Protected Reader/i)).toBeInTheDocument();
-    expect(screen.getByText(/^Download$/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^Download$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Open Tab/i)).not.toBeInTheDocument();
   });
 

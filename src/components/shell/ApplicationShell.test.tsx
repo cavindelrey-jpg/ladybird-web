@@ -84,7 +84,6 @@ describe("Ladybird Web ApplicationShell (RBAC 3-level architecture + Ladybird Bl
 
     expect(screen.getByText("Folder Tree")).toBeInTheDocument();
     expect(screen.getAllByText("All Resources").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Resource Inspector")).toBeInTheDocument();
     expect(screen.queryByText("Your progress")).not.toBeInTheDocument();
   });
 

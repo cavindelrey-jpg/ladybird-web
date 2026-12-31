@@ -65,6 +65,24 @@ export function ApplicationShell({
   const [collapsed, setCollapsed] = useState(
     () => loadUiPreferences().sidebarCollapsed,
   );
+  const [rightCollapsed, setRightCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("ladybird_right_panel_collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleRightCollapsed = () => {
+    setRightCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("ladybird_right_panel_collapsed", next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
     if (typeof document === "undefined") return false;
@@ -254,14 +272,42 @@ export function ApplicationShell({
           </div>
         </main>
 
-        {/* Contextual Right Sidebar (312px, cool slate ground so crisp white widget cards pop cleanly) */}
+        {/* Collapsible Contextual Right Sidebar */}
         {showRightPanel && activeRightPanel !== "none" && (
-          <aside
-            aria-label="Contextual sidebar"
-            className="hidden w-[312px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-bg)] xl:block"
-          >
-            <RightContextualPanel kind={activeRightPanel} />
-          </aside>
+          rightCollapsed ? (
+            <div className="hidden shrink-0 flex-col items-center border-l border-[var(--color-border)] bg-[var(--color-bg)] py-3 px-1 xl:flex">
+              <button
+                type="button"
+                onClick={toggleRightCollapsed}
+                title="Expand right panel"
+                aria-label="Expand right panel"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surf)] text-[var(--color-txt-2)] shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-primary)]/40 hover:text-[var(--color-txt)]"
+              >
+                <AppIcon name="chevronLeft" size={16} />
+              </button>
+            </div>
+          ) : (
+            <aside
+              aria-label="Contextual sidebar"
+              className="hidden w-[312px] shrink-0 overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-bg)] xl:block"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2">
+                <span className="text-[11.5px] font-semibold text-[var(--color-muted)]">
+                  Overview
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleRightCollapsed}
+                  title="Collapse right panel"
+                  aria-label="Collapse right panel"
+                  className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--color-muted)] transition-colors hover:bg-[var(--color-surf)] hover:text-[var(--color-txt)]"
+                >
+                  <AppIcon name="chevronRight" size={15} />
+                </button>
+              </div>
+              <RightContextualPanel kind={activeRightPanel} />
+            </aside>
+          )
         )}
       </div>
     </div>
