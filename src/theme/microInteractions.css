@@ -414,3 +414,55 @@ input[type='range'].cf-range-slider::-moz-range-thumb {
     display: none !important;
   }
 }
+
+/* Phase C — Lightweight Animated Feedback Primitives (reduced-motion safe) */
+@keyframes mi-error-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.mi-error-shake {
+  animation: mi-error-shake 280ms var(--mi-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@keyframes mi-toast-enter {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mi-toast-enter {
+  animation: mi-toast-enter 200ms var(--mi-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@keyframes mi-number-pop {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mi-number-pop {
+  animation: mi-number-pop 220ms var(--mi-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@keyframes mi-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.mi-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surf-2) 25%,
+    var(--color-surf-3) 50%,
+    var(--color-surf-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: mi-skeleton-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-error-shake,
+  .mi-toast-enter,
+  .mi-number-pop,
+  .mi-skeleton {
+    animation: none !important;
+  }
+}

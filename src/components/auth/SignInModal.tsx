@@ -281,7 +281,7 @@ export function SignInModal() {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-[10px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-3.5 py-2.5 text-[12.5px] font-medium text-[var(--color-red)]">
+            <div className="mi-error-shake flex items-start gap-2 rounded-[10px] border border-[var(--color-red)]/30 bg-[var(--color-red-bg)] px-3.5 py-2.5 text-[12.5px] font-medium text-[var(--color-red)]">
               <AppIcon
                 name="alertCircle"
                 size={16}
