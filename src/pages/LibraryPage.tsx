@@ -10,6 +10,15 @@ import {
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { AppIcon } from "../components/icons/NavIcons";
+import {
+  ExplorerTabBar,
+  type ExplorerTab,
+} from "../components/library/ExplorerTabBar";
+import { DualPaneSecondary } from "../components/library/DualPaneSecondary";
+import {
+  ExplorerCommandPalette,
+  type PaletteCommand,
+} from "../components/library/ExplorerCommandPalette";
 import { BRAND } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -162,6 +171,19 @@ export function LibraryPage({
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [pageSize, setPageSize] = useState<number>(100);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+
+  // RustyFiles-inspired workspace controls: Tabs, Dual-Pane Split, Command Palette
+  const [tabs, setTabs] = useState<ExplorerTab[]>(() => [
+    {
+      id: "tab-initial",
+      folderId: isPastQuestions ? "past-papers-filter" : "all",
+      label: isPastQuestions ? "Past Papers" : "All Resources",
+    },
+  ]);
+  const [activeTabId, setActiveTabId] = useState<string>("tab-initial");
+  const [dualPaneOpen, setDualPaneOpen] = useState(false);
+  const [secondaryFolderId, setSecondaryFolderId] = useState<string>("all");
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   // Multi-selection, anchor (for Shift+Click), focus, inline rename
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -540,6 +562,58 @@ export function LibraryPage({
     return folderMap.get(activeFolderId)?.name ?? "Library";
   }, [activeFolderId, folderMap]);
 
+  // Keep the active browser-style explorer tab synced with the active folder
+  useEffect(() => {
+    setTabs((prev) =>
+      prev.map((t) =>
+        t.id === activeTabId
+          ? { ...t, folderId: activeFolderId, label: currentFolderLabel }
+          : t,
+      ),
+    );
+  }, [activeTabId, activeFolderId, currentFolderLabel]);
+
+  const handleSelectTab = useCallback(
+    (tabId: string) => {
+      const target = tabs.find((t) => t.id === tabId);
+      if (!target) return;
+      setActiveTabId(tabId);
+      setActiveFolderId(target.folderId);
+      setSelectedIds(new Set());
+    },
+    [tabs],
+  );
+
+  const handleAddTab = useCallback(() => {
+    const newId = `tab-${Date.now()}`;
+    setTabs((prev) => [
+      ...prev,
+      { id: newId, folderId: "all", label: "All Resources" },
+    ]);
+    setActiveTabId(newId);
+    setActiveFolderId("all");
+    setSelectedIds(new Set());
+  }, []);
+
+  const handleCloseTab = useCallback(
+    (tabId: string) => {
+      setTabs((prev) => {
+        if (prev.length <= 1) return prev;
+        const idx = prev.findIndex((t) => t.id === tabId);
+        const next = prev.filter((t) => t.id !== tabId);
+        if (tabId === activeTabId) {
+          const fallback = next[Math.max(0, idx - 1)] ?? next[0];
+          if (fallback) {
+            setActiveTabId(fallback.id);
+            setActiveFolderId(fallback.folderId);
+          }
+        }
+        return next;
+      });
+    },
+    [activeTabId],
+  );
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     const pool = inTrashView ? trashedItems : activeItems;
@@ -629,6 +703,12 @@ export function LibraryPage({
   const selectedItems = useMemo(
     () => items.filter((i) => selectedIds.has(i.id)),
     [items, selectedIds],
+  );
+
+  const selectedTotalBytes = useMemo(
+    () =>
+      selectedItems.reduce((sum, item) => sum + (item.file_size_bytes || 0), 0),
+    [selectedItems],
   );
 
   const inspectedItem = useMemo(() => {
@@ -1168,7 +1248,44 @@ export function LibraryPage({
       categorizeOpen;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (anyModalOpen) return;
+      // RustyFiles Command Palette (Ctrl+K / Cmd+K)
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      // RustyFiles Dual-Pane Split Toggle (Ctrl+\ / Cmd+\)
+      if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
+        e.preventDefault();
+        setDualPaneOpen((prev) => !prev);
+        return;
+      }
+
+      // RustyFiles DirectLook (Space bar toggles quick preview on selected item)
+      if (
+        e.key === " " &&
+        !isEditableElement(e.target) &&
+        !bulkOpen &&
+        !editorState.open &&
+        permDeleteItems.length === 0 &&
+        !categorizeOpen &&
+        !commandPaletteOpen
+      ) {
+        if (previewState.item) {
+          e.preventDefault();
+          setPreviewState({ item: null, mode: "primary" });
+          return;
+        }
+        const targetItem = inspectedItem ?? selectedItems[0] ?? null;
+        if (targetItem) {
+          e.preventDefault();
+          setPreviewState({ item: targetItem, mode: "primary" });
+          return;
+        }
+      }
+
+      if (anyModalOpen || commandPaletteOpen) return;
 
       // Always allow Escape to close menus / cancel rename / clear selection
       if (e.key === "Escape") {
@@ -1869,6 +1986,18 @@ export function LibraryPage({
           </div>
         </div>
       )}
+
+      {/* ==================== RUSTYFILES TAB BAR ==================== */}
+      <ExplorerTabBar
+        tabs={tabs}
+        activeTabId={activeTabId}
+        dualPaneOpen={dualPaneOpen}
+        onSelectTab={handleSelectTab}
+        onAddTab={handleAddTab}
+        onCloseTab={handleCloseTab}
+        onToggleDualPane={() => setDualPaneOpen((prev) => !prev)}
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+      />
 
       {/* ==================== MAIN 3-PANE RESIZABLE EXPLORER ==================== */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -3877,6 +4006,118 @@ export function LibraryPage({
       )}
 
       {/* ==================== MODALS & BACKGROUND UPLOAD TRAY ==================== */}
+      {dualPaneOpen && (
+        <div className="hidden border-t border-[var(--color-border)] bg-[var(--color-surf)] xl:block">
+          <div className="flex max-h-[300px] overflow-hidden">
+            <DualPaneSecondary
+              folders={folders}
+              items={items}
+              secondaryFolderId={secondaryFolderId}
+              selectedPrimaryCount={selectedIds.size}
+              canWrite={canManageLibrary}
+              onChangeFolder={setSecondaryFolderId}
+              onMoveSelectedHere={(targetId) =>
+                void handleMoveItems(Array.from(selectedIds), targetId)
+              }
+              onCopySelectedHere={(targetId) =>
+                void handleCopyItemsToFolder(Array.from(selectedIds), targetId)
+              }
+              onPreviewItem={(it) =>
+                setPreviewState({ item: it, mode: "primary" })
+              }
+              onClose={() => setDualPaneOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Status Bar */}
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surf-2)]/60 px-3 py-1.5 text-[11.5px] text-[var(--color-muted)]">
+        <div className="flex items-center gap-3 font-mono-num">
+          <span>
+            {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"}
+          </span>
+          {selectedIds.size > 0 && (
+            <span className="font-semibold text-[var(--color-primary)]">
+              {selectedIds.size} selected ({formatBytes(selectedTotalBytes)})
+            </span>
+          )}
+        </div>
+        <div className="hidden items-center gap-3 sm:flex">
+          <span>Space · Quick Look</span>
+          <span>Ctrl+K · Commands</span>
+          <span>Ctrl+\ · Dual Pane</span>
+        </div>
+      </footer>
+
+      <ExplorerCommandPalette
+        open={commandPaletteOpen}
+        folders={folders}
+        commands={
+          [
+            {
+              id: "cmd:new-tab",
+              label: "Open New Folder Tab",
+              hint: "Tab",
+              icon: "plus",
+              onRun: handleAddTab,
+            },
+            {
+              id: "cmd:dual-pane",
+              label: dualPaneOpen
+                ? "Close Dual-Pane Split View"
+                : "Open Dual-Pane Split View",
+              hint: "Ctrl+\\",
+              icon: "layers",
+              onRun: () => setDualPaneOpen((p) => !p),
+            },
+            {
+              id: "cmd:toggle-view",
+              label:
+                viewMode === "table"
+                  ? "Switch to Grid View"
+                  : "Switch to Table View",
+              hint: "View",
+              icon: viewMode === "table" ? "grid" : "list",
+              onRun: () =>
+                setViewMode((m) => (m === "table" ? "grid" : "table")),
+            },
+            {
+              id: "cmd:upload",
+              label: "Upload Files (Batch)",
+              hint: "Upload",
+              icon: "upload",
+              onRun: () => {
+                if (guardWrite()) setBulkOpen(true);
+              },
+            },
+            {
+              id: "cmd:new-folder",
+              label: "Create New Folder",
+              hint: "Folder",
+              icon: "folderPlus",
+              onRun: () => {
+                if (!guardWrite()) return;
+                setCreatingFolderParent(currentConcreteFolderId);
+                setNewFolderName("");
+              },
+            },
+            {
+              id: "cmd:refresh",
+              label: "Refresh Library",
+              hint: "Sync",
+              icon: "refresh",
+              onRun: () => void refreshLibrary(),
+            },
+          ] satisfies PaletteCommand[]
+        }
+        onJumpToFolder={(fid) => {
+          setActiveFolderId(fid);
+          setSelectedIds(new Set());
+        }}
+        onClose={() => setCommandPaletteOpen(false)}
+      />
+
       <BulkUploadModal
         open={bulkOpen}
         folders={folders}
